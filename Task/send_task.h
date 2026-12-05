@@ -3,6 +3,6 @@
 
 #include "main.h"
 
-extern void send_task(void const *pvParameters);
+extern void send_task(void *pvParameters);
 
 #endif

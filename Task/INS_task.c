@@ -1,4 +1,4 @@
-//ÕâÒ³´úÂëºÃÏñÊÇÒÆÖ²çôÀĞ£«²Î¿¼²İ·²ÀĞ¸ÄµÄ£¬ÊÜÏŞ±¾ÈËÖªÊ¶£¬×îºó¾ÍËãÌ×¸öÊı¾İÖ±½ÓÓÃÁË
+//è¿™é¡µä»£ç å¥½åƒæ˜¯ç§»æ¤çºä½¬ï¼‹å‚è€ƒè‰å‡¡ä½¬æ”¹çš„ï¼Œå—é™æœ¬äººçŸ¥è¯†ï¼Œæœ€åå°±ç®—å¥—ä¸ªæ•°æ®ç›´æ¥ç”¨äº†
 
 #include "INS_task.h"
 #include "Freertos.h"
@@ -40,12 +40,12 @@ float IMU_QuaternionEKF_R[9] = {1000000, 0, 0,
                                 0, 0, 1000000};
 float IMU_QuaternionEKF_K[18];
 float IMU_QuaternionEKF_H[18];
-//»úÌå×ø±êÏµ (Body Frame, bÏµ)£¬°å×Ó°²×°Ê±µÄ×ø±êÏµ£¬ÊÜ°å×Ó°²×°Ó°Ïì(ÕâÀïÃ»ÓÃµ½¿ÉÒÔ²»¹Ü)
-//xb: »úÍ·ÏòÇ°£¬yb: ÏòÓÒ£¬zb: ÏòÏÂ
+//æœºä½“åæ ‡ç³» (Body Frame, bç³»)ï¼Œæ¿å­å®‰è£…æ—¶çš„åæ ‡ç³»ï¼Œå—æ¿å­å®‰è£…å½±å“(è¿™é‡Œæ²¡ç”¨åˆ°å¯ä»¥ä¸ç®¡)
+//xb: æœºå¤´å‘å‰ï¼Œyb: å‘å³ï¼Œzb: å‘ä¸‹
 const float xb[3] = {1, 0, 0};
 const float yb[3] = {0, 1, 0};
 const float zb[3] = {0, 0, 1};
-//µ¼º½×ø±êÏµ (Navigation Frame, nÏµ)£¬ÊÀ½ç×ø±êÏµ£¨ÕâÀïÒòÎªËÙ¶ÈÈÚºÏÓÃµ½ÊÀ½ç¼ÓËÙ¶È£¬ËùÒÔ°å×Ó°²×°Î»ÖÃË®Æ½Ê±Òª¶ÔÓ¦ĞŞ¸Ä£©
+//å¯¼èˆªåæ ‡ç³» (Navigation Frame, nç³»)ï¼Œä¸–ç•Œåæ ‡ç³»ï¼ˆè¿™é‡Œå› ä¸ºé€Ÿåº¦èåˆç”¨åˆ°ä¸–ç•ŒåŠ é€Ÿåº¦ï¼Œæ‰€ä»¥æ¿å­å®‰è£…ä½ç½®æ°´å¹³æ—¶è¦å¯¹åº”ä¿®æ”¹ï¼‰
 const float gravity[3] = {0, 0, 9.81f};
 
 static void IMU_TempControl(void);
@@ -59,10 +59,10 @@ static void IMU_QuaternionEKF_Update(float gx, float gy, float gz, float ax, flo
 static void BodyFrameToEarthFrame(const float *vecBF, float *vecEF, float *q);
 static void EarthFrameToBodyFrame(const float *vecEF, float *vecBF, float *q);
 								
-void INS_task(void const *pvParameters)
+void INS_task(void *pvParameters)
 {
 	vTaskDelay(INS_TASK_INIT_TIME);
-	//ÍÓÂİÒÇ³õÊ¼»¯
+	//é™€èºä»ªåˆå§‹åŒ–
     while(BMI088_init())
     {
     vTaskDelay(100);
@@ -71,7 +71,7 @@ void INS_task(void const *pvParameters)
 
 	while(1)
 	{
-		//ÍÓÂİÒÇÎÂ¶È¿ØÖÆ
+		//é™€èºä»ªæ¸©åº¦æ§åˆ¶
 		IMU_TempControl();
 		
 		BMI088_read(bmi088_real_data.gyro,bmi088_real_data.accel,&bmi088_real_data.temp);
@@ -85,33 +85,33 @@ void INS_task(void const *pvParameters)
         IMU_QuaternionEKF_Update(INS.Gyro[0], INS.Gyro[1], INS.Gyro[2], INS.Accel[0], INS.Accel[1], INS.Accel[2], 0.001);
 		memcpy(INS.q, QEKF_INS.q, sizeof(QEKF_INS.q));
 
-        // »úÌå×ø±êÏµµ½ÊÀ½ç×ø±êÏµ£¨¾ÍÊÇÁ½¸ö×ø±êÏµ×ª»¯£¬³ËÒÔÒ»¸öĞı×ª¾ØÕó¶øÒÑ£©£¬
+        // æœºä½“åæ ‡ç³»åˆ°ä¸–ç•Œåæ ‡ç³»ï¼ˆå°±æ˜¯ä¸¤ä¸ªåæ ‡ç³»è½¬åŒ–ï¼Œä¹˜ä»¥ä¸€ä¸ªæ—‹è½¬çŸ©é˜µè€Œå·²ï¼‰ï¼Œ
         BodyFrameToEarthFrame(xb, INS.xn, INS.q);
         BodyFrameToEarthFrame(yb, INS.yn, INS.q);
         BodyFrameToEarthFrame(zb, INS.zn, INS.q);
 		
-        // ÊÀ½ç×ø±êÏµµ½»úÌå×ø±êÏµ,Ëæºó¸ù¾İ¼ÓËÙ¶È¼ÆÊı¾İ¼ÆËãÔË¶¯¼ÓËÙ¶È
+        // ä¸–ç•Œåæ ‡ç³»åˆ°æœºä½“åæ ‡ç³»,éšåæ ¹æ®åŠ é€Ÿåº¦è®¡æ•°æ®è®¡ç®—è¿åŠ¨åŠ é€Ÿåº¦
         float gravity_b[3];
         EarthFrameToBodyFrame(gravity, gravity_b, INS.q);
-        for (uint8_t i = 0; i < 3; i++) // Í¬Ñù¹ıÒ»¸öµÍÍ¨ÂË²¨
+        for (uint8_t i = 0; i < 3; i++) // åŒæ ·è¿‡ä¸€ä¸ªä½é€šæ»¤æ³¢
         {
             INS.MotionAccel_b[i] = (INS.Accel[i] - gravity_b[i]) * 0.001f / (INS.AccelLPF + 0.001f) + INS.MotionAccel_b[i] * INS.AccelLPF / (INS.AccelLPF + 0.001f);
         }
-        BodyFrameToEarthFrame(INS.MotionAccel_b, INS.MotionAccel_n, INS.q); // ³ËÒ»¸öĞı×ª¾ØÕóµÃµ½ÊÀ½çÏµµÄÈıÖá¼ÓËÙ¶È
+        BodyFrameToEarthFrame(INS.MotionAccel_b, INS.MotionAccel_n, INS.q); // ä¹˜ä¸€ä¸ªæ—‹è½¬çŸ©é˜µå¾—åˆ°ä¸–ç•Œç³»çš„ä¸‰è½´åŠ é€Ÿåº¦
 
-        // »ñÈ¡×îÖÕÊı¾İ
+        // è·å–æœ€ç»ˆæ•°æ®
         INS.Yaw = QEKF_INS.Yaw;
         INS.Pitch = QEKF_INS.Pitch;
         INS.Roll = QEKF_INS.Roll;
         INS.YawTotalAngle = QEKF_INS.YawTotalAngle;
 		
-		//ÒòÎªÊÇºóÒÆÖ²µÄ´úÂë£¬¿¼ÂÇµÄÔ­À´µÄ¼æÈİĞÔ£¬×îºó¶ÔÔ­À´µÄINS_data½øĞĞÁË¸³Öµ²Ù×÷£¬×îºÃÓ¦¸ÃÊÇĞŞ¸Ä²¢É¾È¥INS_data²¿·Ö
-		/*×¢Òâ£ºÎÒÕâÀïxyzºÃÏñ½»²æ¸ø¸ººÅÊ²Ã´µÄ£¬ÊÇÏàµ±ÓÚ¸ù¾İµ±Ç°ÍÓÂİÒÇ°²×°·½Ê½£¬³ËÒÔÒ»¸öĞı×ª¾ØÕó
-				±£Ö¤³¯Ç°ÎªÕıxÖá£¬×óÊÇÕıyÖá£¬ÉÏÊÇÕızÖá
-				ÒÔÓÒÊÖ·¨Ôò£¬´óÄ´Ö¸Ö¸ÏòÖáµÄÕı·½Ïò£¬ËÄÖ¸µÄĞı×ª·½ÏòÎª½ÇËÙ¶ÈºÍ½Ç¶ÈµÄ¼õĞ¡µÄ·½Ïò
-				ÔÚc°å´úÂëÀïµÄĞı×ª¾ØÕó×÷ÓÃ×îºóÒ²ºÍÎÒÕâ¸öÒ»Ñù£¬¿ÉÒÔ¿¼ÂÇĞ´³ÉÄÇÑù
-					ĞŞ¸ÄÊ±²»»áĞı×ª¾ØÕó£¬¿ÉÒÔ¿´µ±Ç°xyzÖáºÍÏ£ÍûµÄ±È½Ï£¬È»ºóÖ±½Ó¸Ä¶ÔÓ¦µÄxyzÖá
-					±ÈÈç£¬Ï£ÍûÕıxÖáÊÇ¸ºyÖá£¬ÕıyÖáÊÇÕıxÖá£¬¿ÉÒÔxÓëy½»»»£¬È»ºó¸øyÒ»¸ö¸ººÅ¾ÍÏñÎÒÕâÑù*/
+		//å› ä¸ºæ˜¯åç§»æ¤çš„ä»£ç ï¼Œè€ƒè™‘çš„åŸæ¥çš„å…¼å®¹æ€§ï¼Œæœ€åå¯¹åŸæ¥çš„INS_dataè¿›è¡Œäº†èµ‹å€¼æ“ä½œï¼Œæœ€å¥½åº”è¯¥æ˜¯ä¿®æ”¹å¹¶åˆ å»INS_dataéƒ¨åˆ†
+		/*æ³¨æ„ï¼šæˆ‘è¿™é‡Œxyzå¥½åƒäº¤å‰ç»™è´Ÿå·ä»€ä¹ˆçš„ï¼Œæ˜¯ç›¸å½“äºæ ¹æ®å½“å‰é™€èºä»ªå®‰è£…æ–¹å¼ï¼Œä¹˜ä»¥ä¸€ä¸ªæ—‹è½¬çŸ©é˜µ
+				ä¿è¯æœå‰ä¸ºæ­£xè½´ï¼Œå·¦æ˜¯æ­£yè½´ï¼Œä¸Šæ˜¯æ­£zè½´
+				ä»¥å³æ‰‹æ³•åˆ™ï¼Œå¤§æ‹‡æŒ‡æŒ‡å‘è½´çš„æ­£æ–¹å‘ï¼Œå››æŒ‡çš„æ—‹è½¬æ–¹å‘ä¸ºè§’é€Ÿåº¦å’Œè§’åº¦çš„å‡å°çš„æ–¹å‘
+				åœ¨cæ¿ä»£ç é‡Œçš„æ—‹è½¬çŸ©é˜µä½œç”¨æœ€åä¹Ÿå’Œæˆ‘è¿™ä¸ªä¸€æ ·ï¼Œå¯ä»¥è€ƒè™‘å†™æˆé‚£æ ·
+					ä¿®æ”¹æ—¶ä¸ä¼šæ—‹è½¬çŸ©é˜µï¼Œå¯ä»¥çœ‹å½“å‰xyzè½´å’Œå¸Œæœ›çš„æ¯”è¾ƒï¼Œç„¶åç›´æ¥æ”¹å¯¹åº”çš„xyzè½´
+					æ¯”å¦‚ï¼Œå¸Œæœ›æ­£xè½´æ˜¯è´Ÿyè½´ï¼Œæ­£yè½´æ˜¯æ­£xè½´ï¼Œå¯ä»¥xä¸yäº¤æ¢ï¼Œç„¶åç»™yä¸€ä¸ªè´Ÿå·å°±åƒæˆ‘è¿™æ ·*/
 		INS_data.angle_yaw=-QEKF_INS.Yaw;
 		INS_data.angle_pitch=-QEKF_INS.Pitch;
 		INS_data.angle_roll=QEKF_INS.Roll;
@@ -128,21 +128,21 @@ void INS_task(void const *pvParameters)
 
 static void IMU_TempControl(void)
 {
-	//PID¼ÆËã
+	//PIDè®¡ç®—
 	PID_calc(&imu_temp_pid,bmi088_real_data.temp,45.0f);
 	
-	//ÎÂ¿ØÏŞ·ù
+	//æ¸©æ§é™å¹…
 	if (imu_temp_pid.out > imu_temp_pid.max_out) imu_temp_pid.out = imu_temp_pid.max_out;
 	if (imu_temp_pid.out < 0) imu_temp_pid.out = 0.0f;
 	
-	//×î¸ßÎÂ¶ÈÏŞÖÆ±£»¤
+	//æœ€é«˜æ¸©åº¦é™åˆ¶ä¿æŠ¤
 	if(bmi088_real_data.temp>=48.0f) imu_temp_pid.out=0;
 	
-	//outÖµ
+	//outå€¼
 	htim3.Instance->CCR4 = (uint16_t)imu_temp_pid.out;
 }
 
-//¿ìËÙ¿ªµ¹ÊıÆ½·½
+//å¿«é€Ÿå¼€å€’æ•°å¹³æ–¹
 float invSqrt(fp32 x) {
 	fp32 halfx = 0.5f * x;
 	fp32 y = x;
@@ -163,14 +163,14 @@ void INS_Init(void)
     IMU_Param.Roll = 0;
     IMU_Param.flag = 1;
 
-	//f_c = 1 / (2¦Ğ ¡Á ¦Ó) ¸ù¾İ½ØÖ¹ÆµÂÊÑ¡¶¨¦Ó
-	//¦Ó Ô½´ó ¡ú ½ØÖ¹ÆµÂÊÔ½µÍ ¡ú ÂË²¨Ô½Ç¿£¨¸üÆ½»¬£¬µ«ÖÍºó¸ü´ó£©
-	//¦Ó Ô½Ğ¡ ¡ú ½ØÖ¹ÆµÂÊÔ½¸ß ¡ú ÂË²¨Ô½Èõ£¨ÏìÓ¦¸ü¿ì£¬µ«ÔëÉù¶à£©
-	//f_c¿ÉÒÔÓÃÆµÆ×·ÖÎö·¨ÕÒ½çÏŞ£¬ÕâÀïÖ±½ÓÓÃÍõ¹¤µÄ²ÎÊı¦ÓºóÃæ¸ĞĞËÈ¤¿ÉÒÔ¸ÄÒ»¸Ä£¨ÕâÀïÒ»¶¨ÓÃÎÊÌâ£¬Ö»ÄÜËµĞ§¹û²»ÊÇ×îºÃµÄ£©
-	//Áí£º¸ù¾İ¶ÔBMI088µÄÅäÖÃ²¢²éÊÖ²á£¬¿ÉÒÔÕÒµ½½ØÖ¹ÆµÂÊzÖá200Hz£¬x¡¢yÖáÎª230Hz£¬ËùÒÔ¿ÉÒÔµÃ¦Ó=1/£¨200*2¦Ğ£©=0.000795£¨´ı²ÎÊÔ£¬×îºÃÊÇÆµÆ×·ÖÎö·¨£©
-    INS.AccelLPF = 0.0085;//Íõ¹¤µÄ0.0085²ÎÊıjcope¿´²¨ĞÎÓë¹Ù·½Àı³ÌÏà±ÈÌ«¶¸ÇÍÁË
+	//f_c = 1 / (2Ï€ Ã— Ï„) æ ¹æ®æˆªæ­¢é¢‘ç‡é€‰å®šÏ„
+	//Ï„ è¶Šå¤§ â†’ æˆªæ­¢é¢‘ç‡è¶Šä½ â†’ æ»¤æ³¢è¶Šå¼ºï¼ˆæ›´å¹³æ»‘ï¼Œä½†æ»åæ›´å¤§ï¼‰
+	//Ï„ è¶Šå° â†’ æˆªæ­¢é¢‘ç‡è¶Šé«˜ â†’ æ»¤æ³¢è¶Šå¼±ï¼ˆå“åº”æ›´å¿«ï¼Œä½†å™ªå£°å¤šï¼‰
+	//f_cå¯ä»¥ç”¨é¢‘è°±åˆ†ææ³•æ‰¾ç•Œé™ï¼Œè¿™é‡Œç›´æ¥ç”¨ç‹å·¥çš„å‚æ•°Ï„åé¢æ„Ÿå…´è¶£å¯ä»¥æ”¹ä¸€æ”¹ï¼ˆè¿™é‡Œä¸€å®šç”¨é—®é¢˜ï¼Œåªèƒ½è¯´æ•ˆæœä¸æ˜¯æœ€å¥½çš„ï¼‰
+	//å¦ï¼šæ ¹æ®å¯¹BMI088çš„é…ç½®å¹¶æŸ¥æ‰‹å†Œï¼Œå¯ä»¥æ‰¾åˆ°æˆªæ­¢é¢‘ç‡zè½´200Hzï¼Œxã€yè½´ä¸º230Hzï¼Œæ‰€ä»¥å¯ä»¥å¾—Ï„=1/ï¼ˆ200*2Ï€ï¼‰=0.000795ï¼ˆå¾…å‚è¯•ï¼Œæœ€å¥½æ˜¯é¢‘è°±åˆ†ææ³•ï¼‰
+    INS.AccelLPF = 0.0085;//ç‹å·¥çš„0.0085å‚æ•°jcopeçœ‹æ³¢å½¢ä¸å®˜æ–¹ä¾‹ç¨‹ç›¸æ¯”å¤ªé™¡å³­äº†
 	
-	//ÍÓÂİÒÇÎÂ¿Ø³õÊ¼»¯
+	//é™€èºä»ªæ¸©æ§åˆå§‹åŒ–
 	HAL_TIM_PWM_Start(&htim3, TIM_CHANNEL_4);
 	PID_init(&imu_temp_pid, TEMPERATURE_PID_KP, TEMPERATURE_PID_KI, TEMPERATURE_PID_KD ,TEMPERATURE_PID_I_BAND,TEMPERATURE_PID_DT,TEMPERATURE_PID_MAX_OUT, TEMPERATURE_PID_MAX_IOUT);
 	
@@ -184,14 +184,14 @@ void INS_Init(void)
  */
 void IMU_QuaternionEKF_Update(float gx, float gy, float gz, float ax, float ay, float az, float dt)
 {
-	//Ïà±ÈÆÕÍ¨µÄ¿¨¶ûÂü£¬FºÍHÊÇ»á±ä£¬ÊÇ·ÇÏßĞÔµÄ£¬ÔÚËÙ¶È¹À¼ÆÖĞÊÇÏßĞÔµÄ£¬ËùÒÔÃ»ÓĞÍâ¹Òº¯Êı
+	//ç›¸æ¯”æ™®é€šçš„å¡å°”æ›¼ï¼ŒFå’ŒHæ˜¯ä¼šå˜ï¼Œæ˜¯éçº¿æ€§çš„ï¼Œåœ¨é€Ÿåº¦ä¼°è®¡ä¸­æ˜¯çº¿æ€§çš„ï¼Œæ‰€ä»¥æ²¡æœ‰å¤–æŒ‚å‡½æ•°
 	
-    // 0.5(Ohm-Ohm^bias)*deltaT,ÓÃÓÚ¸üĞÂ¹¤×÷µã´¦µÄ×´Ì¬×ªÒÆF¾ØÕó
+    // 0.5(Ohm-Ohm^bias)*deltaT,ç”¨äºæ›´æ–°å·¥ä½œç‚¹å¤„çš„çŠ¶æ€è½¬ç§»FçŸ©é˜µ
     static float halfgxdt, halfgydt, halfgzdt;
     static float accelInvNorm;
     if (!QEKF_INS.Initialized)
     {
-        IMU_QuaternionEKF_Init(10, 0.001, 1000000 * 10, 0.9996 * 0 + 1, 0);//Ã»ÓÃ¿¨·½¼ì²â
+        IMU_QuaternionEKF_Init(10, 0.001, 1000000 * 10, 0.9996 * 0 + 1, 0);//æ²¡ç”¨å¡æ–¹æ£€æµ‹
     }
 
     /*
@@ -207,18 +207,18 @@ void IMU_QuaternionEKF_Update(float gx, float gy, float gz, float ax, float ay, 
     */
     QEKF_INS.dt = dt;
 
-	// ²âÁ¿Öµ-ÁãÆ¯Öµ
+	// æµ‹é‡å€¼-é›¶æ¼‚å€¼
     QEKF_INS.Gyro[0] = gx - QEKF_INS.GyroBias[0];
     QEKF_INS.Gyro[1] = gy - QEKF_INS.GyroBias[1];
     QEKF_INS.Gyro[2] = gz - QEKF_INS.GyroBias[2];
 
-    // FµÄ×óÉÏ½Ç²¿·Ö 4x4×Ó¾ØÕóËùĞèµÄÈı¸öÖµ
+    // Fçš„å·¦ä¸Šè§’éƒ¨åˆ† 4x4å­çŸ©é˜µæ‰€éœ€çš„ä¸‰ä¸ªå€¼
     halfgxdt = 0.5f * QEKF_INS.Gyro[0] * dt;
     halfgydt = 0.5f * QEKF_INS.Gyro[1] * dt;
     halfgzdt = 0.5f * QEKF_INS.Gyro[2] * dt;
 
-    // ´Ë²¿·ÖÉè¶¨×´Ì¬×ªÒÆ¾ØÕóFµÄ×óÉÏ½Ç²¿·Ö 4x4×Ó¾ØÕó,¼´0.5(Ohm-Ohm^bias)*deltaT,ÓÒÏÂ½ÇÓĞÒ»¸ö2x2µ¥Î»ÕóÒÑ¾­³õÊ¼»¯ºÃÁË
-    // ×¢ÒâÔÚpredict²½FµÄÓÒÉÏ½ÇÊÇ4x2µÄÁã¾ØÕó,Òò´ËÃ¿´ÎpredictµÄÊ±ºò¶¼»áµ÷ÓÃmemcpyÓÃµ¥Î»Õó¸²¸ÇÇ°Ò»ÂÖÏßĞÔ»¯ºóµÄ¾ØÕó
+    // æ­¤éƒ¨åˆ†è®¾å®šçŠ¶æ€è½¬ç§»çŸ©é˜µFçš„å·¦ä¸Šè§’éƒ¨åˆ† 4x4å­çŸ©é˜µ,å³0.5(Ohm-Ohm^bias)*deltaT,å³ä¸‹è§’æœ‰ä¸€ä¸ª2x2å•ä½é˜µå·²ç»åˆå§‹åŒ–å¥½äº†
+    // æ³¨æ„åœ¨predictæ­¥Fçš„å³ä¸Šè§’æ˜¯4x2çš„é›¶çŸ©é˜µ,å› æ­¤æ¯æ¬¡predictçš„æ—¶å€™éƒ½ä¼šè°ƒç”¨memcpyç”¨å•ä½é˜µè¦†ç›–å‰ä¸€è½®çº¿æ€§åŒ–åçš„çŸ©é˜µ
     memcpy(QEKF_INS.IMU_QuaternionEKF.F_data, IMU_QuaternionEKF_F, sizeof(IMU_QuaternionEKF_F));
 
     QEKF_INS.IMU_QuaternionEKF.F_data[1] = -halfgxdt;
@@ -237,32 +237,32 @@ void IMU_QuaternionEKF_Update(float gx, float gy, float gz, float ax, float ay, 
     QEKF_INS.IMU_QuaternionEKF.F_data[19] = halfgydt;
     QEKF_INS.IMU_QuaternionEKF.F_data[20] = -halfgxdt;
 
-    // accel low pass filter,¼ÓËÙ¶È¹ıÒ»ÏÂµÍÍ¨ÂË²¨Æ½»¬Êı¾İ,½µµÍ×²»÷ºÍÒì³£µÄÓ°Ïì
-    if (QEKF_INS.UpdateCount == 0) // Èç¹ûÊÇµÚÒ»´Î½øÈë,ĞèÒª³õÊ¼»¯µÍÍ¨ÂË²¨
+    // accel low pass filter,åŠ é€Ÿåº¦è¿‡ä¸€ä¸‹ä½é€šæ»¤æ³¢å¹³æ»‘æ•°æ®,é™ä½æ’å‡»å’Œå¼‚å¸¸çš„å½±å“
+    if (QEKF_INS.UpdateCount == 0) // å¦‚æœæ˜¯ç¬¬ä¸€æ¬¡è¿›å…¥,éœ€è¦åˆå§‹åŒ–ä½é€šæ»¤æ³¢
     {
         QEKF_INS.Accel[0] = ax;
         QEKF_INS.Accel[1] = ay;
         QEKF_INS.Accel[2] = az;
     }
 	
-	//Ò»½×µÍÍ¨ÂË²¨´«µİº¯Êı H(s) = 1 / (¦Ós + 1) -> ÀëÉ¢»¯ y[k] = y[k-1] * (¦Ó / (¦Ó + ¦¤t)) + x[k] *¦¤t / (¦Ó + ¦¤t) 
+	//ä¸€é˜¶ä½é€šæ»¤æ³¢ä¼ é€’å‡½æ•° H(s) = 1 / (Ï„s + 1) -> ç¦»æ•£åŒ– y[k] = y[k-1] * (Ï„ / (Ï„ + Î”t)) + x[k] *Î”t / (Ï„ + Î”t) 
     QEKF_INS.Accel[0] = QEKF_INS.Accel[0] * QEKF_INS.accLPFcoef / (QEKF_INS.dt + QEKF_INS.accLPFcoef) + ax * QEKF_INS.dt / (QEKF_INS.dt + QEKF_INS.accLPFcoef);
     QEKF_INS.Accel[1] = QEKF_INS.Accel[1] * QEKF_INS.accLPFcoef / (QEKF_INS.dt + QEKF_INS.accLPFcoef) + ay * QEKF_INS.dt / (QEKF_INS.dt + QEKF_INS.accLPFcoef);
     QEKF_INS.Accel[2] = QEKF_INS.Accel[2] * QEKF_INS.accLPFcoef / (QEKF_INS.dt + QEKF_INS.accLPFcoef) + az * QEKF_INS.dt / (QEKF_INS.dt + QEKF_INS.accLPFcoef);
 
-    // set z,µ¥Î»»¯ÖØÁ¦¼ÓËÙ¶ÈÏòÁ¿
+    // set z,å•ä½åŒ–é‡åŠ›åŠ é€Ÿåº¦å‘é‡
     accelInvNorm = invSqrt(QEKF_INS.Accel[0] * QEKF_INS.Accel[0] + QEKF_INS.Accel[1] * QEKF_INS.Accel[1] + QEKF_INS.Accel[2] * QEKF_INS.Accel[2]);
     for (uint8_t i = 0; i < 3; i++)
     {
-        QEKF_INS.IMU_QuaternionEKF.MeasuredVector[i] = QEKF_INS.Accel[i] * accelInvNorm; // ÓÃ¼ÓËÙ¶ÈÏòÁ¿¸üĞÂÁ¿²âÖµ
+        QEKF_INS.IMU_QuaternionEKF.MeasuredVector[i] = QEKF_INS.Accel[i] * accelInvNorm; // ç”¨åŠ é€Ÿåº¦å‘é‡æ›´æ–°é‡æµ‹å€¼
     }
 
-    // µ¥Î»»¯ºóÅĞ¶Ï»úÌåÊÇ·ñ´¦ÓÚÔË¶¯ÎÈ¶¨
+    // å•ä½åŒ–ååˆ¤æ–­æœºä½“æ˜¯å¦å¤„äºè¿åŠ¨ç¨³å®š
     QEKF_INS.gyro_norm = 1.0f / invSqrt(QEKF_INS.Gyro[0] * QEKF_INS.Gyro[0] + QEKF_INS.Gyro[1] * QEKF_INS.Gyro[1] + QEKF_INS.Gyro[2] * QEKF_INS.Gyro[2]);
     QEKF_INS.accl_norm = 1.0f / accelInvNorm;
 
-    // Èç¹û½ÇËÙ¶ÈĞ¡ÓÚãĞÖµÇÒ¼ÓËÙ¶È´¦ÓÚÉè¶¨·¶Î§ÄÚ,ÈÏÎªÔË¶¯ÎÈ¶¨,¼ÓËÙ¶È¿ÉÒÔÓÃÓÚĞŞÕı½ÇËÙ¶È
-    // ÉÔºóÔÚ×îºóµÄ×ËÌ¬¸üĞÂ²¿·Ö»áÀûÓÃStableFlagÀ´È·¶¨
+    // å¦‚æœè§’é€Ÿåº¦å°äºé˜ˆå€¼ä¸”åŠ é€Ÿåº¦å¤„äºè®¾å®šèŒƒå›´å†…,è®¤ä¸ºè¿åŠ¨ç¨³å®š,åŠ é€Ÿåº¦å¯ä»¥ç”¨äºä¿®æ­£è§’é€Ÿåº¦
+    // ç¨ååœ¨æœ€åçš„å§¿æ€æ›´æ–°éƒ¨åˆ†ä¼šåˆ©ç”¨StableFlagæ¥ç¡®å®š
     if (QEKF_INS.gyro_norm < 0.3f && QEKF_INS.accl_norm > 9.8f - 0.5f && QEKF_INS.accl_norm < 9.8f + 0.5f)
     {
         QEKF_INS.StableFlag = 1;
@@ -272,7 +272,7 @@ void IMU_QuaternionEKF_Update(float gx, float gy, float gz, float ax, float ay, 
         QEKF_INS.StableFlag = 0;
     }
 
-    // set Q R,¹ı³ÌÔëÉùºÍ¹Û²âÔëÉù¾ØÕó
+    // set Q R,è¿‡ç¨‹å™ªå£°å’Œè§‚æµ‹å™ªå£°çŸ©é˜µ
     QEKF_INS.IMU_QuaternionEKF.Q_data[0] = QEKF_INS.Q1 * QEKF_INS.dt;
     QEKF_INS.IMU_QuaternionEKF.Q_data[7] = QEKF_INS.Q1 * QEKF_INS.dt;
     QEKF_INS.IMU_QuaternionEKF.Q_data[14] = QEKF_INS.Q1 * QEKF_INS.dt;
@@ -283,24 +283,24 @@ void IMU_QuaternionEKF_Update(float gx, float gy, float gz, float ax, float ay, 
     QEKF_INS.IMU_QuaternionEKF.R_data[4] = QEKF_INS.R;
     QEKF_INS.IMU_QuaternionEKF.R_data[8] = QEKF_INS.R;
 
-    // µ÷ÓÃkalman_filter.c·â×°ºÃµÄº¯Êı,×¢Òâ¼¸¸öUser_Funcx_fµÄµ÷ÓÃ
+    // è°ƒç”¨kalman_filter.cå°è£…å¥½çš„å‡½æ•°,æ³¨æ„å‡ ä¸ªUser_Funcx_fçš„è°ƒç”¨
     Kalman_Filter_Update(&QEKF_INS.IMU_QuaternionEKF);
 
-    // »ñÈ¡ÈÚºÏºóµÄÊı¾İ,°üÀ¨ËÄÔªÊıºÍxyÁãÆ®Öµ£¨ÔÚKalman_Filter_UpdateÀï¸üĞÂµÄFilteredValue£©
+    // è·å–èåˆåçš„æ•°æ®,åŒ…æ‹¬å››å…ƒæ•°å’Œxyé›¶é£˜å€¼ï¼ˆåœ¨Kalman_Filter_Updateé‡Œæ›´æ–°çš„FilteredValueï¼‰
     QEKF_INS.q[0] = QEKF_INS.IMU_QuaternionEKF.FilteredValue[0];
     QEKF_INS.q[1] = QEKF_INS.IMU_QuaternionEKF.FilteredValue[1];
     QEKF_INS.q[2] = QEKF_INS.IMU_QuaternionEKF.FilteredValue[2];
     QEKF_INS.q[3] = QEKF_INS.IMU_QuaternionEKF.FilteredValue[3];
     QEKF_INS.GyroBias[0] = QEKF_INS.IMU_QuaternionEKF.FilteredValue[4];
     QEKF_INS.GyroBias[1] = QEKF_INS.IMU_QuaternionEKF.FilteredValue[5];
-    QEKF_INS.GyroBias[2] = 0; // ´ó²¿·ÖÊ±ºòzÖáÍ¨Ìì,ÎŞ·¨¹Û²âyawµÄÆ¯ÒÆ
+    QEKF_INS.GyroBias[2] = 0; // å¤§éƒ¨åˆ†æ—¶å€™zè½´é€šå¤©,æ— æ³•è§‚æµ‹yawçš„æ¼‚ç§»
 
-    // ÀûÓÃËÄÔªÊı·´½âÅ·À­½Ç
+    // åˆ©ç”¨å››å…ƒæ•°åè§£æ¬§æ‹‰è§’
     QEKF_INS.Yaw = atan2f(2.0f * (QEKF_INS.q[0] * QEKF_INS.q[3] + QEKF_INS.q[1] * QEKF_INS.q[2]), 2.0f * (QEKF_INS.q[0] * QEKF_INS.q[0] + QEKF_INS.q[1] * QEKF_INS.q[1]) - 1.0f);// * 57.295779513f;
     QEKF_INS.Pitch = atan2f(2.0f * (QEKF_INS.q[0] * QEKF_INS.q[1] + QEKF_INS.q[2] * QEKF_INS.q[3]), 2.0f * (QEKF_INS.q[0] * QEKF_INS.q[0] + QEKF_INS.q[3] * QEKF_INS.q[3]) - 1.0f);// * 57.295779513f;
     QEKF_INS.Roll = asinf(-2.0f * (QEKF_INS.q[1] * QEKF_INS.q[3] - QEKF_INS.q[0] * QEKF_INS.q[2]));// * 57.295779513f;
 
-    // get Yaw total, yawÊı¾İ¿ÉÄÜ»á³¬¹ı360/57.295779513f,´¦ÀíÒ»ÏÂ·½±ãÆäËû¹¦ÄÜÊ¹ÓÃ(ÈçĞ¡ÍÓÂİ)
+    // get Yaw total, yawæ•°æ®å¯èƒ½ä¼šè¶…è¿‡360/57.295779513f,å¤„ç†ä¸€ä¸‹æ–¹ä¾¿å…¶ä»–åŠŸèƒ½ä½¿ç”¨(å¦‚å°é™€èº)
     if (QEKF_INS.Yaw - QEKF_INS.YawAngleLast > 180.0f/57.295779513f)
     {
         QEKF_INS.YawRoundCount--;
@@ -311,28 +311,28 @@ void IMU_QuaternionEKF_Update(float gx, float gy, float gz, float ax, float ay, 
     }
     QEKF_INS.YawTotalAngle = QEKF_INS.YawRoundCount + QEKF_INS.Yaw;
     QEKF_INS.YawAngleLast = QEKF_INS.Yaw;
-	QEKF_INS.UpdateCount++; // ³õÊ¼»¯µÍÍ¨ÂË²¨×ÔËø£¬Ò²¿´Êı¾İ¸üĞÂÁË¼¸´Î
+	QEKF_INS.UpdateCount++; // åˆå§‹åŒ–ä½é€šæ»¤æ³¢è‡ªé”ï¼Œä¹Ÿçœ‹æ•°æ®æ›´æ–°äº†å‡ æ¬¡
 }
 
 void IMU_QuaternionEKF_Init(float process_noise1, float process_noise2, float measure_noise, float lambda, float lpf)
 {
-	//×ÔËø£¬Ö»³õÊ¼»¯Ò»´Î
+	//è‡ªé”ï¼Œåªåˆå§‹åŒ–ä¸€æ¬¡
     QEKF_INS.Initialized = 1;
 	
-	//ÉèÖÃ¹ı³ÌÔëÉùºÍ²âÁ¿ÔëÉù
-	//Q1ÊÇq0,q1,q2,q3ËÄÔªÊıµÄ¹ı³ÌÔëÉù£¬Q2ÊÇw_bias_x£¬w_bias_yÖáµÄ¹ı³ÌÔëÉù£¨¶ÔÁãÆ«²»ÍêÈ«ĞÅÈÎ£©£¬RÊÇÈıÎ¬¼ÓËÙ¶ÈµÄ²âÁ¿ÔëÉù
+	//è®¾ç½®è¿‡ç¨‹å™ªå£°å’Œæµ‹é‡å™ªå£°
+	//Q1æ˜¯q0,q1,q2,q3å››å…ƒæ•°çš„è¿‡ç¨‹å™ªå£°ï¼ŒQ2æ˜¯w_bias_xï¼Œw_bias_yè½´çš„è¿‡ç¨‹å™ªå£°ï¼ˆå¯¹é›¶åä¸å®Œå…¨ä¿¡ä»»ï¼‰ï¼ŒRæ˜¯ä¸‰ç»´åŠ é€Ÿåº¦çš„æµ‹é‡å™ªå£°
     QEKF_INS.Q1 = process_noise1;
     QEKF_INS.Q2 = process_noise2;
     QEKF_INS.R = measure_noise;
 	
-	//¿¨·½¼ì²âÏà¹Ø±äÁ¿£¬µ«ÊÇÒÆÖ²×ÔÍõ¹¤¿ªÔ´´úÂë£¬Ó¦¸ÃÃ»ÓĞÍêÈ«·¢»Ó×÷ÓÃ
-	//Ó¦¸ÃÊÇ×öÁË¼ò»¯£¬¿ÉÄÜÊÇ¼ÓÉÏ¿¨·½¼ì²â£¬´úÂëÔËËãÁ¿Ì«´ó
+	//å¡æ–¹æ£€æµ‹ç›¸å…³å˜é‡ï¼Œä½†æ˜¯ç§»æ¤è‡ªç‹å·¥å¼€æºä»£ç ï¼Œåº”è¯¥æ²¡æœ‰å®Œå…¨å‘æŒ¥ä½œç”¨
+	//åº”è¯¥æ˜¯åšäº†ç®€åŒ–ï¼Œå¯èƒ½æ˜¯åŠ ä¸Šå¡æ–¹æ£€æµ‹ï¼Œä»£ç è¿ç®—é‡å¤ªå¤§
     QEKF_INS.ChiSquareTestThreshold = 1e-8;
     QEKF_INS.ConvergeFlag = 0;
     QEKF_INS.ErrorCount = 0;
-	//²âÁ¿¸üĞÂ¼Æ´ÎºÍ³õÊ¼»¯ÂË²¨×ÔËø
+	//æµ‹é‡æ›´æ–°è®¡æ¬¡å’Œåˆå§‹åŒ–æ»¤æ³¢è‡ªé”
 	
-    QEKF_INS.UpdateCount = 0;//²âÁ¿¸üĞÂ¼Æ´ÎºÍ³õÊ¼»¯ÂË²¨×ÔËø
+    QEKF_INS.UpdateCount = 0;//æµ‹é‡æ›´æ–°è®¡æ¬¡å’Œåˆå§‹åŒ–æ»¤æ³¢è‡ªé”
     if (lambda > 1)
     {
         lambda = 1;
@@ -340,23 +340,23 @@ void IMU_QuaternionEKF_Init(float process_noise1, float process_noise2, float me
     QEKF_INS.lambda = lambda;
     QEKF_INS.accLPFcoef = lpf;
 
-    // ³õÊ¼»¯¾ØÕóÎ¬¶ÈĞÅÏ¢
+    // åˆå§‹åŒ–çŸ©é˜µç»´åº¦ä¿¡æ¯
     Kalman_Filter_Init(&QEKF_INS.IMU_QuaternionEKF, 6, 0, 3);
     Matrix_Init(&QEKF_INS.ChiSquare, 1, 1, (float *)QEKF_INS.ChiSquare_Data);
 
-    // ×ËÌ¬³õÊ¼»¯
+    // å§¿æ€åˆå§‹åŒ–
     QEKF_INS.IMU_QuaternionEKF.xhat_data[0] = 1;
     QEKF_INS.IMU_QuaternionEKF.xhat_data[1] = 0;
     QEKF_INS.IMU_QuaternionEKF.xhat_data[2] = 0;
     QEKF_INS.IMU_QuaternionEKF.xhat_data[3] = 0;
 
-    // ×Ô¶¨Òåº¯Êı³õÊ¼»¯,ÓÃÓÚÀ©Õ¹»òÔö¼ÓkfµÄ»ù´¡¹¦ÄÜ
+    // è‡ªå®šä¹‰å‡½æ•°åˆå§‹åŒ–,ç”¨äºæ‰©å±•æˆ–å¢åŠ kfçš„åŸºç¡€åŠŸèƒ½
     QEKF_INS.IMU_QuaternionEKF.User_Func0_f = IMU_QuaternionEKF_Observe;
     QEKF_INS.IMU_QuaternionEKF.User_Func1_f = IMU_QuaternionEKF_F_Linearization_P_Fading;
     QEKF_INS.IMU_QuaternionEKF.User_Func2_f = IMU_QuaternionEKF_SetH;
     QEKF_INS.IMU_QuaternionEKF.User_Func3_f = IMU_QuaternionEKF_xhatUpdate;
 
-    // Éè¶¨±êÖ¾Î»,ÓÃ×Ô¶¨º¯ÊıÌæ»»kf±ê×¼²½ÖèÖĞµÄSetK(¼ÆËãÔöÒæ)ÒÔ¼°xhatupdate(ºóÑé¹À¼Æ/ÈÚºÏ)
+    // è®¾å®šæ ‡å¿—ä½,ç”¨è‡ªå®šå‡½æ•°æ›¿æ¢kfæ ‡å‡†æ­¥éª¤ä¸­çš„SetK(è®¡ç®—å¢ç›Š)ä»¥åŠxhatupdate(åéªŒä¼°è®¡/èåˆ)
     QEKF_INS.IMU_QuaternionEKF.SkipEq3 = TRUE;
     QEKF_INS.IMU_QuaternionEKF.SkipEq4 = TRUE;
 
@@ -364,14 +364,14 @@ void IMU_QuaternionEKF_Init(float process_noise1, float process_noise2, float me
     memcpy(QEKF_INS.IMU_QuaternionEKF.P_data, IMU_QuaternionEKF_P, sizeof(IMU_QuaternionEKF_P));
 }
 
-//»ñÈ¡Á¿²âĞÅÏ¢
+//è·å–é‡æµ‹ä¿¡æ¯
 static void IMU_QuaternionEKF_Observe(KalmanFilter_t *kf)
 {
-    memcpy(IMU_QuaternionEKF_P, kf->P_data, sizeof(IMU_QuaternionEKF_P));//µ±Ç°Ğ­·½²î¾ØÕó£¬·´Ó³¹Û²âÊı¾İĞŞÕıºóµÄĞÂ²»È·¶¨ĞÔ¡£
-    memcpy(IMU_QuaternionEKF_K, kf->K_data, sizeof(IMU_QuaternionEKF_K));//µ±Ç°µÄÔöÒæÏµÊı£¨¼´¿ÉĞÅÈ¨ÖØ£©
-    memcpy(IMU_QuaternionEKF_H, kf->H_data, sizeof(IMU_QuaternionEKF_H));//µ±Ç°µÄÁ¿²âº¯ÊıµÄÑÅ¸÷±È¾ØÕó£¬ÓÃÓÚÖ®ºóµÄÔ¤²â
+    memcpy(IMU_QuaternionEKF_P, kf->P_data, sizeof(IMU_QuaternionEKF_P));//å½“å‰åæ–¹å·®çŸ©é˜µï¼Œåæ˜ è§‚æµ‹æ•°æ®ä¿®æ­£åçš„æ–°ä¸ç¡®å®šæ€§ã€‚
+    memcpy(IMU_QuaternionEKF_K, kf->K_data, sizeof(IMU_QuaternionEKF_K));//å½“å‰çš„å¢ç›Šç³»æ•°ï¼ˆå³å¯ä¿¡æƒé‡ï¼‰
+    memcpy(IMU_QuaternionEKF_H, kf->H_data, sizeof(IMU_QuaternionEKF_H));//å½“å‰çš„é‡æµ‹å‡½æ•°çš„é›…å„æ¯”çŸ©é˜µï¼Œç”¨äºä¹‹åçš„é¢„æµ‹
 }
-//ÏÈÑé¹À¼Æ
+//å…ˆéªŒä¼°è®¡
 static void IMU_QuaternionEKF_F_Linearization_P_Fading(KalmanFilter_t *kf)
 {
     static float q0, q1, q2, q3;
@@ -409,11 +409,11 @@ static void IMU_QuaternionEKF_F_Linearization_P_Fading(KalmanFilter_t *kf)
     kf->F_data[22] = q2 * QEKF_INS.dt / 2;
     kf->F_data[23] = -q1 * QEKF_INS.dt / 2;
 
-    // fading filter,·ÀÖ¹ÁãÆ®²ÎÊı¹ı¶ÈÊÕÁ²
+    // fading filter,é˜²æ­¢é›¶é£˜å‚æ•°è¿‡åº¦æ”¶æ•›
     kf->P_data[28] /= QEKF_INS.lambda;
     kf->P_data[35] /= QEKF_INS.lambda;
 
-    // ÏŞ·ù,·ÀÖ¹·¢É¢
+    // é™å¹…,é˜²æ­¢å‘æ•£
     if (kf->P_data[28] > 10000)
     {
         kf->P_data[28] = 10000;
@@ -423,7 +423,7 @@ static void IMU_QuaternionEKF_F_Linearization_P_Fading(KalmanFilter_t *kf)
         kf->P_data[35] = 10000;
     }
 }
-//Ô¤²â¸üĞÂ
+//é¢„æµ‹æ›´æ–°
 static void IMU_QuaternionEKF_SetH(KalmanFilter_t *kf)
 {
     static float doubleq0, doubleq1, doubleq2, doubleq3;
@@ -456,7 +456,7 @@ static void IMU_QuaternionEKF_SetH(KalmanFilter_t *kf)
     kf->H_data[14] = -doubleq2;
     kf->H_data[15] = doubleq3;
 }
-//Á¿²â¸üĞÂ
+//é‡æµ‹æ›´æ–°
 static void IMU_QuaternionEKF_xhatUpdate(KalmanFilter_t *kf)
 {
     static float q0, q1, q2, q3;
@@ -464,14 +464,14 @@ static void IMU_QuaternionEKF_xhatUpdate(KalmanFilter_t *kf)
     kf->MatStatus = Matrix_Transpose(&kf->H, &kf->HT); // z|x => x|z
     kf->temp_matrix.numRows = kf->H.numRows;
     kf->temp_matrix.numCols = kf->Pminus.numCols;
-    kf->MatStatus = Matrix_Multiply(&kf->H, &kf->Pminus, &kf->temp_matrix); // temp_matrix = H¡¤P'(k)
+    kf->MatStatus = Matrix_Multiply(&kf->H, &kf->Pminus, &kf->temp_matrix); // temp_matrix = HÂ·P'(k)
     kf->temp_matrix1.numRows = kf->temp_matrix.numRows;
     kf->temp_matrix1.numCols = kf->HT.numCols;
-    kf->MatStatus = Matrix_Multiply(&kf->temp_matrix, &kf->HT, &kf->temp_matrix1); // temp_matrix1 = H¡¤P'(k)¡¤HT
+    kf->MatStatus = Matrix_Multiply(&kf->temp_matrix, &kf->HT, &kf->temp_matrix1); // temp_matrix1 = HÂ·P'(k)Â·HT
     kf->S.numRows = kf->R.numRows;
     kf->S.numCols = kf->R.numCols;
     kf->MatStatus = Matrix_Add(&kf->temp_matrix1, &kf->R, &kf->S); // S = H P'(k) HT + R
-    kf->MatStatus = Matrix_Inverse(&kf->S, &kf->temp_matrix1);     // temp_matrix1 = inv(H¡¤P'(k)¡¤HT + R)
+    kf->MatStatus = Matrix_Inverse(&kf->S, &kf->temp_matrix1);     // temp_matrix1 = inv(HÂ·P'(k)Â·HT + R)
 
     q0 = kf->xhatminus_data[0];
     q1 = kf->xhatminus_data[1];
@@ -480,26 +480,26 @@ static void IMU_QuaternionEKF_xhatUpdate(KalmanFilter_t *kf)
 
     kf->temp_vector.numRows = kf->H.numRows;
     kf->temp_vector.numCols = 1;
-    // ¼ÆËãÔ¤²âµÃµ½µÄÖØÁ¦¼ÓËÙ¶È·½Ïò(Í¨¹ı×ËÌ¬»ñÈ¡µÄ)
+    // è®¡ç®—é¢„æµ‹å¾—åˆ°çš„é‡åŠ›åŠ é€Ÿåº¦æ–¹å‘(é€šè¿‡å§¿æ€è·å–çš„)
     kf->temp_vector_data[0] = 2 * (q1 * q3 - q0 * q2);
     kf->temp_vector_data[1] = 2 * (q0 * q1 + q2 * q3);
     kf->temp_vector_data[2] = q0 * q0 - q1 * q1 - q2 * q2 + q3 * q3; // temp_vector = h(xhat'(k))
 
-    // ¼ÆËãÔ¤²âÖµºÍ¸÷¸öÖáµÄ·½ÏòÓàÏÒ
+    // è®¡ç®—é¢„æµ‹å€¼å’Œå„ä¸ªè½´çš„æ–¹å‘ä½™å¼¦
     for (uint8_t i = 0; i < 3; i++)
     {
         QEKF_INS.OrientationCosine[i] = acosf(fabsf(kf->temp_vector_data[i]));
     }
 
-    // ÀûÓÃ¼ÓËÙ¶È¼ÆÊı¾İĞŞÕı
+    // åˆ©ç”¨åŠ é€Ÿåº¦è®¡æ•°æ®ä¿®æ­£
     kf->temp_vector1.numRows = kf->z.numRows;
     kf->temp_vector1.numCols = 1;
     kf->MatStatus = Matrix_Subtract(&kf->z, &kf->temp_vector, &kf->temp_vector1); // temp_vector1 = z(k) - h(xhat'(k))
 
-    // chi-square test,¿¨·½¼ìÑé
+    // chi-square test,å¡æ–¹æ£€éªŒ
     kf->temp_matrix.numRows = kf->temp_vector1.numRows;
     kf->temp_matrix.numCols = 1;
-    kf->MatStatus = Matrix_Multiply(&kf->temp_matrix1, &kf->temp_vector1, &kf->temp_matrix); // temp_matrix = inv(H¡¤P'(k)¡¤HT + R)¡¤(z(k) - h(xhat'(k)))
+    kf->MatStatus = Matrix_Multiply(&kf->temp_matrix1, &kf->temp_vector1, &kf->temp_matrix); // temp_matrix = inv(HÂ·P'(k)Â·HT + R)Â·(z(k) - h(xhat'(k)))
     kf->temp_vector.numRows = 1;
     kf->temp_vector.numCols = kf->temp_vector1.numRows;
     kf->MatStatus = Matrix_Transpose(&kf->temp_vector1, &kf->temp_vector); // temp_vector = z(k) - h(xhat'(k))'
@@ -514,7 +514,7 @@ static void IMU_QuaternionEKF_xhatUpdate(KalmanFilter_t *kf)
     {
         if (QEKF_INS.StableFlag)
         {
-            QEKF_INS.ErrorCount++; // ÔØÌå¾²Ö¹Ê±ÈÔÎŞ·¨Í¨¹ı¿¨·½¼ìÑé
+            QEKF_INS.ErrorCount++; // è½½ä½“é™æ­¢æ—¶ä»æ— æ³•é€šè¿‡å¡æ–¹æ£€éªŒ
         }
         else
         {
@@ -523,13 +523,13 @@ static void IMU_QuaternionEKF_xhatUpdate(KalmanFilter_t *kf)
 
         if (QEKF_INS.ErrorCount > 50)
         {
-            // ÂË²¨Æ÷·¢É¢
+            // æ»¤æ³¢å™¨å‘æ•£
             QEKF_INS.ConvergeFlag = 0;
             kf->SkipEq5 = FALSE; // step-5 is cov mat P updating
         }
         else
         {
-            //  ²Ğ²îÎ´Í¨¹ı¿¨·½¼ìÑé ½öÔ¤²â
+            //  æ®‹å·®æœªé€šè¿‡å¡æ–¹æ£€éªŒ ä»…é¢„æµ‹
             //  xhat(k) = xhat'(k)
             //  P(k) = P'(k)
             memcpy(kf->xhat_data, kf->xhatminus_data, sizeof_float * kf->xhatSize);
@@ -540,7 +540,7 @@ static void IMU_QuaternionEKF_xhatUpdate(KalmanFilter_t *kf)
     }
     else // if divergent or rk is not that big/acceptable,use adaptive gain
     {
-        // scale adaptive,rkÔ½Ğ¡ÔòÔöÒæÔ½´ó,·ñÔò¸üÏàĞÅÔ¤²âÖµ
+        // scale adaptive,rkè¶Šå°åˆ™å¢ç›Šè¶Šå¤§,å¦åˆ™æ›´ç›¸ä¿¡é¢„æµ‹å€¼
         if (QEKF_INS.ChiSquare_Data[0] > 0.1f * QEKF_INS.ChiSquareTestThreshold && QEKF_INS.ConvergeFlag)
         {
             QEKF_INS.AdaptiveGainScale = (QEKF_INS.ChiSquareTestThreshold - QEKF_INS.ChiSquare_Data[0]) / (0.9f * QEKF_INS.ChiSquareTestThreshold);
@@ -556,7 +556,7 @@ static void IMU_QuaternionEKF_xhatUpdate(KalmanFilter_t *kf)
     // cal kf-gain K
     kf->temp_matrix.numRows = kf->Pminus.numRows;
     kf->temp_matrix.numCols = kf->HT.numCols;
-    kf->MatStatus = Matrix_Multiply(&kf->Pminus, &kf->HT, &kf->temp_matrix); // temp_matrix = P'(k)¡¤HT
+    kf->MatStatus = Matrix_Multiply(&kf->Pminus, &kf->HT, &kf->temp_matrix); // temp_matrix = P'(k)Â·HT
     kf->MatStatus = Matrix_Multiply(&kf->temp_matrix, &kf->temp_matrix1, &kf->K);
 
     // implement adaptive
@@ -574,9 +574,9 @@ static void IMU_QuaternionEKF_xhatUpdate(KalmanFilter_t *kf)
 
     kf->temp_vector.numRows = kf->K.numRows;
     kf->temp_vector.numCols = 1;
-    kf->MatStatus = Matrix_Multiply(&kf->K, &kf->temp_vector1, &kf->temp_vector); // temp_vector = K(k)¡¤(z(k) - H¡¤xhat'(k))
+    kf->MatStatus = Matrix_Multiply(&kf->K, &kf->temp_vector1, &kf->temp_vector); // temp_vector = K(k)Â·(z(k) - HÂ·xhat'(k))
 
-    // ÁãÆ¯ĞŞÕıÏŞ·ù,Ò»°ã²»»áÓĞ¹ı´óµÄÆ¯ÒÆ
+    // é›¶æ¼‚ä¿®æ­£é™å¹…,ä¸€èˆ¬ä¸ä¼šæœ‰è¿‡å¤§çš„æ¼‚ç§»
     if (QEKF_INS.ConvergeFlag)
     {
         for (uint8_t i = 4; i < 6; i++)
@@ -592,16 +592,16 @@ static void IMU_QuaternionEKF_xhatUpdate(KalmanFilter_t *kf)
         }
     }
 
-    // ²»ĞŞÕıyawÖáÊı¾İ
+    // ä¸ä¿®æ­£yawè½´æ•°æ®
     kf->temp_vector.pData[3] = 0;
     kf->MatStatus = Matrix_Add(&kf->xhatminus, &kf->temp_vector, &kf->xhat);
 }
 
 /**
- * @brief          »úÌå×ø±êÏµÏÂµÄÏòÁ¿×ª»»µ½µØÇò×ø±êÏµ
- * @param[1]       »úÌåÏµÏòÁ¿
- * @param[2]       µØÇòÏµÏòÁ¿
- * @param[3]       ËÄÔªÊı£¬±íÊ¾»úÌå×ø±êÏµÏà¶ÔÓÚµØÇò×ø±êÏµµÄĞı×ª×ËÌ¬
+ * @brief          æœºä½“åæ ‡ç³»ä¸‹çš„å‘é‡è½¬æ¢åˆ°åœ°çƒåæ ‡ç³»
+ * @param[1]       æœºä½“ç³»å‘é‡
+ * @param[2]       åœ°çƒç³»å‘é‡
+ * @param[3]       å››å…ƒæ•°ï¼Œè¡¨ç¤ºæœºä½“åæ ‡ç³»ç›¸å¯¹äºåœ°çƒåæ ‡ç³»çš„æ—‹è½¬å§¿æ€
  */
 void BodyFrameToEarthFrame(const float *vecBF, float *vecEF, float *q)
 {
@@ -619,10 +619,10 @@ void BodyFrameToEarthFrame(const float *vecBF, float *vecEF, float *q)
 }
 
 /**
- * @brief          µØÇò×ø±êÏµµ½»úÌå×ø±êÏµ
- * @param[1]       µØÇòÏµÏòÁ¿
- * @param[2]       »úÌåÏµÏòÁ¿
- * @param[3]       ËÄÔªÊı£¬±íÊ¾µØÇò×ø±êÏµÏà¶ÔÓÚ»úÌå×ø±êÏµµÄĞı×ª×ËÌ¬
+ * @brief          åœ°çƒåæ ‡ç³»åˆ°æœºä½“åæ ‡ç³»
+ * @param[1]       åœ°çƒç³»å‘é‡
+ * @param[2]       æœºä½“ç³»å‘é‡
+ * @param[3]       å››å…ƒæ•°ï¼Œè¡¨ç¤ºåœ°çƒåæ ‡ç³»ç›¸å¯¹äºæœºä½“åæ ‡ç³»çš„æ—‹è½¬å§¿æ€
  */
 void EarthFrameToBodyFrame(const float *vecEF, float *vecBF, float *q)
 {

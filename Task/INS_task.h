@@ -4,16 +4,16 @@
 #include "main.h"
 #include "kalman_filter.h"
 
-#define INS_TASK_INIT_TIME 7 //ÈÎÎñ¿ªÊ¼³õÆÚ delay Ò»¶ÎÊ±¼ä
+#define INS_TASK_INIT_TIME 7 //ä»»åŠ¡å¼€å§‹åˆæœŸ delay ä¸€æ®µæ—¶é—´
 
-#define TEMPERATURE_PID_KP 100.0f 			//ÎÂ¶È¿ØÖÆPIDµÄkp
-#define TEMPERATURE_PID_KI 25.0f    		//ÎÂ¶È¿ØÖÆPIDµÄki
-#define TEMPERATURE_PID_KD 0.0f    			//ÎÂ¶È¿ØÖÆPIDµÄkd
-#define TEMPERATURE_PID_KF 0.0f   			//ÎÂ¶È¿ØÖÆPIDµÄkf
-#define TEMPERATURE_PID_I_BAND 5.0f    		//ÎÂ¶È¿ØÖÆPIDµÄkiµÄ¡°ËÀÇø¡±£¬Ğ¡ÓÚÕâ¸öÖµIoutÎª0
-#define TEMPERATURE_PID_DT 0.001f   		//ÎÂ¶È¿ØÖÆPIDµÄ¿ØÖÆÊ±¼ä
-#define TEMPERATURE_PID_MAX_OUT 1500.0f  	//ÎÂ¶È¿ØÖÆPIDµÄmax_out
-#define TEMPERATURE_PID_MAX_IOUT 500.0f 	//ÎÂ¶È¿ØÖÆPIDµÄmax_iout
+#define TEMPERATURE_PID_KP 100.0f 			//æ¸©åº¦æ§åˆ¶PIDçš„kp
+#define TEMPERATURE_PID_KI 25.0f    		//æ¸©åº¦æ§åˆ¶PIDçš„ki
+#define TEMPERATURE_PID_KD 0.0f    			//æ¸©åº¦æ§åˆ¶PIDçš„kd
+#define TEMPERATURE_PID_KF 0.0f   			//æ¸©åº¦æ§åˆ¶PIDçš„kf
+#define TEMPERATURE_PID_I_BAND 5.0f    		//æ¸©åº¦æ§åˆ¶PIDçš„kiçš„â€œæ­»åŒºâ€ï¼Œå°äºè¿™ä¸ªå€¼Ioutä¸º0
+#define TEMPERATURE_PID_DT 0.001f   		//æ¸©åº¦æ§åˆ¶PIDçš„æ§åˆ¶æ—¶é—´
+#define TEMPERATURE_PID_MAX_OUT 1500.0f  	//æ¸©åº¦æ§åˆ¶PIDçš„max_out
+#define TEMPERATURE_PID_MAX_IOUT 500.0f 	//æ¸©åº¦æ§åˆ¶PIDçš„max_iout
 
 
 typedef struct
@@ -54,8 +54,8 @@ typedef struct
     uint64_t ErrorCount;
     uint64_t UpdateCount;
 
-    float q[4];        // ËÄÔªÊı¹À¼ÆÖµ
-    float GyroBias[3]; // ÍÓÂİÒÇÁãÆ«¹À¼ÆÖµ
+    float q[4];        // å››å…ƒæ•°ä¼°è®¡å€¼
+    float GyroBias[3]; // é™€èºä»ªé›¶åä¼°è®¡å€¼
 
     float Gyro[3];
     float Accel[3];
@@ -73,15 +73,15 @@ typedef struct
 
     float YawTotalAngle;
 
-    float Q1; // ËÄÔªÊı¸üĞÂ¹ı³ÌÔëÉù
-    float Q2; // ÍÓÂİÒÇÁãÆ«¹ı³ÌÔëÉù
-    float R;  // ¼ÓËÙ¶È¼ÆÁ¿²âÔëÉù
+    float Q1; // å››å…ƒæ•°æ›´æ–°è¿‡ç¨‹å™ªå£°
+    float Q2; // é™€èºä»ªé›¶åè¿‡ç¨‹å™ªå£°
+    float R;  // åŠ é€Ÿåº¦è®¡é‡æµ‹å™ªå£°
 
-    float dt; // ×ËÌ¬¸üĞÂÖÜÆÚ
+    float dt; // å§¿æ€æ›´æ–°å‘¨æœŸ
     mat ChiSquare;
-    float ChiSquare_Data[1];      // ¿¨·½¼ìÑé¼ì²âº¯Êı
-    float ChiSquareTestThreshold; // ¿¨·½¼ìÑéãĞÖµ
-    float lambda;                 // ½¥ÏûÒò×Ó
+    float ChiSquare_Data[1];      // å¡æ–¹æ£€éªŒæ£€æµ‹å‡½æ•°
+    float ChiSquareTestThreshold; // å¡æ–¹æ£€éªŒé˜ˆå€¼
+    float lambda;                 // æ¸æ¶ˆå› å­
 
     int16_t YawRoundCount;
 
@@ -101,16 +101,16 @@ typedef struct
 
 typedef struct
 {
-    float q[4]; // ËÄÔªÊı¹À¼ÆÖµ
+    float q[4]; // å››å…ƒæ•°ä¼°è®¡å€¼
 
-    float Gyro[3];  // ½ÇËÙ¶È
-    float Accel[3]; // ¼ÓËÙ¶È
-    float MotionAccel_b[3]; // »úÌå×ø±ê¼ÓËÙ¶È
-    float MotionAccel_n[3]; // ¾ø¶ÔÏµ¼ÓËÙ¶È
+    float Gyro[3];  // è§’é€Ÿåº¦
+    float Accel[3]; // åŠ é€Ÿåº¦
+    float MotionAccel_b[3]; // æœºä½“åæ ‡åŠ é€Ÿåº¦
+    float MotionAccel_n[3]; // ç»å¯¹ç³»åŠ é€Ÿåº¦
 
-    float AccelLPF; // ¼ÓËÙ¶ÈµÍÍ¨ÂË²¨ÏµÊı
+    float AccelLPF; // åŠ é€Ÿåº¦ä½é€šæ»¤æ³¢ç³»æ•°
 
-    // ¼ÓËÙ¶ÈÔÚ¾ø¶ÔÏµµÄÏòÁ¿±íÊ¾
+    // åŠ é€Ÿåº¦åœ¨ç»å¯¹ç³»çš„å‘é‡è¡¨ç¤º
     float xn[3];
     float yn[3];
     float zn[3];
@@ -118,7 +118,7 @@ typedef struct
     float atanxz;
     float atanyz;
 
-    // Î»×Ë
+    // ä½å§¿
     float Roll;
     float Pitch;
     float Yaw;
@@ -126,6 +126,6 @@ typedef struct
 } INS_t;
 
 extern INS_data_t INS_data;
-extern void INS_task(void const *pvParameters);
+extern void INS_task(void *pvParameters);
 
 #endif

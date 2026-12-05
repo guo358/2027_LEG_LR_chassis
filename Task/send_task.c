@@ -1,4 +1,4 @@
-//Ö÷ÒªÊÇ¸ø¹Ø½ÚËÄ¸öµç»ú·¢ÏûÏ¢£¬ÎÒÒ»¿ªÊ¼Ğı×ªµÄÊÇMITÄ£Ê½£¬ËùÒÔ±ä³ÉÁËÕâÑù£¬Ò²ĞíÓÃÒ»ÍÏËÄÄ£Ê½»áºÃÒ»µã
+//ä¸»è¦æ˜¯ç»™å…³èŠ‚å››ä¸ªç”µæœºå‘æ¶ˆæ¯ï¼Œæˆ‘ä¸€å¼€å§‹æ—‹è½¬çš„æ˜¯MITæ¨¡å¼ï¼Œæ‰€ä»¥å˜æˆäº†è¿™æ ·ï¼Œä¹Ÿè®¸ç”¨ä¸€æ‹–å››æ¨¡å¼ä¼šå¥½ä¸€ç‚¹
 
 #include "send_task.h"
 #include "detect_task.h"
@@ -10,23 +10,23 @@
 #include "user_lib.h"
 #include "Image_Trans_Receive.h"
 
-extern chassis_move_t chassis_move;//µ×ÅÌÔË¶¯Êı¾İ
+extern chassis_move_t chassis_move;//åº•ç›˜è¿åŠ¨æ•°æ®
 static uint8_t SendFrequencyflag=0;
-void send_task(void const *pvParameters)
+void send_task(void *pvParameters)
 {
-  //¿ÕÏĞÒ»¶ÎÊ±¼ä
+  //ç©ºé—²ä¸€æ®µæ—¶é—´
     vTaskDelay(610);
 	
 	while(1)
 	{			
-			user_send_data();//ÎŞÏß´®¿Ú·¢ËÍÊı¾İ£¬ÓÃÓÚdebug
+			user_send_data();//æ— çº¿ä¸²å£å‘é€æ•°æ®ï¼Œç”¨äºdebug
 			SendFrequencyflag++;
 			if(SendFrequencyflag>=2)
 			{
 			SendFrequencyflag=0;
-			chassisToGimbal();//¸øÉÏÔÆÌ¨·¢ÏûÏ¢
+			chassisToGimbal();//ç»™ä¸Šäº‘å°å‘æ¶ˆæ¯
 			}
-	//¹Ø½Úµç»úµôÏßÊ±µç»úµçÁ÷ÖÃÁã
+	//å…³èŠ‚ç”µæœºæ‰çº¿æ—¶ç”µæœºç”µæµç½®é›¶
 	if(toe_is_error(CHASSIS_MOTOR1_TOE) || toe_is_error(CHASSIS_MOTOR2_TOE) || toe_is_error(CHASSIS_MOTOR3_TOE) || toe_is_error(CHASSIS_MOTOR4_TOE) || toe_is_error(CHASSIS_MOTOR5_TOE) || toe_is_error(CHASSIS_MOTOR6_TOE))
 	{
 		CAN_cmd_joint1(0);
@@ -36,12 +36,12 @@ void send_task(void const *pvParameters)
 		CAN_cmd_joint4(0);
 		vTaskDelay(1);
 	}
-		//µ±Ò£¿ØÆ÷µôÏßµÄÊ±ºò£¬·¢ËÍ¸øµ×ÅÌµç»úÁãµçÁ÷.
+		//å½“é¥æ§å™¨æ‰çº¿çš„æ—¶å€™ï¼Œå‘é€ç»™åº•ç›˜ç”µæœºé›¶ç”µæµ.
 		if (toe_is_error(DBUS_TOE))
 		{
 			CAN_cmd_joint1(0);
 			CAN_cmd_joint3(0);
-			My_delay_us(200);//¿´±ğÈËÌû×ÓÌáµ½À´»ØÊ±¼äÊÇ126us£¬ÒòÎªÊµ¼ÊfreertosµÄ1msÒ²Ã»ÓĞÅÜÂú£¬ËùÒÔÕâÀï¸ÄÎªÓ²µÈ200us£¬ºóĞøÓÅ»¯´ÓÕâÀïÏÂÊÖ
+			My_delay_us(200);//çœ‹åˆ«äººå¸–å­æåˆ°æ¥å›æ—¶é—´æ˜¯126usï¼Œå› ä¸ºå®é™…freertosçš„1msä¹Ÿæ²¡æœ‰è·‘æ»¡ï¼Œæ‰€ä»¥è¿™é‡Œæ”¹ä¸ºç¡¬ç­‰200usï¼Œåç»­ä¼˜åŒ–ä»è¿™é‡Œä¸‹æ‰‹
 			CAN_cmd_joint2(0);
 			CAN_cmd_joint4(0);
 			vTaskDelay(1);

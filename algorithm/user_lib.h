@@ -7,12 +7,12 @@
 #define PI 3.14159265358979f
 #endif
 
-typedef __packed struct
+typedef struct __attribute__((packed))
 {
-    float input;        //ÊäÈëÊı¾İ
-    float out;          //ÂË²¨Êä³öµÄÊı¾İ
-    float num[1];       //ÂË²¨²ÎÊı
-    float frame_period; //ÂË²¨µÄÊ±¼ä¼ä¸ô µ¥Î» s
+    float input;        //è¾“å…¥æ•°æ®
+    float out;          //æ»¤æ³¢è¾“å‡ºçš„æ•°æ®
+    float num[1];       //æ»¤æ³¢å‚æ•°
+    float frame_period; //æ»¤æ³¢çš„æ—¶é—´é—´éš” å•ä½ s
 } first_order_filter_type_t;
 
 typedef struct filter
@@ -24,7 +24,7 @@ typedef struct filter
 } Kf;
 
 /**
- * @brief ¿¨¶ûÂüÂË²¨
+ * @brief å¡å°”æ›¼æ»¤æ³¢
  *
  * @param[in] ResrcData
  * @param[in] ProcessNiose_Q

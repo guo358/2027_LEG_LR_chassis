@@ -6,7 +6,7 @@
 #define USART_RX_BUF_LENGHT     128
 #define REFEREE_FIFO_BUF_LENGTH 256
 
-void referee_usart_task(void const *argument);
+void referee_usart_task(void *argument);
 void My_UART10_IRQHandler(void);
 void referee_usart_init(void);
 void referee_usart_task_receive(void const *argument);

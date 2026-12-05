@@ -36,7 +36,8 @@ extern "C" {
 
 /* Exported types ------------------------------------------------------------*/
 /* USER CODE BEGIN ET */
-
+typedef float fp32;
+typedef double fp64;
 /* USER CODE END ET */
 
 /* Exported constants --------------------------------------------------------*/

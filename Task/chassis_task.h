@@ -2,11 +2,11 @@
   ****************************(C) COPYRIGHT 2019 DJI****************************
   * @file       chassis.c/h
   * @brief      chassis control task,
-  *             µ×ÅÌ¿ØÖÆÈÎÎñ
+  *             åº•ç›˜æ§åˆ¶ä»»åŠ¡
   * @note
   * @history
   *  Version    Date            Author          Modification
-  *  V1.0.0     Dec-26-2018     RM              1. Íê³É
+  *  V1.0.0     Dec-26-2018     RM              1. å®Œæˆ
   *  V1.1.0     Nov-11-2019     RM              1. add chassis power control
   *
   @verbatim
@@ -24,14 +24,14 @@
 #include "CAN_receive.h"
 #include "pid.h"
 
-//ÈÎÎñ¿ªÊ¼¿ÕÏĞÒ»¶ÎÊ±¼ä
+//ä»»åŠ¡å¼€å§‹ç©ºé—²ä¸€æ®µæ—¶é—´
 #define CHASSIS_TASK_INIT_TIME 357*3
-//µ×ÅÌÈÎÎñ¿ØÖÆ¼ä¸ô 1ms
+//åº•ç›˜ä»»åŠ¡æ§åˆ¶é—´éš” 1ms
 #define CHASSIS_CONTROL_TIME_MS 1
 
-//ÍÈ³¤PID
+//è…¿é•¿PID
 #define JOINT_CURRENT_KP 1000.0f//600
-#define JOINT_CURRENT_KI 100.0f//400Èç¹û¸øÁã×¢ÒâÊÇ·ñÓ°ÏìÌøÔ¾ºóµÄÍÈ³¤PID
+#define JOINT_CURRENT_KI 100.0f//400å¦‚æœç»™é›¶æ³¨æ„æ˜¯å¦å½±å“è·³è·ƒåçš„è…¿é•¿PID
 #define JOINT_CURRENT_KD 120.0f//80
 #define JOINT_CURRENT_KF 0.0f//100000
 #define JOINT_CURRENT_I_BAND 0.04f
@@ -44,7 +44,7 @@
 
 #define YAW_TURN_P -10.0f
 
-#define Maxout_3508 3.3		//ÓÃ·åÖµÅ¤¾ØËãÔÙÉÔÎ¢¸ø´óÒ»µãµãÓ¦¸ÃÒ²Ã»ÎÊÌâ£¨¿´¼õËÙÏäµÄÅ¤¾Ø×ªËÙÍ¼£©£¬ÓÃ×î´óµçÁ÷Ëã×ªËÙ¿ìÊ±»á¼±ËÙÏÂ½µ£¬´ó¸Å×î´óÖµ5
+#define Maxout_3508 3.3		//ç”¨å³°å€¼æ‰­çŸ©ç®—å†ç¨å¾®ç»™å¤§ä¸€ç‚¹ç‚¹åº”è¯¥ä¹Ÿæ²¡é—®é¢˜ï¼ˆçœ‹å‡é€Ÿç®±çš„æ‰­çŸ©è½¬é€Ÿå›¾ï¼‰ï¼Œç”¨æœ€å¤§ç”µæµç®—è½¬é€Ÿå¿«æ—¶ä¼šæ€¥é€Ÿä¸‹é™ï¼Œå¤§æ¦‚æœ€å¤§å€¼5
 #define WheelRadius 0.065f
 #define ForwardForceLeft 		100
 #define ForwardForceRight 	100
@@ -52,7 +52,7 @@
 #define StabRollForceKP		100
 #define StabRollForceKD		40	
 #define DEADBAND_3508 		300					//650
-#define TorqueToCurrent_3508 3608.020604302f 	//20*16384/0.3/(268/17)/(3591/187)£¬µ«ÊÇ±¾³µºóÃæÂÖì±¼õËÙ±ÈÓÖ¸ÄÁË£¬ËùÒÔ»áÓĞ*(268/17)/13.94f£¬²»¹ıÆäËû268/17¿ÉÒÔÖ±½ÓÓÃÕâ¸ö
+#define TorqueToCurrent_3508 3608.020604302f 	//20*16384/0.3/(268/17)/(3591/187)ï¼Œä½†æ˜¯æœ¬è½¦åé¢è½®æ¯‚å‡é€Ÿæ¯”åˆæ”¹äº†ï¼Œæ‰€ä»¥ä¼šæœ‰*(268/17)/13.94fï¼Œä¸è¿‡å…¶ä»–268/17å¯ä»¥ç›´æ¥ç”¨è¿™ä¸ª
 #define FnMax				-20//-20//50
 
 #define JOINT_Angle_KP 10.0f
@@ -74,21 +74,21 @@
 
 typedef enum
 {
-  CHASSIS_ZERO_FORCE = 0,   	//µ×ÅÌÎŞÁ¦, ¾ÍÊÇÖ±½Ó²»¿ØÖÆµ×ÅÌ
-  CHASSIS_FOLLOW_GIMBAL,   		//µ×ÅÌ¸úËæÔÆÌ¨Ğı×ª
-  CHASSIS_TOP,   				//µ×ÅÌĞ¡ÍÓÂİ
+  CHASSIS_ZERO_FORCE = 0,   	//åº•ç›˜æ— åŠ›, å°±æ˜¯ç›´æ¥ä¸æ§åˆ¶åº•ç›˜
+  CHASSIS_FOLLOW_GIMBAL,   		//åº•ç›˜è·Ÿéšäº‘å°æ—‹è½¬
+  CHASSIS_TOP,   				//åº•ç›˜å°é™€èº
 
-  CHASSIS_SELF_SAVING,  		//µ×ÅÌ×Ô¾È
+  CHASSIS_SELF_SAVING,  		//åº•ç›˜è‡ªæ•‘
 	
-  CHASSIS_VMC_TEXT,				//µ×ÅÌ²âÊÔVMC
+  CHASSIS_VMC_TEXT,				//åº•ç›˜æµ‹è¯•VMC
 } chassis_mode_e;
 
 typedef struct
 {
   const motor_measure_t *chassis_motor_measure;
-  float speed;          		//µ±Ç°ËÙ¶È
-  float speed_rpm_set;     		//Éè¶¨ËÙ¶È
-  int16_t set_current; 		//·¢ËÍµçÁ÷
+  float speed;          		//å½“å‰é€Ÿåº¦
+  float speed_rpm_set;     		//è®¾å®šé€Ÿåº¦
+  int16_t set_current; 		//å‘é€ç”µæµ
   float Tp;
 	
 //  pid_type_def current_pid;
@@ -97,7 +97,7 @@ typedef struct
 typedef struct
 {
   const Joint_Motor_t *chassis_motor_measure;
-  float set_Tp; 		//·¢ËÍµçÁ÷
+  float set_Tp; 		//å‘é€ç”µæµ
   gimbal_PID_t JointAngle;
   pid_type_def JointSpeed;
 } joint_motor_t;
@@ -162,13 +162,13 @@ typedef struct
 
 typedef enum
 {
-  FALLING_DOWN = 0,   		//µ×ÅÌ´¦ÓÚµ¹µØ×´Ì¬
-  FALLING_TO_STANDING,		//µ×ÅÌ´¦ÓÚ¿ÉÆğÁ¢×´Ì¬
-  STANDING,								//µ×ÅÌ´¦ÓÚÕı³£Õ¾Á¢×´Ì¬
-  ZERO_FORCE,							//µ×ÅÌÎŞÁ¦ËÀÍö
+  FALLING_DOWN = 0,   		//åº•ç›˜å¤„äºå€’åœ°çŠ¶æ€
+  FALLING_TO_STANDING,		//åº•ç›˜å¤„äºå¯èµ·ç«‹çŠ¶æ€
+  STANDING,								//åº•ç›˜å¤„äºæ­£å¸¸ç«™ç«‹çŠ¶æ€
+  ZERO_FORCE,							//åº•ç›˜æ— åŠ›æ­»äº¡
 
-  PID_CONTROL_LEG_AND_WHEEL,//µ×ÅÌÍÈ²¿PID¿ØÖÆ£¬ÂÖì±LQR¿ØÖÆ£¬ÓÃÓÚÇ°ÆÚµ÷ÊÔÓÃ
-	CLIMB_THE_STAIRS,					//µ×ÅÌ²äÌ¨½×Ê±×ªÍÈ
+  PID_CONTROL_LEG_AND_WHEEL,//åº•ç›˜è…¿éƒ¨PIDæ§åˆ¶ï¼Œè½®æ¯‚LQRæ§åˆ¶ï¼Œç”¨äºå‰æœŸè°ƒè¯•ç”¨
+	CLIMB_THE_STAIRS,					//åº•ç›˜è¹­å°é˜¶æ—¶è½¬è…¿
 } chassis_state_e;
 
 typedef enum
@@ -191,22 +191,22 @@ typedef enum
 
 typedef struct
 {
-  //µç»úĞÅÏ¢
+  //ç”µæœºä¿¡æ¯
   wheel_motor_t Wheel_Left;
   wheel_motor_t Wheel_Right;
   joint_motor_t Joint_Left_Ahead;
   joint_motor_t Joint_Left_Back;
   joint_motor_t Joint_Right_Ahead;
   joint_motor_t Joint_Right_Back;
-  //ÍÈ²¿×´Ì¬
+  //è…¿éƒ¨çŠ¶æ€
   Leg_state_t Left_Leg;
   Leg_state_t Right_Leg;
-  //ÍÈ²¿×´Ì¬±äÁ¿
+  //è…¿éƒ¨çŠ¶æ€å˜é‡
   state_t Leg_State;
-  //µ×ÅÌÄ£Ê½
+  //åº•ç›˜æ¨¡å¼
   chassis_mode_e chassis_mode;
   chassis_mode_e last_chassis_mode;
-  //µ×ÅÌµ±Ç°×´Ì¬
+  //åº•ç›˜å½“å‰çŠ¶æ€
   chassis_state_e chassis_state;
 	
   float Coordinate_Tp;
@@ -246,10 +246,10 @@ typedef struct
 }chassis_move_t;
 
 /**
- * @brief          µ×ÅÌÈÎÎñ£¬¼ä¸ô CHASSIS_CONTROL_TIME_MS 2ms
- * @param[in]      pvParameters: ¿Õ
+ * @brief          åº•ç›˜ä»»åŠ¡ï¼Œé—´éš” CHASSIS_CONTROL_TIME_MS 2ms
+ * @param[in]      pvParameters: ç©º
  * @retval         none
  */
-extern void chassis_task(void const *pvParameters);
+extern void chassis_task(void *pvParameters);
 
 #endif

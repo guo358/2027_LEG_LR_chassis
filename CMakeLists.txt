@@ -44,17 +44,61 @@ target_link_directories(${CMAKE_PROJECT_NAME} PRIVATE
 
 # Add sources to executable
 target_sources(${CMAKE_PROJECT_NAME} PRIVATE
-    # Add user sources here
+    Task/chassis_task.c
+    Task/send_task.c
+    Task/INS_task.c
+    Task/detect_task.c
+    Task/referee_system_task.c
+    application/chassis_behaviour.c
+    application/remote_control.c
+    application/CAN_receive.c
+    application/USART7_Receive.c
+    application/referee_packet.c
+    application/Image_Trans_Receive.c
+    algorithm/PID.c
+    algorithm/user_lib.c
+    algorithm/leg_force.c
+    algorithm/leg_position.c
+    algorithm/leg_speed.c
+    algorithm/LQR_K.c
+    algorithm/kalman_filter.c
+    algorithm/MPC.c
+    algorithm/KNN.c
+    algorithm/ClimbKNN.c
+    boards/bsp_rc.c
+    boards/bsp_can.c
+    boards/bsp_spi.c
+    boards/bsp_imu_pwm.c
+    boards/bsp_delay.c
+    boards/BMI088driver.c
+    boards/BMI088Middleware.c
+    boards/bsp_usart7.c
+    boards/bap_usart10.c
+    boards/bsp_usart1.c
+    system_view/SEGGER_RTT.c
+    system_view/SEGGER_RTT_printf.c
+    system_view/SEGGER_SYSVIEW.c
+    system_view/SEGGER_SYSVIEW_Config_FreeRTOS.c
+    system_view/SEGGER_SYSVIEW_FreeRTOS.c
 )
 
 # Add include paths
 target_include_directories(${CMAKE_PROJECT_NAME} PRIVATE
-    # Add user defined include paths
+    algorithm
+    application
+    boards
+    Task
+    user
+    system_view
+    Drivers/CMSIS/Core/Include
+    Drivers/CMSIS/DSP/Include
 )
 
 # Add project symbols (macros)
 target_compile_definitions(${CMAKE_PROJECT_NAME} PRIVATE
-    # Add user defined symbols
+    ARM_MATH_CM7
+    __FPU_PRESENT=1U
+    RTT_USE_ASM=0
 )
 
 # Remove wrong libob.a library dependency when using cpp files
@@ -63,6 +107,7 @@ list(REMOVE_ITEM CMAKE_C_IMPLICIT_LINK_LIBRARIES ob)
 # Add linked libraries
 target_link_libraries(${CMAKE_PROJECT_NAME}
     stm32cubemx
+    ${CMAKE_CURRENT_SOURCE_DIR}/Drivers/CMSIS/DSP/Lib/GCC/libarm_cortexM7lfdp_math.a
 
     # Add user defined libraries
 )

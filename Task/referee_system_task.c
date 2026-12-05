@@ -1,4 +1,4 @@
-//µ«ÊÇÒòÎªÊ±¼äÔ­Òò£¬À´²»¼°ÅªÕâ¸öÁË£¬µ±¸ödemoÖ®ºó¿ÉÒÔĞŞ¸ÄÎªÉÏ¿ØÖÆ°å
+//ä½†æ˜¯å› ä¸ºæ—¶é—´åŸå› ï¼Œæ¥ä¸åŠå¼„è¿™ä¸ªäº†ï¼Œå½“ä¸ªdemoä¹‹åå¯ä»¥ä¿®æ”¹ä¸ºä¸Šæ§åˆ¶æ¿
 
 #include "referee_system_task.h"
 #include "bsp_usart10.h"
@@ -15,10 +15,10 @@ __attribute__((section (".AXI_SRAM"))) uint8_t usart10_buf[2][USART_RX_BUF_LENGH
 RefereeSystemFrame_t receive_referee_system_data;
 ReceiveReferee_t ReceiveReferee;
 /**
-  * @brief          ²ÃÅĞÏµÍ³ÈÎÎñ,ÓÃÓÚ¸ø²ÃÅĞÏµÍ³·¢ÏûÏ¢£¬Ö÷ÒªÊÇ»­UI
+  * @brief          è£åˆ¤ç³»ç»Ÿä»»åŠ¡,ç”¨äºç»™è£åˆ¤ç³»ç»Ÿå‘æ¶ˆæ¯ï¼Œä¸»è¦æ˜¯ç”»UI
   * @retval         none
   */
-void referee_usart_task(void const *argument)
+void referee_usart_task(void *argument)
 {
 
     while (1)
@@ -29,16 +29,16 @@ void referee_usart_task(void const *argument)
 
 void referee_pocket_solve(uint8_t *buf,uint16_t len)
 {
-    static uint16_t data_length;//Êµ¼ÊÊı¾İÄÚÈİ³¤¶È
-	static uint16_t data_id;//Êµ¼ÊÊı¾İµÄID
-	data_length=(buf[2]<<8|buf[1]);//¸ù¾İÊı¾İ£¬×Ü³¤-Ö¡Í·-ID-Ö¡Î²£¬µÃµ½Êµ¼ÊÄÚÈİÊı¾İ³¤¶È
-	if(buf[0]==0xA5 && Verify_CRC16_Check_Sum(&buf[0],data_length+9)==1)//Í¨¹ıÖ¡Í·ºÍCRC16ÅĞ¶ÏÊı¾İ¶Ô²»¶Ô½ø¶ø½â°ü,Êµ¼ÊÄÚÈİÊı¾İ³¤¶È+ÆäËûÄÚÈİ9=×Ü³¤(ÓÃÓÚCRCĞ£Ñé)
+    static uint16_t data_length;//å®é™…æ•°æ®å†…å®¹é•¿åº¦
+	static uint16_t data_id;//å®é™…æ•°æ®çš„ID
+	data_length=(buf[2]<<8|buf[1]);//æ ¹æ®æ•°æ®ï¼Œæ€»é•¿-å¸§å¤´-ID-å¸§å°¾ï¼Œå¾—åˆ°å®é™…å†…å®¹æ•°æ®é•¿åº¦
+	if(buf[0]==0xA5 && Verify_CRC16_Check_Sum(&buf[0],data_length+9)==1)//é€šè¿‡å¸§å¤´å’ŒCRC16åˆ¤æ–­æ•°æ®å¯¹ä¸å¯¹è¿›è€Œè§£åŒ…,å®é™…å†…å®¹æ•°æ®é•¿åº¦+å…¶ä»–å†…å®¹9=æ€»é•¿(ç”¨äºCRCæ ¡éªŒ)
 	{
-		data_id=(buf[5]<<8|buf[6]);//¸ù¾İĞ­Òé£¬µÃµ½µ±Ç°Êı¾İµÄID
+		data_id=(buf[5]<<8|buf[6]);//æ ¹æ®åè®®ï¼Œå¾—åˆ°å½“å‰æ•°æ®çš„ID
 		switch (data_id) 
 		{
 		case 0x0202:
-			ReceiveReferee.buffer_energy=(buf[6+8]<<8|buf[6+9]);//6ÊÇ0~6µÄ7¸öÖ¡Í·µÈ£¬ºóÃæµÄÊı¾İ¸ù¾İ²ÃÅĞÏµÍ³Ğ´
+			ReceiveReferee.buffer_energy=(buf[6+8]<<8|buf[6+9]);//6æ˜¯0~6çš„7ä¸ªå¸§å¤´ç­‰ï¼Œåé¢çš„æ•°æ®æ ¹æ®è£åˆ¤ç³»ç»Ÿå†™
 			ReceiveReferee.shooter_17mm_1_barrel_heat=(buf[6+10]<<8|buf[6+11]);
 			break;
         default:

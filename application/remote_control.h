@@ -1,9 +1,9 @@
 /**
   ****************************(C) COPYRIGHT 2016 DJI****************************
   * @file       remote_control.c/h
-  * @brief      ң����������ң������ͨ������SBUS��Э�鴫�䣬����DMA���䷽ʽ��ԼCPU
-  *             ��Դ�����ô��ڿ����ж���������������ͬʱ�ṩһЩ��������DMA������
-  *             �ķ�ʽ��֤�Ȳ�ε��ȶ��ԡ�
+  * @brief      遥控器处理，遥控器是通过类似SBUS的协议传输，利用DMA传输方式节约CPU
+  *             资源，利用串口空闲中断来拉起处理函数，同时提供一些掉线重启DMA，串口
+  *             的方式保证热插拔的稳定性。
   * @note
   * @history
   *  Version    Date            Author          Modification
@@ -24,14 +24,14 @@
 #include "main.h"
 typedef unsigned char bool_t;
 
-//ң����ң��
+//遥控器遥杆
 #define RC_LEFT_Y 3
 #define RC_LEFT_X 2
 #define RC_RIGHT_Y 1
 #define RC_RIGHT_X 0
-//ң����������������Ϊң�������ڲ��죬ҡ�����м䣬��ֵ��һ��Ϊ��
+//遥控器输入死区，因为遥控器存在差异，摇杆在中间，其值不一定为零
 #define RC_DEADBAND 10
-//������
+//灵敏度
 #define YAW_RC_SEN -0.0000055f
 #define PITCH_RC_SEN 0.0000053f//-0.0000053f
 #define YAW_MOUSE_SEN 0.00004f//
@@ -78,14 +78,14 @@ typedef unsigned char bool_t;
 #define KEY_PRESSED_OFFSET_V ((uint16_t)1 << 14)
 #define KEY_PRESSED_OFFSET_B ((uint16_t)1 << 15)
 /* ----------------------- Data Struct ------------------------------------- */
-typedef __packed struct
+typedef struct __attribute__((packed))
 {
-        __packed struct
+        struct __attribute__((packed))
         {
                 int16_t ch[5];
                 char s[2];
         } rc;
-        __packed struct
+        struct __attribute__((packed))
         {
                 int16_t x;
                 int16_t y;
