@@ -12,6 +12,11 @@
 #include <stddef.h>
 #include <stdlib.h>
 
+#define LEG_L1 0.170
+#define LEG_L2 0.220
+#define SERIAL_LEG_KNEE_BRANCH (-1)
+#define SERIAL_LEG_KINEMATICS_EPSILON 1.0e-6
+
 #ifdef __cplusplus
 extern "C" {
 #endif

@@ -35,21 +35,6 @@
   <component name="ChangeListManager">
     <list default="true" id="0a29c237-9bcf-4a72-bee1-90ead9209112" name="更改" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/CMakeLists.txt" beforeDir="false" afterPath="$PROJECT_DIR$/CMakeLists.txt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Core/Inc/main.h" beforeDir="false" afterPath="$PROJECT_DIR$/Core/Inc/main.h" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Core/Src/freertos.c" beforeDir="false" afterPath="$PROJECT_DIR$/Core/Src/freertos.c" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Task/INS_task.c" beforeDir="false" afterPath="$PROJECT_DIR$/Task/INS_task.c" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Task/INS_task.h" beforeDir="false" afterPath="$PROJECT_DIR$/Task/INS_task.h" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Task/chassis_task.c" beforeDir="false" afterPath="$PROJECT_DIR$/Task/chassis_task.c" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Task/chassis_task.h" beforeDir="false" afterPath="$PROJECT_DIR$/Task/chassis_task.h" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Task/detect_task.c" beforeDir="false" afterPath="$PROJECT_DIR$/Task/detect_task.c" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Task/detect_task.h" beforeDir="false" afterPath="$PROJECT_DIR$/Task/detect_task.h" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Task/referee_system_task.c" beforeDir="false" afterPath="$PROJECT_DIR$/Task/referee_system_task.c" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Task/referee_system_task.h" beforeDir="false" afterPath="$PROJECT_DIR$/Task/referee_system_task.h" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Task/send_task.c" beforeDir="false" afterPath="$PROJECT_DIR$/Task/send_task.c" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Task/send_task.h" beforeDir="false" afterPath="$PROJECT_DIR$/Task/send_task.h" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/algorithm/user_lib.h" beforeDir="false" afterPath="$PROJECT_DIR$/algorithm/user_lib.h" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/application/remote_control.h" beforeDir="false" afterPath="$PROJECT_DIR$/application/remote_control.h" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />

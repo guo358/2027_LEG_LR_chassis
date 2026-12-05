@@ -434,8 +434,8 @@ static void chassis_control_loop(void)
 				if(1)//(fabs(TwoBoardControlGimbal.relative_angle_yaw)<0.2f||fabs(TwoBoardControlGimbal.relative_angle_yaw)>2.9f)
 				{
 						//自救时腿伸长
-						chassis_move.Right_Leg.leg_L_set=0.4;
-						chassis_move.Left_Leg.leg_L_set=0.4;
+						chassis_move.Right_Leg.leg_L_set=0.35f;
+						chassis_move.Left_Leg.leg_L_set=0.35f;
 						//通过设置phi角实现旋转腿，每次set越大转的越快
 						chassis_move.Left_Leg.leg_phi0_set=chassis_move.Left_Leg.leg_phi0-0.3f;
 						chassis_move.Right_Leg.leg_phi0_set=chassis_move.Right_Leg.leg_phi0-0.3f;
@@ -953,20 +953,9 @@ static void chassis_get_F(void)
 				RightFnForFa=-FnForFa;
 			}
 
-		//气弹簧补偿部分
-		LeftGasSpringLegToAngle=acos((0.21*0.21+0.25*0.25-chassis_move.Left_Leg.leg_L*chassis_move.Left_Leg.leg_L)/(2.0*0.21*0.25));
-		LeftGasSpringL=sqrt(0.049*0.049+0.2*0.2-2*0.049*0.2*arm_cos_f32(LeftGasSpringLegToAngle-GasSpringTempAngle));
-		LeftGasSpringForceForV=-2*300.0f*((0.049*0.2*arm_sin_f32(LeftGasSpringLegToAngle-GasSpringTempAngle))/(0.2*0.25*arm_sin_f32(LeftGasSpringLegToAngle)))*(chassis_move.Left_Leg.leg_L/LeftGasSpringL);
-	
-		RightGasSpringLegToAngle=acos((0.21*0.21+0.25*0.25-chassis_move.Right_Leg.leg_L*chassis_move.Right_Leg.leg_L)/(2.0*0.21*0.25));
-		RightGasSpringL=sqrt(0.049*0.049+0.2*0.2-2*0.049*0.2*arm_cos_f32(RightGasSpringLegToAngle-GasSpringTempAngle));
-		RightGasSpringForceForV=-2*300.0f*((0.049*0.2*arm_sin_f32(RightGasSpringLegToAngle-GasSpringTempAngle))/(0.2*0.25*arm_sin_f32(RightGasSpringLegToAngle)))*(chassis_move.Right_Leg.leg_L/RightGasSpringL);
-
-		if(chassis_move.JumpFlyFlag==1)//跳跃时应该放开气弹簧的补充，不如就会像我一样0N和450N跳跃高度一样QAQ
-		{
+		// 串联二连杆机构无原五连杆气弹簧补偿；若加装气弹簧需按新机构重新建模
 		LeftGasSpringForceForV=0;
 		RightGasSpringForceForV=0;
-		}
 			
 		//暂时通过设定腿长然后KP设定F,-是上提，正是下拉
 	chassis_move.Right_Leg.F=-LeftGasSpringForceForV-Forward_F_Right-PID_calc(&chassis_move.Right_Leg.L_PID,chassis_move.Right_Leg.leg_L,chassis_move.Right_Leg.leg_L_set)-chassis_move.JumpF-RightFnForFa-stab_roll_F;
@@ -986,8 +975,8 @@ static void chassis_stay_CLIMB_THE_STAIRS(void)
 						//腿身长摆正的控制量
 						chassis_move.Left_Leg.leg_phi0_set=1.57;
 						chassis_move.Right_Leg.leg_phi0_set=1.57;
-						chassis_move.Right_Leg.leg_L_set=0.4;
-						chassis_move.Left_Leg.leg_L_set=0.4;
+						chassis_move.Right_Leg.leg_L_set=0.35f;
+						chassis_move.Left_Leg.leg_L_set=0.35f;
 										if(TwoBoardControlGimbal.legL_mode==3)//只要是伸着腿就可以进下一阶段，因为这个状态的逻辑判断已经放在STANDING
 										{
 											chassis_move.chassis_climb_stage=LEGS_TURN;
@@ -1002,8 +991,8 @@ static void chassis_stay_CLIMB_THE_STAIRS(void)
 					case LEGS_TURN://旋转腿
 					{
 						chassis_move.ChassisClimbFallDownTime++;
-						chassis_move.Right_Leg.leg_L_set=0.4;
-						chassis_move.Left_Leg.leg_L_set=0.4;
+						chassis_move.Right_Leg.leg_L_set=0.35f;
+						chassis_move.Left_Leg.leg_L_set=0.35f;
 						chassis_move.Left_Leg.leg_phi0_set=chassis_move.Left_Leg.leg_phi0+0.5f;//改大小控制旋转速度
 						chassis_move.Right_Leg.leg_phi0_set=chassis_move.Right_Leg.leg_phi0+0.5f;
 						if((fabs(1.4f-chassis_move.Leg_State.left_theta)<0.1f))//旋转到大概的角度就停下
@@ -1024,8 +1013,8 @@ static void chassis_stay_CLIMB_THE_STAIRS(void)
 					case LEGS_SHORT://收腿
 					{
 						//腿长变短，腿倾角不变
-						chassis_move.Right_Leg.leg_L_set=0.1;
-						chassis_move.Left_Leg.leg_L_set=0.1;
+						chassis_move.Right_Leg.leg_L_set=0.11f;
+						chassis_move.Left_Leg.leg_L_set=0.11f;
 						chassis_move.Left_Leg.leg_phi0_set=chassis_move.Left_Leg.leg_phi0;
 						chassis_move.Right_Leg.leg_phi0_set=chassis_move.Right_Leg.leg_phi0;
 										if(chassis_move.Right_Leg.leg_L<0.2&&chassis_move.Left_Leg.leg_L<0.2)//收完腿就可以起立了
