@@ -94,6 +94,13 @@ const osThreadAttr_t REFEREE_attributes = {
   .stack_size = 128 * 4,
   .priority = (osPriority_t) osPriorityHigh,
 };
+/* Definitions for USB_Task */
+osThreadId_t USB_TaskHandle;
+const osThreadAttr_t USB_Task_attributes = {
+  .name = "USB_Task",
+  .stack_size = 1024 * 4,
+  .priority = (osPriority_t) osPriorityHigh1,
+};
 
 /* Private function prototypes -----------------------------------------------*/
 /* USER CODE BEGIN FunctionPrototypes */
@@ -106,6 +113,7 @@ void chassis_task(void *argument);
 void INS_task(void *argument);
 void send_task(void *argument);
 void referee_usart_task(void *argument);
+void usbsend_task(void *argument);
 
 extern void MX_USB_DEVICE_Init(void);
 void MX_FREERTOS_Init(void); /* (MISRA C 2004 rule 8.1) */
@@ -154,6 +162,9 @@ void MX_FREERTOS_Init(void) {
 
   /* creation of REFEREE */
   REFEREEHandle = osThreadNew(referee_usart_task, NULL, &REFEREE_attributes);
+
+  /* creation of USB_Task */
+  USB_TaskHandle = osThreadNew(usbsend_task, NULL, &USB_Task_attributes);
 
   /* USER CODE BEGIN RTOS_THREADS */
   /* add threads, ... */
@@ -273,6 +284,24 @@ void referee_usart_task(void *argument)
     osDelay(1);
   }
   /* USER CODE END referee_usart_task */
+}
+
+/* USER CODE BEGIN Header_usbsend_task */
+/**
+* @brief Function implementing the USB_Task thread.
+* @param argument: Not used
+* @retval None
+*/
+/* USER CODE END Header_usbsend_task */
+void usbsend_task(void *argument)
+{
+  /* USER CODE BEGIN usbsend_task */
+  /* Infinite loop */
+  for(;;)
+  {
+    osDelay(1);
+  }
+  /* USER CODE END usbsend_task */
 }
 
 /* Private application code --------------------------------------------------*/
