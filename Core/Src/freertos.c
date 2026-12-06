@@ -183,7 +183,7 @@ void MX_FREERTOS_Init(void) {
   * @retval None
   */
 /* USER CODE END Header_StartDefaultTask */
-void StartDefaultTask(void *argument)
+__weak void StartDefaultTask(void *argument)
 {
   /* init code for USB_DEVICE */
   MX_USB_DEVICE_Init();
@@ -203,7 +203,7 @@ void StartDefaultTask(void *argument)
 * @retval None
 */
 /* USER CODE END Header_detect_task */
-void detect_task(void *argument)
+__weak void detect_task(void *argument)
 {
   /* USER CODE BEGIN detect_task */
   /* Infinite loop */
@@ -221,7 +221,7 @@ void detect_task(void *argument)
 * @retval None
 */
 /* USER CODE END Header_chassis_task */
-void chassis_task(void *argument)
+__weak void chassis_task(void *argument)
 {
   /* USER CODE BEGIN chassis_task */
   /* Infinite loop */
@@ -239,7 +239,7 @@ void chassis_task(void *argument)
 * @retval None
 */
 /* USER CODE END Header_INS_task */
-void INS_task(void *argument)
+__weak void INS_task(void *argument)
 {
   /* USER CODE BEGIN INS_task */
   /* Infinite loop */
@@ -257,7 +257,7 @@ void INS_task(void *argument)
 * @retval None
 */
 /* USER CODE END Header_send_task */
-void send_task(void *argument)
+__weak void send_task(void *argument)
 {
   /* USER CODE BEGIN send_task */
   /* Infinite loop */
@@ -275,7 +275,7 @@ void send_task(void *argument)
 * @retval None
 */
 /* USER CODE END Header_referee_usart_task */
-void referee_usart_task(void *argument)
+__weak void referee_usart_task(void *argument)
 {
   /* USER CODE BEGIN referee_usart_task */
   /* Infinite loop */
@@ -293,7 +293,7 @@ void referee_usart_task(void *argument)
 * @retval None
 */
 /* USER CODE END Header_usbsend_task */
-void usbsend_task(void *argument)
+__weak void usbsend_task(void *argument)
 {
   /* USER CODE BEGIN usbsend_task */
   /* Infinite loop */

@@ -32,7 +32,9 @@ message("Build type: " ${CMAKE_BUILD_TYPE})
 enable_language(C ASM)
 
 # Create an executable object type
-add_executable(${CMAKE_PROJECT_NAME})
+add_executable(${CMAKE_PROJECT_NAME}
+        Task/debug_task.c
+        Task/debug_task.h)
 
 # Add STM32CubeMX generated sources
 add_subdirectory(cmake/stm32cubemx)
@@ -49,6 +51,7 @@ target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     Task/INS_task.c
     Task/detect_task.c
     Task/referee_system_task.c
+    Task/debug_task.c
     application/chassis_behaviour.c
     application/remote_control.c
     application/CAN_receive.c
@@ -110,4 +113,9 @@ target_link_libraries(${CMAKE_PROJECT_NAME}
     ${CMAKE_CURRENT_SOURCE_DIR}/Drivers/CMSIS/DSP/Lib/GCC/libarm_cortexM7lfdp_math.a
 
     # Add user defined libraries
+)
+
+# Enable float formatting in printf/snprintf with newlib-nano
+target_link_options(${CMAKE_PROJECT_NAME} PRIVATE
+    -u _printf_float
 )
