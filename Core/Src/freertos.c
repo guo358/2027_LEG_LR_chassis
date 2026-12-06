@@ -107,6 +107,7 @@ void INS_task(void *argument);
 void send_task(void *argument);
 void referee_usart_task(void *argument);
 
+extern void MX_USB_DEVICE_Init(void);
 void MX_FREERTOS_Init(void); /* (MISRA C 2004 rule 8.1) */
 
 /**
@@ -173,6 +174,8 @@ void MX_FREERTOS_Init(void) {
 /* USER CODE END Header_StartDefaultTask */
 void StartDefaultTask(void *argument)
 {
+  /* init code for USB_DEVICE */
+  MX_USB_DEVICE_Init();
   /* USER CODE BEGIN StartDefaultTask */
   /* Infinite loop */
   for(;;)
@@ -182,6 +185,97 @@ void StartDefaultTask(void *argument)
   /* USER CODE END StartDefaultTask */
 }
 
+/* USER CODE BEGIN Header_detect_task */
+/**
+* @brief Function implementing the detectTask thread.
+* @param argument: Not used
+* @retval None
+*/
+/* USER CODE END Header_detect_task */
+void detect_task(void *argument)
+{
+  /* USER CODE BEGIN detect_task */
+  /* Infinite loop */
+  for(;;)
+  {
+    osDelay(1);
+  }
+  /* USER CODE END detect_task */
+}
+
+/* USER CODE BEGIN Header_chassis_task */
+/**
+* @brief Function implementing the chassisTask thread.
+* @param argument: Not used
+* @retval None
+*/
+/* USER CODE END Header_chassis_task */
+void chassis_task(void *argument)
+{
+  /* USER CODE BEGIN chassis_task */
+  /* Infinite loop */
+  for(;;)
+  {
+    osDelay(1);
+  }
+  /* USER CODE END chassis_task */
+}
+
+/* USER CODE BEGIN Header_INS_task */
+/**
+* @brief Function implementing the imuTask thread.
+* @param argument: Not used
+* @retval None
+*/
+/* USER CODE END Header_INS_task */
+void INS_task(void *argument)
+{
+  /* USER CODE BEGIN INS_task */
+  /* Infinite loop */
+  for(;;)
+  {
+    osDelay(1);
+  }
+  /* USER CODE END INS_task */
+}
+
+/* USER CODE BEGIN Header_send_task */
+/**
+* @brief Function implementing the sendTask thread.
+* @param argument: Not used
+* @retval None
+*/
+/* USER CODE END Header_send_task */
+void send_task(void *argument)
+{
+  /* USER CODE BEGIN send_task */
+  /* Infinite loop */
+  for(;;)
+  {
+    osDelay(1);
+  }
+  /* USER CODE END send_task */
+}
+
+/* USER CODE BEGIN Header_referee_usart_task */
+/**
+* @brief Function implementing the REFEREE thread.
+* @param argument: Not used
+* @retval None
+*/
+/* USER CODE END Header_referee_usart_task */
+void referee_usart_task(void *argument)
+{
+  /* USER CODE BEGIN referee_usart_task */
+  /* Infinite loop */
+  for(;;)
+  {
+    osDelay(1);
+  }
+  /* USER CODE END referee_usart_task */
+}
+
+/* Private application code --------------------------------------------------*/
 /* USER CODE BEGIN Application */
 
 /* USER CODE END Application */
