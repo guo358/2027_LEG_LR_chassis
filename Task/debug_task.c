@@ -21,30 +21,43 @@ extern USBD_HandleTypeDef hUsbDeviceHS;
 void usb_debug_send_data(void)
 {
     static char tx_buf[256];
+    USBD_CDC_HandleTypeDef *cdc;
     int len;
 
-    /* 确保 USB 已枚举完成且类句柄有效，避免空指针访问 */
-    if (hUsbDeviceHS.dev_state != USBD_STATE_CONFIGURED || hUsbDeviceHS.pClassData == NULL)
+    /* 1. USB CDC 尚未初始化完成（类数据句柄为空）时直接返回 */
+    if (hUsbDeviceHS.pClassData == NULL)
     {
         return;
     }
 
-    /* 等待底盘电机反馈指针初始化完成 */
-    if (chassis_move.Joint_Left_Ahead.chassis_motor_measure == NULL ||
-        chassis_move.Joint_Left_Back.chassis_motor_measure == NULL ||
-        chassis_move.Joint_Right_Ahead.chassis_motor_measure == NULL ||
-        chassis_move.Joint_Right_Back.chassis_motor_measure == NULL)
+    /* 2. CDC 异步使用同一缓冲区，上一帧未发完则丢弃本帧，防止覆盖发送缓冲 */
+    cdc = (USBD_CDC_HandleTypeDef *)hUsbDeviceHS.pClassData;
+    if (cdc->TxState != 0U)
     {
         return;
     }
+
+    /* 3. 电机指针尚未初始化完成时回退为 0.0f，保证虚拟串口持续有数据输出 */
+    float j_la_tor = (chassis_move.Joint_Left_Ahead.chassis_motor_measure != NULL)
+                         ? chassis_move.Joint_Left_Ahead.chassis_motor_measure->Torque
+                         : 0.0f;
+    float j_lb_tor = (chassis_move.Joint_Left_Back.chassis_motor_measure != NULL)
+                         ? chassis_move.Joint_Left_Back.chassis_motor_measure->Torque
+                         : 0.0f;
+    float j_ra_tor = (chassis_move.Joint_Right_Ahead.chassis_motor_measure != NULL)
+                         ? chassis_move.Joint_Right_Ahead.chassis_motor_measure->Torque
+                         : 0.0f;
+    float j_rb_tor = (chassis_move.Joint_Right_Back.chassis_motor_measure != NULL)
+                         ? chassis_move.Joint_Right_Back.chassis_motor_measure->Torque
+                         : 0.0f;
 
     len = snprintf(tx_buf,
                    sizeof(tx_buf),
-                   "%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%.0f,%.0f\n",
-                   chassis_move.Joint_Left_Ahead.chassis_motor_measure->Torque,
-                   chassis_move.Joint_Left_Back.chassis_motor_measure->Torque,
-                   chassis_move.Joint_Right_Ahead.chassis_motor_measure->Torque,
-                   chassis_move.Joint_Right_Back.chassis_motor_measure->Torque,
+                   "%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%.0f,%.0f\r\n",
+                   j_la_tor,
+                   j_lb_tor,
+                   j_ra_tor,
+                   j_rb_tor,
                    chassis_move.Right_Leg.Tp,
                    chassis_move.Left_Leg.Tp,
                    chassis_move.Right_Leg.leg_d_phi0,
@@ -55,7 +68,7 @@ void usb_debug_send_data(void)
 
     if (len > 0 && len < (int)sizeof(tx_buf))
     {
-        CDC_Transmit_HS((uint8_t *)tx_buf, (uint16_t)len);
+        (void)CDC_Transmit_HS((uint8_t *)tx_buf, (uint16_t)len);
     }
 }
 
