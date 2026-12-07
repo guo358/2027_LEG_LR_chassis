@@ -54,6 +54,7 @@ target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     Task/detect_task.c
     Task/referee_system_task.c
     Task/debug_task.c
+    user/test/one_leg.c
     application/chassis_behaviour.c
     application/remote_control.c
     application/CAN_receive.c
@@ -94,6 +95,7 @@ target_include_directories(${CMAKE_PROJECT_NAME} PRIVATE
     boards
     Task
     user
+    user/test
     system_view
     Drivers/CMSIS/Core/Include
     Drivers/CMSIS/DSP/Include

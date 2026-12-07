@@ -8,15 +8,20 @@
 
 #include "FreeRTOS.h"
 #include "task.h"
-#include "chassis_task.h"
+#include "one_leg.h"
 #include "usb_device.h"
 #include "usbd_cdc_if.h"
 
-extern chassis_move_t chassis_move;
 extern USBD_HandleTypeDef hUsbDeviceHS;
 
 /**
- * @brief 通过 USB 虚拟串口发送调试数据（VOFA+ FireWater 协议）
+ * @brief 通过 USB 虚拟串口发送右腿单腿标定与 VMC 测试数据（VOFA+ FireWater 协议）
+ * @note  通道顺序：
+ *        ch0: raw_pos_back, ch1: raw_pos_ahead,
+ *        ch2: phi1, ch3: phi4,
+ *        ch4: L, ch5: phi0,
+ *        ch6: T_vmc[0], ch7: T_vmc[1],
+ *        ch8: cmd_tor_back, ch9: cmd_tor_ahead
  */
 void usb_debug_send_data(void)
 {
@@ -37,34 +42,20 @@ void usb_debug_send_data(void)
         return;
     }
 
-    /* 3. 电机指针尚未初始化完成时回退为 0.0f，保证虚拟串口持续有数据输出 */
-    float j_la_tor = (chassis_move.Joint_Left_Ahead.chassis_motor_measure != NULL)
-                         ? chassis_move.Joint_Left_Ahead.chassis_motor_measure->Torque
-                         : 0.0f;
-    float j_lb_tor = (chassis_move.Joint_Left_Back.chassis_motor_measure != NULL)
-                         ? chassis_move.Joint_Left_Back.chassis_motor_measure->Torque
-                         : 0.0f;
-    float j_ra_tor = (chassis_move.Joint_Right_Ahead.chassis_motor_measure != NULL)
-                         ? chassis_move.Joint_Right_Ahead.chassis_motor_measure->Torque
-                         : 0.0f;
-    float j_rb_tor = (chassis_move.Joint_Right_Back.chassis_motor_measure != NULL)
-                         ? chassis_move.Joint_Right_Back.chassis_motor_measure->Torque
-                         : 0.0f;
-
+    /* 3. 输出右腿单腿标定与 VMC 解算数据 */
     len = snprintf(tx_buf,
                    sizeof(tx_buf),
-                   "%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%.0f,%.0f\r\n",
-                   j_la_tor,
-                   j_lb_tor,
-                   j_ra_tor,
-                   j_rb_tor,
-                   chassis_move.Right_Leg.Tp,
-                   chassis_move.Left_Leg.Tp,
-                   chassis_move.Right_Leg.leg_d_phi0,
-                   chassis_move.Left_Leg.leg_d_phi0,
-                   chassis_move.Right_Leg.leg_phi0,
-                   (float)chassis_move.chassis_climb_stage,
-                   (float)chassis_move.ClimbFlag);
+                   "%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f\r\n",
+                   one_leg_test.raw_pos_back,
+                   one_leg_test.raw_pos_ahead,
+                   one_leg_test.phi1,
+                   one_leg_test.phi4,
+                   (float)one_leg_test.L,
+                   (float)one_leg_test.phi0,
+                   (float)one_leg_test.T_vmc[0],
+                   (float)one_leg_test.T_vmc[1],
+                   one_leg_test.cmd_tor_back,
+                   one_leg_test.cmd_tor_ahead);
 
     if (len > 0 && len < (int)sizeof(tx_buf))
     {
@@ -78,7 +69,7 @@ void usb_debug_send_data(void)
 void usbsend_task(void *argument)
 {
     (void)argument;
-    vTaskDelay(CHASSIS_TASK_INIT_TIME);
+    vTaskDelay(200);
 
     for (;;)
     {

@@ -35,16 +35,11 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="0a29c237-9bcf-4a72-bee1-90ead9209112" name="更改" comment="">
-      <change afterPath="$PROJECT_DIR$/.idea/Balanced-infantry.iml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/.idea/encodings.xml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/.idea/modules.xml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/user/test/one_leg.c" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/user/test/one_leg.h" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/editor.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/editor.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/misc.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/misc.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/vcs.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/vcs.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/CMakeLists.txt" beforeDir="false" afterPath="$PROJECT_DIR$/CMakeLists.txt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/user/readme.txt" beforeDir="false" afterPath="$PROJECT_DIR$/user/readme.txt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/user/test/one_leg.c" beforeDir="false" afterPath="$PROJECT_DIR$/user/test/one_leg.c" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/user/test/one_leg.h" beforeDir="false" afterPath="$PROJECT_DIR$/user/test/one_leg.h" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
