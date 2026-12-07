@@ -1,0 +1,8 @@
+//
+// Created by GZX on 2026/12/7.
+//
+
+#ifndef BALANCED_INFANTRY_ONE_LEG_H
+#define BALANCED_INFANTRY_ONE_LEG_H
+
+#endif //BALANCED_INFANTRY_ONE_LEG_H

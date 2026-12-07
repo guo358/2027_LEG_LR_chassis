@@ -34,7 +34,9 @@ enable_language(C ASM)
 # Create an executable object type
 add_executable(${CMAKE_PROJECT_NAME}
         Task/debug_task.c
-        Task/debug_task.h)
+        Task/debug_task.h
+        user/test/one_leg.c
+        user/test/one_leg.h)
 
 # Add STM32CubeMX generated sources
 add_subdirectory(cmake/stm32cubemx)
