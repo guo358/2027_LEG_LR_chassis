@@ -31,6 +31,7 @@
 #include "INS_task.h"
 #include "send_task.h"
 #include "referee_system_task.h"
+#include "test_task.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -56,7 +57,7 @@
 osThreadId_t defaultTaskHandle;
 const osThreadAttr_t defaultTask_attributes = {
   .name = "defaultTask",
-  .stack_size = 512 * 4,
+  .stack_size = 128 * 4,
   .priority = (osPriority_t) osPriorityNormal,
 };
 /* Definitions for detectTask */
@@ -101,6 +102,13 @@ const osThreadAttr_t USB_Task_attributes = {
   .stack_size = 1024 * 4,
   .priority = (osPriority_t) osPriorityHigh1,
 };
+/* Definitions for test_TASK */
+osThreadId_t test_TASKHandle;
+const osThreadAttr_t test_TASK_attributes = {
+  .name = "test_TASK",
+  .stack_size = 256 * 4,
+  .priority = (osPriority_t) osPriorityLow1,
+};
 
 /* Private function prototypes -----------------------------------------------*/
 /* USER CODE BEGIN FunctionPrototypes */
@@ -114,6 +122,7 @@ void INS_task(void *argument);
 void send_task(void *argument);
 void referee_usart_task(void *argument);
 void usbsend_task(void *argument);
+void test_task(void *argument);
 
 extern void MX_USB_DEVICE_Init(void);
 void MX_FREERTOS_Init(void); /* (MISRA C 2004 rule 8.1) */
@@ -152,7 +161,9 @@ void MX_FREERTOS_Init(void) {
   detectTaskHandle = osThreadNew(detect_task, NULL, &detectTask_attributes);
 
   /* creation of chassisTask */
+#if !ONE_LEG_TEST_ENABLE
   chassisTaskHandle = osThreadNew(chassis_task, NULL, &chassisTask_attributes);
+#endif
 
   /* creation of imuTask */
   imuTaskHandle = osThreadNew(INS_task, NULL, &imuTask_attributes);
@@ -165,6 +176,11 @@ void MX_FREERTOS_Init(void) {
 
   /* creation of USB_Task */
   USB_TaskHandle = osThreadNew(usbsend_task, NULL, &USB_Task_attributes);
+
+  /* creation of test_TASK */
+#if ONE_LEG_TEST_ENABLE
+  test_TASKHandle = osThreadNew(test_task, NULL, &test_TASK_attributes);
+#endif
 
   /* USER CODE BEGIN RTOS_THREADS */
   /* add threads, ... */
@@ -185,8 +201,8 @@ void MX_FREERTOS_Init(void) {
 /* USER CODE END Header_StartDefaultTask */
 __weak void StartDefaultTask(void *argument)
 {
-  /* init code for USB_DEVICE (initialized in main.c SysInit before RTOS) */
-  // MX_USB_DEVICE_Init();
+  /* init code for USB_DEVICE */
+  MX_USB_DEVICE_Init();
   /* USER CODE BEGIN StartDefaultTask */
   /* Infinite loop */
   for(;;)
@@ -302,6 +318,24 @@ __weak void usbsend_task(void *argument)
     osDelay(1);
   }
   /* USER CODE END usbsend_task */
+}
+
+/* USER CODE BEGIN Header_test_task */
+/**
+* @brief Function implementing the test_TASK thread.
+* @param argument: Not used
+* @retval None
+*/
+/* USER CODE END Header_test_task */
+__weak void test_task(void *argument)
+{
+  /* USER CODE BEGIN test_task */
+  /* Infinite loop */
+  for(;;)
+  {
+    osDelay(1);
+  }
+  /* USER CODE END test_task */
 }
 
 /* Private application code --------------------------------------------------*/

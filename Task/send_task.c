@@ -9,6 +9,7 @@
 #include "USART7_Receive.h"
 #include "user_lib.h"
 #include "Image_Trans_Receive.h"
+#include "test_task.h"
 
 extern chassis_move_t chassis_move;//底盘运动数据
 static uint8_t SendFrequencyflag=0;
@@ -26,6 +27,7 @@ void send_task(void *pvParameters)
 			SendFrequencyflag=0;
 			chassisToGimbal();//给上云台发消息
 			}
+#if !ONE_LEG_TEST_ENABLE
 	//关节电机掉线时电机电流置零
 	if(toe_is_error(CHASSIS_MOTOR1_TOE) || toe_is_error(CHASSIS_MOTOR2_TOE) || toe_is_error(CHASSIS_MOTOR3_TOE) || toe_is_error(CHASSIS_MOTOR4_TOE) || toe_is_error(CHASSIS_MOTOR5_TOE) || toe_is_error(CHASSIS_MOTOR6_TOE))
 	{
@@ -77,6 +79,10 @@ void send_task(void *pvParameters)
 			
 		}
 		
+#else
+			/* 单腿测试时只允许测试任务发送右腿关节力矩 */
+			vTaskDelay(1);
+#endif
 	}
 	
 }

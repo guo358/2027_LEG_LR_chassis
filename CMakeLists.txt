@@ -55,6 +55,8 @@ target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     Task/referee_system_task.c
     Task/debug_task.c
     user/test/one_leg.c
+    user/test/test_task.c
+    user/test/test_task.h
     application/chassis_behaviour.c
     application/remote_control.c
     application/CAN_receive.c
