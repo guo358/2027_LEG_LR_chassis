@@ -231,7 +231,7 @@ static void chassis_feedback_update(void)
 	chassis_move.Left_Leg.leg_phi1=rad_format(chassis_move.Joint_Left_Back.chassis_motor_measure->Position-0.54f);
 	chassis_move.Left_Leg.leg_phi4=rad_format(chassis_move.Joint_Left_Ahead.chassis_motor_measure->Position-3.78f+1.28f);
 	leg_position(chassis_move.Left_Leg.leg_phi1,chassis_move.Left_Leg.leg_phi4,&chassis_move.Left_Leg.leg_L,&chassis_move.Left_Leg.leg_phi0);
-	chassis_move.Right_Leg.leg_phi4=-rad_format(chassis_move.Joint_Right_Ahead.chassis_motor_measure->Position+4.25f);
+	chassis_move.Right_Leg.leg_phi4=rad_format(chassis_move.Joint_Right_Ahead.chassis_motor_measure->Position+4.25f);
 	chassis_move.Right_Leg.leg_phi1=-rad_format(chassis_move.Joint_Right_Back.chassis_motor_measure->Position-2.4f);
 	leg_position(chassis_move.Right_Leg.leg_phi1,chassis_move.Right_Leg.leg_phi4,&chassis_move.Right_Leg.leg_L,&chassis_move.Right_Leg.leg_phi0);
 	//腿长速度状态
@@ -239,7 +239,7 @@ static void chassis_feedback_update(void)
 	chassis_move.Left_Leg.leg_d_phi4=chassis_move.Joint_Left_Ahead.chassis_motor_measure->Speed;
 	leg_speed(chassis_move.Left_Leg.leg_d_phi1,chassis_move.Left_Leg.leg_d_phi4,chassis_move.Left_Leg.leg_phi1,chassis_move.Left_Leg.leg_phi4,&chassis_move.Left_Leg.leg_d_L,&chassis_move.Left_Leg.leg_d_phi0);
 	chassis_move.Right_Leg.leg_d_phi1=-chassis_move.Joint_Right_Back.chassis_motor_measure->Speed;
-	chassis_move.Right_Leg.leg_d_phi4=-chassis_move.Joint_Right_Ahead.chassis_motor_measure->Speed;
+	chassis_move.Right_Leg.leg_d_phi4=chassis_move.Joint_Right_Ahead.chassis_motor_measure->Speed;
 	leg_speed(chassis_move.Right_Leg.leg_d_phi1,chassis_move.Right_Leg.leg_d_phi4,chassis_move.Right_Leg.leg_phi1,chassis_move.Right_Leg.leg_phi4,&chassis_move.Right_Leg.leg_d_L,&chassis_move.Right_Leg.leg_d_phi0);
 		/*更新状态空间*/
 	//更新模型二阶倒立摆的一阶倾角（腿）
@@ -741,8 +741,8 @@ static void chassis_stay_STANDING(void)
 		chassis_move.Joint_Left_Back.set_Tp=chassis_move.Left_Leg.T[1];//-
 			
 		leg_force(chassis_move.Right_Leg.F,chassis_move.Right_Leg.Tp,chassis_move.Right_Leg.leg_phi1,chassis_move.Right_Leg.leg_phi4,chassis_move.Right_Leg.T);//chassis_move.Right_Leg.Tp
-		chassis_move.Joint_Right_Ahead.set_Tp=-chassis_move.Right_Leg.T[0];//-
-		chassis_move.Joint_Right_Back.set_Tp=-chassis_move.Right_Leg.T[1];//+
+		chassis_move.Joint_Right_Ahead.set_Tp=chassis_move.Right_Leg.T[1];
+		chassis_move.Joint_Right_Back.set_Tp=-chassis_move.Right_Leg.T[0];
 }
 
 static void chassis_stay_PID_CONTROL_LEG_AND_WHEEL(void)

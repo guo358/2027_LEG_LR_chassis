@@ -17,8 +17,8 @@ typedef struct
 
     /* 2. VMC 力矩输出方向符号与安全开关 */
     uint8_t enable_output;     /* 0: 仅标定观测(力矩发0); 1: 使能VMC力矩输出 */
-    float torque_phi1_sign;    /* T[0] -> 右后关节(phi1)方向符号: +1 或 -1 */
-    float torque_phi4_sign;    /* T[1] -> 右前关节(phi4)方向符号: +1 或 -1 */
+    float torque_phi1_sign;    /* T[0] -> 右前关节(phi1，大腿摆动)方向符号: +1 或 -1 */
+    float torque_phi4_sign;    /* T[1] -> 右后关节(phi4，小腿收缩)方向符号: +1 或 -1 */
     float torque_limit;        /* 单腿测试安全力矩限幅 (N*m) */
 
     /* 3. 测试输入虚拟力 */
@@ -26,8 +26,8 @@ typedef struct
     float test_Tp;             /* 虚拟摆杆力矩 (N*m) */
 
     /* 4. 实时观测反馈（用于调试器 / VOFA+ 标定偏置与验证VMC） */
-    float raw_pos_back;        /* 右后关节原始位置 (rad) */
-    float raw_pos_ahead;       /* 右前关节原始位置 (rad) */
+    float raw_pos_back;        /* 右后关节0x001原始位置 (rad)，对应phi4 */
+    float raw_pos_ahead;       /* 右前关节0x002原始位置 (rad)，对应phi1 */
     float phi1;                /* 加偏置后大腿角 (rad) */
     float phi4;                /* 加偏置后膝关节相对角 (rad) */
     float d_phi1;
@@ -48,6 +48,7 @@ extern one_leg_test_t one_leg_test;
 void one_leg_right_init(void);
 void one_leg_right_calibrate_step(void);
 void one_leg_right_vmc_step(float F, float Tp);
+void one_leg_right_rise_task(void);
 void one_leg_right_test_task(void);
 
 #endif //BALANCED_INFANTRY_ONE_LEG_H

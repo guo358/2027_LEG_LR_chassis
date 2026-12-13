@@ -74,6 +74,6 @@ void usbsend_task(void *argument)
     for (;;)
     {
         usb_debug_send_data();
-        vTaskDelay(1);
+        vTaskDelay(pdMS_TO_TICKS(50));
     }
 }
