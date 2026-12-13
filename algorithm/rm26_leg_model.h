@@ -52,20 +52,24 @@ typedef struct
 } rm26_leg_input_calibration_t;
 
 /*
- * 双输入标定表。q1_axis 沿表行增加，q2_axis 沿表列增加。
- * wheel_*_table 按 row-major 存放，长度为 q1_count * q2_count。
+ * 双输入闭链标定面。
  *
- * 每个采样点必须来自真实 CAD 运动学解算或实测标定，不能使用
- * 普通二连杆公式代替。
+ * 每个采样点是一组 (q1, q2) -> (wheel_x, wheel_y)，坐标采用 CAD
+ * 坐标系并以米为单位。模型使用二维薄板样条穿过全部采样点，再通过
+ * 解析导数的牛顿迭代求逆。该表示不设置 q1/q2 的采样区间边界，
+ * 标定区间外采用同一连续曲面外推。
  */
+#define RM26_LEG_MAX_CALIBRATION_POINTS 12U
+#define RM26_LEG_SPLINE_TERM_COUNT \
+    (RM26_LEG_MAX_CALIBRATION_POINTS + 3U)
+
 typedef struct
 {
-    const float *q1_axis;
-    const float *q2_axis;
-    const float *wheel_x_table;
-    const float *wheel_y_table;
-    uint16_t q1_count;
-    uint16_t q2_count;
+    const float *q1_points;
+    const float *q2_points;
+    const float *wheel_x_points;
+    const float *wheel_y_points;
+    uint16_t point_count;
     uint8_t configured;
 } rm26_leg_calibration_t;
 
@@ -73,6 +77,14 @@ typedef struct
 {
     rm26_leg_calibration_t calibration;
     rm26_leg_input_calibration_t input[2];
+    float center_q1;
+    float center_q2;
+    /* [RBF weights..., affine constant, d/dq1, d/dq2] */
+    float coefficients_x[RM26_LEG_SPLINE_TERM_COUNT];
+    float coefficients_y[RM26_LEG_SPLINE_TERM_COUNT];
+    /* 初始化期使用，避免把约 1 KB 的线性方程工作区放到任务栈上。 */
+    float solver_matrix[RM26_LEG_SPLINE_TERM_COUNT]
+                        [RM26_LEG_SPLINE_TERM_COUNT + 2U];
     uint8_t valid;
 } rm26_leg_model_t;
 

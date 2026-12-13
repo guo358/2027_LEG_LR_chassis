@@ -5,9 +5,11 @@
 
 #define RM26_LEG_INPUT_RATIO_EPSILON 1.0e-6f
 #define RM26_LEG_POSE_EPSILON 1.0e-6f
-#define RM26_LEG_RANGE_EPSILON 1.0e-6f
+#define RM26_LEG_RBF_R2_EPSILON 1.0e-12f
+#define RM26_LEG_SPLINE_PIVOT_EPSILON 1.0e-8f
 #define RM26_LEG_INVERSE_TOLERANCE_M 1.0e-4f
-#define RM26_LEG_INVERSE_MAX_ITERATIONS 16U
+#define RM26_LEG_INVERSE_MAX_ITERATIONS 24U
+#define RM26_LEG_INVERSE_MAX_STEP_RAD 0.50f
 
 static uint8_t rm26_leg_is_finite(float value)
 {
@@ -15,24 +17,20 @@ static uint8_t rm26_leg_is_finite(float value)
                      && (value > -3.402823466e+38f));
 }
 
-static uint8_t rm26_leg_axis_is_valid(const float *axis, uint16_t count)
+static float rm26_leg_rbf(float radius_sq)
 {
-    uint16_t i;
-
-    if (axis == NULL || count < 2U) {
-        return 0U;
+    if (radius_sq < RM26_LEG_RBF_R2_EPSILON) {
+        return 0.0f;
     }
+    return 0.5f * radius_sq * logf(radius_sq);
+}
 
-    for (i = 0U; i < count; ++i) {
-        if (!rm26_leg_is_finite(axis[i])) {
-            return 0U;
-        }
-        if (i > 0U && axis[i] <= axis[i - 1U]) {
-            return 0U;
-        }
+static float rm26_leg_rbf_derivative_factor(float radius_sq)
+{
+    if (radius_sq < RM26_LEG_RBF_R2_EPSILON) {
+        return 0.0f;
     }
-
-    return 1U;
+    return logf(radius_sq) + 1.0f;
 }
 
 static uint8_t rm26_leg_input_is_valid(
@@ -57,24 +55,23 @@ static uint8_t rm26_leg_input_is_valid(
 static uint8_t rm26_leg_calibration_is_valid(
     const rm26_leg_calibration_t *calibration)
 {
-    uint32_t point_count;
-    uint32_t i;
+    uint16_t i;
 
-    if (calibration == NULL || calibration->configured == 0U) {
+    if (calibration == NULL || calibration->configured == 0U
+        || calibration->point_count < 4U
+        || calibration->point_count > RM26_LEG_MAX_CALIBRATION_POINTS
+        || calibration->q1_points == NULL
+        || calibration->q2_points == NULL
+        || calibration->wheel_x_points == NULL
+        || calibration->wheel_y_points == NULL) {
         return 0U;
     }
-    if (!rm26_leg_axis_is_valid(calibration->q1_axis, calibration->q1_count)
-        || !rm26_leg_axis_is_valid(calibration->q2_axis, calibration->q2_count)
-        || calibration->wheel_x_table == NULL
-        || calibration->wheel_y_table == NULL) {
-        return 0U;
-    }
 
-    point_count = (uint32_t)calibration->q1_count
-                  * (uint32_t)calibration->q2_count;
-    for (i = 0U; i < point_count; ++i) {
-        if (!rm26_leg_is_finite(calibration->wheel_x_table[i])
-            || !rm26_leg_is_finite(calibration->wheel_y_table[i])) {
+    for (i = 0U; i < calibration->point_count; ++i) {
+        if (!rm26_leg_is_finite(calibration->q1_points[i])
+            || !rm26_leg_is_finite(calibration->q2_points[i])
+            || !rm26_leg_is_finite(calibration->wheel_x_points[i])
+            || !rm26_leg_is_finite(calibration->wheel_y_points[i])) {
             return 0U;
         }
     }
@@ -82,126 +79,232 @@ static uint8_t rm26_leg_calibration_is_valid(
     return 1U;
 }
 
-static rm26_leg_status_e rm26_leg_find_interval(
-    const float *axis,
-    uint16_t count,
-    float value,
-    uint16_t *index,
-    float *fraction)
+static uint8_t rm26_leg_solve_linear_system(
+    rm26_leg_model_t *model,
+    uint16_t dimension)
 {
     uint16_t i;
+    uint16_t j;
+    uint16_t row;
+    uint16_t column;
+    uint16_t pivot;
+    const uint16_t rhs_column = dimension;
+    float pivot_abs;
+    float factor;
+    float sum;
 
-    if (!rm26_leg_is_finite(value)) {
-        return RM26_LEG_ERR_OUT_OF_RANGE;
-    }
-    if (value < axis[0] - RM26_LEG_RANGE_EPSILON
-        || value > axis[count - 1U] + RM26_LEG_RANGE_EPSILON) {
-        return RM26_LEG_ERR_OUT_OF_RANGE;
-    }
-
-    if (value <= axis[0]) {
-        *index = 0U;
-        *fraction = 0.0f;
-        return RM26_LEG_OK;
-    }
-
-    for (i = 0U; i + 1U < count; ++i) {
-        if (value <= axis[i + 1U]) {
-            const float span = axis[i + 1U] - axis[i];
-            *index = i;
-            *fraction = (value - axis[i]) / span;
-            if (*fraction < 0.0f) {
-                *fraction = 0.0f;
-            } else if (*fraction > 1.0f) {
-                *fraction = 1.0f;
+    for (column = 0U; column < dimension; ++column) {
+        pivot = column;
+        pivot_abs = fabsf(model->solver_matrix[pivot][column]);
+        for (row = (uint16_t)(column + 1U); row < dimension; ++row) {
+            const float candidate =
+                fabsf(model->solver_matrix[row][column]);
+            if (candidate > pivot_abs) {
+                pivot = row;
+                pivot_abs = candidate;
             }
-            return RM26_LEG_OK;
+        }
+        if (pivot_abs < RM26_LEG_SPLINE_PIVOT_EPSILON) {
+            return 0U;
+        }
+
+        if (pivot != column) {
+            for (j = column; j < rhs_column + 2U; ++j) {
+                const float temporary =
+                    model->solver_matrix[column][j];
+                model->solver_matrix[column][j] =
+                    model->solver_matrix[pivot][j];
+                model->solver_matrix[pivot][j] = temporary;
+            }
+        }
+
+        for (row = (uint16_t)(column + 1U); row < dimension; ++row) {
+            factor = model->solver_matrix[row][column]
+                     / model->solver_matrix[column][column];
+            for (j = column; j < rhs_column + 2U; ++j) {
+                model->solver_matrix[row][j] -=
+                    factor * model->solver_matrix[column][j];
+            }
         }
     }
 
-    *index = (uint16_t)(count - 2U);
-    *fraction = 1.0f;
-    return RM26_LEG_OK;
+    for (i = (uint16_t)(dimension - 1U);; --i) {
+        for (j = 0U; j < 2U; ++j) {
+            sum = model->solver_matrix[i][rhs_column + j];
+            for (column = (uint16_t)(i + 1U);
+                 column < dimension; ++column) {
+                sum -= model->solver_matrix[i][column]
+                       * (j == 0U ? model->coefficients_x[column]
+                                  : model->coefficients_y[column]);
+            }
+            if (j == 0U) {
+                model->coefficients_x[i] =
+                    sum / model->solver_matrix[i][i];
+            } else {
+                model->coefficients_y[i] =
+                    sum / model->solver_matrix[i][i];
+            }
+        }
+        if (i == 0U) {
+            break;
+        }
+    }
+
+    for (i = 0U; i < dimension; ++i) {
+        if (!rm26_leg_is_finite(model->coefficients_x[i])
+            || !rm26_leg_is_finite(model->coefficients_y[i])) {
+            return 0U;
+        }
+    }
+
+    return 1U;
+}
+
+static uint8_t rm26_leg_build_spline(rm26_leg_model_t *model)
+{
+    uint16_t i;
+    uint16_t j;
+    uint16_t dimension;
+    const uint16_t point_count = model->calibration.point_count;
+    const uint16_t affine_offset = point_count;
+    const uint16_t rhs_column = (uint16_t)(point_count + 3U);
+    float center_q1 = 0.0f;
+    float center_q2 = 0.0f;
+
+    dimension = (uint16_t)(point_count + 3U);
+    for (i = 0U; i < point_count; ++i) {
+        center_q1 += model->calibration.q1_points[i];
+        center_q2 += model->calibration.q2_points[i];
+    }
+    center_q1 /= (float)point_count;
+    center_q2 /= (float)point_count;
+    if (!rm26_leg_is_finite(center_q1)
+        || !rm26_leg_is_finite(center_q2)) {
+        return 0U;
+    }
+
+    model->center_q1 = center_q1;
+    model->center_q2 = center_q2;
+    for (i = 0U; i < RM26_LEG_SPLINE_TERM_COUNT; ++i) {
+        for (j = 0U; j < RM26_LEG_SPLINE_TERM_COUNT + 2U; ++j) {
+            model->solver_matrix[i][j] = 0.0f;
+        }
+        model->coefficients_x[i] = 0.0f;
+        model->coefficients_y[i] = 0.0f;
+    }
+
+    for (i = 0U; i < point_count; ++i) {
+        const float u1 =
+            model->calibration.q1_points[i] - center_q1;
+        const float u2 =
+            model->calibration.q2_points[i] - center_q2;
+
+        for (j = 0U; j < point_count; ++j) {
+            const float du1 = u1
+                - (model->calibration.q1_points[j] - center_q1);
+            const float du2 = u2
+                - (model->calibration.q2_points[j] - center_q2);
+            model->solver_matrix[i][j] =
+                rm26_leg_rbf(du1 * du1 + du2 * du2);
+        }
+        model->solver_matrix[i][affine_offset] = 1.0f;
+        model->solver_matrix[i][affine_offset + 1U] = u1;
+        model->solver_matrix[i][affine_offset + 2U] = u2;
+        model->solver_matrix[i][rhs_column] =
+            model->calibration.wheel_x_points[i];
+        model->solver_matrix[i][rhs_column + 1U] =
+            model->calibration.wheel_y_points[i];
+    }
+
+    for (j = 0U; j < point_count; ++j) {
+        const float u1 =
+            model->calibration.q1_points[j] - center_q1;
+        const float u2 =
+            model->calibration.q2_points[j] - center_q2;
+        model->solver_matrix[affine_offset][j] = 1.0f;
+        model->solver_matrix[affine_offset + 1U][j] = u1;
+        model->solver_matrix[affine_offset + 2U][j] = u2;
+    }
+
+    return rm26_leg_solve_linear_system(model, dimension);
 }
 
 static rm26_leg_status_e rm26_leg_forward_hip(
-    const rm26_leg_calibration_t *calibration,
+    const rm26_leg_model_t *model,
     float q1,
     float q2,
     rm26_leg_pose_t *pose)
 {
-    uint16_t i1;
-    uint16_t i2;
-    uint32_t row0;
-    uint32_t row1;
-    uint16_t columns;
-    float u;
-    float v;
-    float x00;
-    float x01;
-    float x10;
-    float x11;
-    float y00;
-    float y01;
-    float y10;
-    float y11;
-    float dq1;
-    float dq2;
+    uint16_t i;
+    const uint16_t point_count = model->calibration.point_count;
+    const uint16_t affine_offset = point_count;
+    const float u1 = q1 - model->center_q1;
+    const float u2 = q2 - model->center_q2;
+    float x;
+    float y;
+    float dx_dq1;
+    float dx_dq2;
+    float dy_dq1;
+    float dy_dq2;
     float length_sq;
-    rm26_leg_status_e status;
 
     if (pose == NULL) {
         return RM26_LEG_ERR_INVALID_CONFIG;
     }
 
-    status = rm26_leg_find_interval(
-        calibration->q1_axis, calibration->q1_count, q1, &i1, &u);
-    if (status != RM26_LEG_OK) {
-        return status;
+    x = model->coefficients_x[affine_offset]
+        + model->coefficients_x[affine_offset + 1U] * u1
+        + model->coefficients_x[affine_offset + 2U] * u2;
+    y = model->coefficients_y[affine_offset]
+        + model->coefficients_y[affine_offset + 1U] * u1
+        + model->coefficients_y[affine_offset + 2U] * u2;
+    dx_dq1 = model->coefficients_x[affine_offset + 1U];
+    dx_dq2 = model->coefficients_x[affine_offset + 2U];
+    dy_dq1 = model->coefficients_y[affine_offset + 1U];
+    dy_dq2 = model->coefficients_y[affine_offset + 2U];
+
+    for (i = 0U; i < point_count; ++i) {
+        const float du1 =
+            u1 - (model->calibration.q1_points[i] - model->center_q1);
+        const float du2 =
+            u2 - (model->calibration.q2_points[i] - model->center_q2);
+        const float radius_sq = du1 * du1 + du2 * du2;
+        const float basis = rm26_leg_rbf(radius_sq);
+        const float derivative_factor =
+            rm26_leg_rbf_derivative_factor(radius_sq);
+
+        x += model->coefficients_x[i] * basis;
+        y += model->coefficients_y[i] * basis;
+        dx_dq1 += model->coefficients_x[i]
+                  * du1 * derivative_factor;
+        dx_dq2 += model->coefficients_x[i]
+                  * du2 * derivative_factor;
+        dy_dq1 += model->coefficients_y[i]
+                  * du1 * derivative_factor;
+        dy_dq2 += model->coefficients_y[i]
+                  * du2 * derivative_factor;
     }
-    status = rm26_leg_find_interval(
-        calibration->q2_axis, calibration->q2_count, q2, &i2, &v);
-    if (status != RM26_LEG_OK) {
-        return status;
+
+    if (!rm26_leg_is_finite(x) || !rm26_leg_is_finite(y)
+        || !rm26_leg_is_finite(dx_dq1) || !rm26_leg_is_finite(dx_dq2)
+        || !rm26_leg_is_finite(dy_dq1) || !rm26_leg_is_finite(dy_dq2)) {
+        return RM26_LEG_ERR_INVALID_CONFIG;
     }
 
-    columns = calibration->q2_count;
-    row0 = (uint32_t)i1 * (uint32_t)columns;
-    row1 = (uint32_t)(i1 + 1U) * (uint32_t)columns;
+    pose->wheel_x = x;
+    pose->wheel_y = y;
+    pose->jacobian[0] = dx_dq1;
+    pose->jacobian[1] = dx_dq2;
+    pose->jacobian[2] = dy_dq1;
+    pose->jacobian[3] = dy_dq2;
 
-    x00 = calibration->wheel_x_table[row0 + i2];
-    x01 = calibration->wheel_x_table[row0 + i2 + 1U];
-    x10 = calibration->wheel_x_table[row1 + i2];
-    x11 = calibration->wheel_x_table[row1 + i2 + 1U];
-    y00 = calibration->wheel_y_table[row0 + i2];
-    y01 = calibration->wheel_y_table[row0 + i2 + 1U];
-    y10 = calibration->wheel_y_table[row1 + i2];
-    y11 = calibration->wheel_y_table[row1 + i2 + 1U];
-
-    pose->wheel_x = (1.0f - u) * (1.0f - v) * x00
-                    + (1.0f - u) * v * x01
-                    + u * (1.0f - v) * x10
-                    + u * v * x11;
-    pose->wheel_y = (1.0f - u) * (1.0f - v) * y00
-                    + (1.0f - u) * v * y01
-                    + u * (1.0f - v) * y10
-                    + u * v * y11;
-
-    dq1 = calibration->q1_axis[i1 + 1U] - calibration->q1_axis[i1];
-    dq2 = calibration->q2_axis[i2 + 1U] - calibration->q2_axis[i2];
-    pose->jacobian[0] = ((1.0f - v) * (x10 - x00) + v * (x11 - x01)) / dq1;
-    pose->jacobian[1] = ((1.0f - u) * (x01 - x00) + u * (x11 - x10)) / dq2;
-    pose->jacobian[2] = ((1.0f - v) * (y10 - y00) + v * (y11 - y01)) / dq1;
-    pose->jacobian[3] = ((1.0f - u) * (y01 - y00) + u * (y11 - y10)) / dq2;
-
-    length_sq = pose->wheel_x * pose->wheel_x
-                + pose->wheel_y * pose->wheel_y;
+    length_sq = x * x + y * y;
     if (length_sq < RM26_LEG_POSE_EPSILON * RM26_LEG_POSE_EPSILON) {
         return RM26_LEG_ERR_SINGULAR;
     }
 
     pose->length = sqrtf(length_sq);
-    pose->theta = atan2f(pose->wheel_y, pose->wheel_x);
+    pose->theta = atan2f(y, x);
     return RM26_LEG_OK;
 }
 
@@ -242,6 +345,9 @@ rm26_leg_status_e rm26_leg_model_init(
         || !rm26_leg_input_is_valid(&model->input[1])) {
         return RM26_LEG_ERR_UNCONFIGURED;
     }
+    if (!rm26_leg_build_spline(model)) {
+        return RM26_LEG_ERR_INVALID_CONFIG;
+    }
 
     model->valid = 1U;
     return RM26_LEG_OK;
@@ -280,7 +386,7 @@ rm26_leg_status_e rm26_leg_solve(
 
     hip_q1 = rm26_leg_motor_to_hip(&model->input[0], motor_q1);
     hip_q2 = rm26_leg_motor_to_hip(&model->input[1], motor_q2);
-    status = rm26_leg_forward_hip(&model->calibration, hip_q1, hip_q2, pose);
+    status = rm26_leg_forward_hip(model, hip_q1, hip_q2, pose);
     if (status != RM26_LEG_OK) {
         return status;
     }
@@ -332,15 +438,18 @@ rm26_leg_status_e rm26_leg_inverse(
 
     for (iteration = 0U; iteration < RM26_LEG_INVERSE_MAX_ITERATIONS;
          ++iteration) {
+        rm26_leg_pose_t pose;
+        rm26_leg_status_e status =
+            rm26_leg_forward_hip(model, q1, q2, &pose);
         float error_x;
         float error_y;
+        float error_norm;
         float determinant;
         float determinant_scale;
         float delta_q1;
         float delta_q2;
-        rm26_leg_pose_t pose;
-        rm26_leg_status_e status = rm26_leg_forward_hip(
-            &model->calibration, q1, q2, &pose);
+        float step_scale;
+        uint8_t accepted = 0U;
 
         if (status != RM26_LEG_OK) {
             return status;
@@ -348,8 +457,8 @@ rm26_leg_status_e rm26_leg_inverse(
 
         error_x = target_x - pose.wheel_x;
         error_y = target_y - pose.wheel_y;
-        if (sqrtf(error_x * error_x + error_y * error_y)
-            < RM26_LEG_INVERSE_TOLERANCE_M) {
+        error_norm = sqrtf(error_x * error_x + error_y * error_y);
+        if (error_norm < RM26_LEG_INVERSE_TOLERANCE_M) {
             *motor_q1 = rm26_leg_hip_to_motor(&model->input[0], q1);
             *motor_q2 = rm26_leg_hip_to_motor(&model->input[1], q2);
             return RM26_LEG_OK;
@@ -370,22 +479,51 @@ rm26_leg_status_e rm26_leg_inverse(
                     + pose.jacobian[0] * error_y) / determinant;
 
         /*
-         * 限制单次 Newton 步长，避免标定表稀疏时越过其他闭链分支。
-         * 该限制属于数值算法参数，不是机械尺寸。
+         * 这是 Newton 单步的数值稳定措施，不是关节或采样 q 的范围限制。
+         * 目标点没有 q 边界，后续仍可沿同一连续曲面外推。
          */
-        if (delta_q1 > 0.35f) {
-            delta_q1 = 0.35f;
-        } else if (delta_q1 < -0.35f) {
-            delta_q1 = -0.35f;
+        if (delta_q1 > RM26_LEG_INVERSE_MAX_STEP_RAD) {
+            delta_q1 = RM26_LEG_INVERSE_MAX_STEP_RAD;
+        } else if (delta_q1 < -RM26_LEG_INVERSE_MAX_STEP_RAD) {
+            delta_q1 = -RM26_LEG_INVERSE_MAX_STEP_RAD;
         }
-        if (delta_q2 > 0.35f) {
-            delta_q2 = 0.35f;
-        } else if (delta_q2 < -0.35f) {
-            delta_q2 = -0.35f;
+        if (delta_q2 > RM26_LEG_INVERSE_MAX_STEP_RAD) {
+            delta_q2 = RM26_LEG_INVERSE_MAX_STEP_RAD;
+        } else if (delta_q2 < -RM26_LEG_INVERSE_MAX_STEP_RAD) {
+            delta_q2 = -RM26_LEG_INVERSE_MAX_STEP_RAD;
         }
 
-        q1 += delta_q1;
-        q2 += delta_q2;
+        step_scale = 1.0f;
+        for (uint8_t line_search = 0U; line_search < 8U;
+             ++line_search) {
+            rm26_leg_pose_t candidate_pose;
+            const float candidate_q1 = q1 + step_scale * delta_q1;
+            const float candidate_q2 = q2 + step_scale * delta_q2;
+            rm26_leg_status_e candidate_status =
+                rm26_leg_forward_hip(
+                    model, candidate_q1, candidate_q2, &candidate_pose);
+
+            if (candidate_status == RM26_LEG_OK) {
+                const float candidate_error_x =
+                    target_x - candidate_pose.wheel_x;
+                const float candidate_error_y =
+                    target_y - candidate_pose.wheel_y;
+                const float candidate_error_norm =
+                    sqrtf(candidate_error_x * candidate_error_x
+                          + candidate_error_y * candidate_error_y);
+                if (candidate_error_norm < error_norm) {
+                    q1 = candidate_q1;
+                    q2 = candidate_q2;
+                    accepted = 1U;
+                    break;
+                }
+            }
+            step_scale *= 0.5f;
+        }
+
+        if (!accepted) {
+            return RM26_LEG_ERR_NO_CONVERGE;
+        }
     }
 
     return RM26_LEG_ERR_NO_CONVERGE;
