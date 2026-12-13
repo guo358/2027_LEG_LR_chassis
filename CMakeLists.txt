@@ -35,8 +35,6 @@ enable_language(C ASM)
 add_executable(${CMAKE_PROJECT_NAME}
         Task/debug_task.c
         Task/debug_task.h
-        user/test/one_leg.c
-        user/test/one_leg.h
         user/test/angle_test.c
         user/test/angle_test.h)
 
@@ -56,9 +54,10 @@ target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     Task/detect_task.c
     Task/referee_system_task.c
     Task/debug_task.c
-    user/test/one_leg.c
     user/test/test_task.c
     user/test/test_task.h
+    user/test/right_joint_enable.c
+    user/test/right_joint_enable.h
     application/chassis_behaviour.c
     application/remote_control.c
     application/CAN_receive.c
@@ -67,9 +66,8 @@ target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     application/Image_Trans_Receive.c
     algorithm/PID.c
     algorithm/user_lib.c
-    algorithm/leg_force.c
-    algorithm/leg_position.c
-    algorithm/leg_speed.c
+    algorithm/rm26_leg_model.c
+    algorithm/rm26_leg_parameters.c
     algorithm/LQR_K.c
     algorithm/kalman_filter.c
     algorithm/MPC.c

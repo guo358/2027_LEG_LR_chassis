@@ -23,6 +23,7 @@
 
 #include "CAN_receive.h"
 #include "pid.h"
+#include "rm26_leg_model.h"
 
 //任务开始空闲一段时间
 #define CHASSIS_TASK_INIT_TIME 357*3
@@ -104,20 +105,26 @@ typedef struct
 
 typedef struct
 {
-  double leg_phi1;
-  double leg_phi4;
+  /* RM26 双髋输入角，不再解释为普通二连杆的大腿/膝关节角 */
+  double hip_q1;
+  double hip_q2;
   double leg_L;
   double leg_phi0;
 	
-  float leg_phi1_set;
-  float leg_phi4_set;
+  float hip_q1_set;
+  float hip_q2_set;
   float leg_L_set;
   float leg_phi0_set;
 	
-  double leg_d_phi1;
-  double leg_d_phi4;
+  double hip_d_q1;
+  double hip_d_q2;
   double leg_d_L;
   double leg_d_phi0;
+
+  rm26_leg_model_t model;
+  rm26_leg_pose_t model_pose;
+  uint8_t model_valid;
+  uint8_t inverse_valid;
 	
   double K[12];
   double Tp;

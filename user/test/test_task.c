@@ -10,7 +10,7 @@
 #include "angle_test.h"
 
 /**
- * @brief 单腿测试任务，周期性执行电机角映射标定
+ * @brief 右侧腿部参数标定任务，周期发送右侧髋关节0力矩
  */
 void test_task(void *argument)
 {

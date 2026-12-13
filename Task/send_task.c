@@ -80,7 +80,7 @@ void send_task(void *pvParameters)
 		}
 		
 #else
-			/* 单腿测试时只允许测试任务发送右腿关节力矩 */
+			/* 测试模式下只由 test_task 控制右侧髋关节。 */
 			vTaskDelay(1);
 #endif
 	}

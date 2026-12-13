@@ -35,11 +35,16 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="0a29c237-9bcf-4a72-bee1-90ead9209112" name="更改" comment="">
-      <change afterPath="$PROJECT_DIR$/user/test/angle_test.c" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/user/test/angle_test.h" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/CMakeLists.txt" beforeDir="false" afterPath="$PROJECT_DIR$/CMakeLists.txt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Task/chassis_task.c" beforeDir="false" afterPath="$PROJECT_DIR$/Task/chassis_task.c" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Task/chassis_task.h" beforeDir="false" afterPath="$PROJECT_DIR$/Task/chassis_task.h" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Task/debug_task.c" beforeDir="false" afterPath="$PROJECT_DIR$/Task/debug_task.c" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Task/send_task.c" beforeDir="false" afterPath="$PROJECT_DIR$/Task/send_task.c" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/algorithm/leg_position.h" beforeDir="false" afterPath="$PROJECT_DIR$/algorithm/leg_position.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/user/test/angle_test.c" beforeDir="false" afterPath="$PROJECT_DIR$/user/test/angle_test.c" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/user/test/angle_test.h" beforeDir="false" afterPath="$PROJECT_DIR$/user/test/angle_test.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/user/test/one_leg.c" beforeDir="false" afterPath="$PROJECT_DIR$/user/test/one_leg.c" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/user/test/test_task.c" beforeDir="false" afterPath="$PROJECT_DIR$/user/test/test_task.c" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
