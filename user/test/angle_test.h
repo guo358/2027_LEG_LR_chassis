@@ -37,6 +37,7 @@ typedef struct
 extern angle_test_t angle_test;
 
 void angle_test_init(void);
+uint8_t angle_test_update(void);
 void angle_test_step(void);
 const angle_test_t *angle_test_get_measure_point(void);
 

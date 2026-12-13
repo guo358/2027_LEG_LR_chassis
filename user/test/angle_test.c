@@ -109,30 +109,43 @@ void angle_test_init(void)
     angle_test_inited = 1;
 }
 
-void angle_test_step(void)
+uint8_t angle_test_update(void)
 {
+    // 首次进入：初始化关节指针与 RM26 模型，并恢复电机、下发零力矩
     if (!angle_test_inited)
     {
         angle_test_init();
     }
 
+    // 关节反馈指针为空视为离线，置离线标志并下发零力矩保护
     if (right_back_joint == NULL || right_ahead_joint == NULL)
     {
         angle_test.motors_online = 0;
         angle_test_send_zero_torque();
-        return;
+        return 0U;
     }
 
+    // 电机失联自动恢复；恢复失败则标记离线并退出本周期
     if (!angle_test_recover_right_motors())
     {
         angle_test.motors_online = 0;
-        return;
+        return 0U;
     }
 
+    // 电机在线：读取两路编码器原始位置
     angle_test.motors_online = 1;
     angle_test.raw_pos_back = right_back_joint->Position;
     angle_test.raw_pos_ahead = right_ahead_joint->Position;
+
+    // 原始角 -> 髋输入角映射，并经 RM26 模型正运动学解算轮心/腿长/摆角
     angle_test_apply_mapping();
+    return 1U;
+}
+
+void angle_test_step(void)
+{
+    (void)angle_test_update();
+    // 标定模式下始终下发零力矩，保持柔顺便于手动拖拽标定
     angle_test_send_zero_torque();
 }
 
