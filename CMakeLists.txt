@@ -36,7 +36,9 @@ add_executable(${CMAKE_PROJECT_NAME}
         Task/debug_task.c
         Task/debug_task.h
         user/test/one_leg.c
-        user/test/one_leg.h)
+        user/test/one_leg.h
+        user/test/angle_test.c
+        user/test/angle_test.h)
 
 # Add STM32CubeMX generated sources
 add_subdirectory(cmake/stm32cubemx)

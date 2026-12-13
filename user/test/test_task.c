@@ -7,10 +7,10 @@
 #include "FreeRTOS.h"
 #include "task.h"
 
-#include "one_leg.h"
+#include "angle_test.h"
 
 /**
- * @brief 单腿测试任务，周期性调用右腿单腿测试入口
+ * @brief 单腿测试任务，周期性执行电机角映射标定
  */
 void test_task(void *argument)
 {
@@ -19,10 +19,11 @@ void test_task(void *argument)
 #if ONE_LEG_TEST_ENABLE
     /* 等待电机、CAN 和 USB 初始化完成 */
     vTaskDelay(pdMS_TO_TICKS(ONE_LEG_TEST_START_DELAY_MS));
+    angle_test_init();
 
     for (;;)
     {
-        one_leg_right_test_task();
+        angle_test_step();
         vTaskDelay(pdMS_TO_TICKS(ONE_LEG_TEST_TASK_PERIOD_MS));
     }
 #else
