@@ -36,6 +36,8 @@ typedef struct
     float length;
     float theta;
     int32_t model_status;
+    int32_t inverse_status;    /* analytic IK result; no sampled-angle fallback */
+    int32_t setpoint_status;   /* branch/geometry check for the next slew point */
     uint8_t online;
     uint8_t model_valid;
     uint8_t stand_complete;

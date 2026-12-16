@@ -25,14 +25,11 @@ static void angle_test_apply_mapping(void)
     float d_theta;
     rm26_leg_status_e status;
 
-    angle_test.d_hip_q1 = right_back_joint->Speed;
-    angle_test.d_hip_q2 = right_ahead_joint->Speed;
-
     status = rm26_leg_solve(&right_leg_model,
                             angle_test.raw_pos_back,
                             angle_test.raw_pos_ahead,
-                            angle_test.d_hip_q1,
-                            angle_test.d_hip_q2,
+                            right_back_joint->Speed,
+                            right_ahead_joint->Speed,
                             &pose,
                             &d_length,
                             &d_theta);
@@ -42,16 +39,14 @@ static void angle_test_apply_mapping(void)
         (uint8_t)(status == RM26_LEG_OK);
     if (angle_test.model_valid)
     {
-        angle_test.hip_q1 =
-            g_rm26_leg_robot_parameters.right.input[0].offset_rad
-            + g_rm26_leg_robot_parameters.right.input[0].direction
-              * g_rm26_leg_robot_parameters.right.input[0].transmission_ratio
-              * angle_test.raw_pos_back;
-        angle_test.hip_q2 =
-            g_rm26_leg_robot_parameters.right.input[1].offset_rad
-            + g_rm26_leg_robot_parameters.right.input[1].direction
-              * g_rm26_leg_robot_parameters.right.input[1].transmission_ratio
-              * angle_test.raw_pos_ahead;
+        angle_test.hip_q1 = pose.input_angle[0]; /* CAD thigh angle */
+        angle_test.hip_q2 = pose.input_angle[1]; /* CAD small-link angle */
+        angle_test.d_hip_q1 = right_back_joint->Speed
+            * right_leg_model.input[0].direction
+            * right_leg_model.input[0].transmission_ratio;
+        angle_test.d_hip_q2 = right_ahead_joint->Speed
+            * right_leg_model.input[1].direction
+            * right_leg_model.input[1].transmission_ratio;
         angle_test.wheel_x = pose.wheel_x;
         angle_test.wheel_y = pose.wheel_y;
         angle_test.L = pose.length;
@@ -63,6 +58,8 @@ static void angle_test_apply_mapping(void)
     {
         angle_test.hip_q1 = 0.0f;
         angle_test.hip_q2 = 0.0f;
+        angle_test.d_hip_q1 = 0.0f;
+        angle_test.d_hip_q2 = 0.0f;
         angle_test.wheel_x = 0.0f;
         angle_test.wheel_y = 0.0f;
         angle_test.L = 0.0;

@@ -105,7 +105,8 @@ typedef struct
 
 typedef struct
 {
-  /* RM26 双髋输入角，不再解释为普通二连杆的大腿/膝关节角 */
+  /* Raw encoder coordinates. Right q1=back/thigh, q2=ahead/small link.
+   * CAD absolute input angles are stored in model_pose.input_angle[]. */
   double hip_q1;
   double hip_q2;
   double leg_L;

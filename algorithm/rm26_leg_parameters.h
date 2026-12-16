@@ -5,12 +5,10 @@
 
 typedef struct
 {
-    /*
-     * input[0] 和 input[1] 分别对应 RM26 的两路髋输入。
-     * 必须由实物标定确认，不能默认电机A就是q1。
-     */
-    rm26_leg_input_calibration_t input[2];
-    rm26_leg_calibration_t linkage;
+    /* Right: input[0] = back 0x001 / thigh; input[1] = ahead 0x002 /
+     * small link. Encoder-zero offsets and CAN signs are independent. */
+    rm26_leg_input_mapping_t input[2];
+    rm26_leg_geometry_t linkage;
 } rm26_leg_side_parameters_t;
 
 typedef struct

@@ -43,23 +43,13 @@ static float motor_test_limit(float value, float limit)
     return value;
 }
 
-static float motor_test_angle_delta(float from, float to)
-{
-    const float two_pi = 6.28318530718f;
-    float delta = fmodf(to - from + 3.14159265359f, two_pi);
-
-    if (delta < 0.0f) {
-        delta += two_pi;
-    }
-    return delta - 3.14159265359f;
-}
-
 static void motor_test_move_toward(
     float *current,
     float target,
     float max_step)
 {
-    const float delta = motor_test_angle_delta(*current, target);
+    /* IK already selected an unwrapped target near the encoder seed. */
+    const float delta = target - *current;
 
     if (fabsf(delta) <= max_step) {
         *current = target;
@@ -68,14 +58,6 @@ static void motor_test_move_toward(
     } else {
         *current -= max_step;
     }
-}
-
-static float motor_test_hip_to_motor(
-    const rm26_leg_input_calibration_t *input,
-    float hip_angle)
-{
-    return (hip_angle - input->offset_rad)
-           / (input->direction * input->transmission_ratio);
 }
 
 static void motor_test_clear_torque(void)
@@ -108,8 +90,6 @@ static void motor_test_clear_pid(void)
 
 static void motor_test_start_trajectory(void)
 {
-    const rm26_leg_side_parameters_t *parameters =
-        &g_rm26_leg_robot_parameters.right;
     float target_q1;
     float target_q2;
     rm26_leg_status_e inverse_status;
@@ -123,30 +103,16 @@ static void motor_test_start_trajectory(void)
         &target_q1,
         &target_q2);
 
+    motor_test.inverse_status = (int32_t)inverse_status;
     if (inverse_status != RM26_LEG_OK) {
-        /*
-         * 目标 (x=0, y=200 mm) 是标定节点。逆解因当前种子靠近奇异
-         * 无法收敛时，直接使用该节点的双髋角兜底，保证仍能起步。
-         */
-        if (parameters->linkage.configured == 0U
-            || parameters->linkage.point_count == 0U) {
-            motor_test.state = MOTOR_TEST_FAULT;
-            motor_test_clear_torque();
-            return;
-        }
-        target_q1 = motor_test_hip_to_motor(
-            &parameters->input[0],
-            parameters->linkage.q1_points[0]);
-        target_q2 = motor_test_hip_to_motor(
-            &parameters->input[1],
-            parameters->linkage.q2_points[0]);
+        motor_test.state = MOTOR_TEST_FAULT;
+        motor_test_clear_torque();
+        return;
     }
 
-    /* 从任意当前角出发，选择最短角路径，避免多圈位置造成反向长行程。 */
-    motor_test.q1_target =
-        motor_test.q1 + motor_test_angle_delta(motor_test.q1, target_q1);
-    motor_test.q2_target =
-        motor_test.q2 + motor_test_angle_delta(motor_test.q2, target_q2);
+    /* The common IK applies turn selection, limits and both CAD branches. */
+    motor_test.q1_target = target_q1;
+    motor_test.q2_target = target_q2;
     motor_test.q1_set = motor_test.q1;
     motor_test.q2_set = motor_test.q2;
     motor_test.stand_complete = 0U;
@@ -207,14 +173,13 @@ static void motor_test_output_torque(void)
     ahead_speed_output = PID_calc(
         &ahead_speed_pid, motor_test.dq2, ahead_angle_output);
 
-    /*
-     * 与正式 chassis_task 中右腿的符号约定保持一致：
-     * 正方向看关节电机，逆时针为负。
-     */
+    /* Retain the existing CAN sign, now defined by the common mapping. */
     motor_test.torque_back = motor_test_limit(
-        -back_speed_output, MOTOR_TEST_TORQUE_LIMIT_NM);
+        rm26_leg_torque_command(&right_leg_model, 0U, back_speed_output),
+        MOTOR_TEST_TORQUE_LIMIT_NM);
     motor_test.torque_ahead = motor_test_limit(
-        -ahead_speed_output, MOTOR_TEST_TORQUE_LIMIT_NM);
+        rm26_leg_torque_command(&right_leg_model, 1U, ahead_speed_output),
+        MOTOR_TEST_TORQUE_LIMIT_NM);
 
     CAN_cmd_joint1(motor_test.torque_back);
     CAN_cmd_joint2(motor_test.torque_ahead);
@@ -228,10 +193,8 @@ static void motor_test_update_completion(void)
                            * cosf(MOTOR_TEST_TARGET_THETA_RAD);
     const float target_y = MOTOR_TEST_TARGET_HEIGHT_M
                            * sinf(MOTOR_TEST_TARGET_THETA_RAD);
-    const float q1_error = fabsf(motor_test_angle_delta(
-        motor_test.q1, motor_test.q1_target));
-    const float q2_error = fabsf(motor_test_angle_delta(
-        motor_test.q2, motor_test.q2_target));
+    const float q1_error = fabsf(motor_test.q1 - motor_test.q1_target);
+    const float q2_error = fabsf(motor_test.q2 - motor_test.q2_target);
     const uint8_t q_reached =
         (uint8_t)(q1_error < MOTOR_TEST_Q_TOLERANCE_RAD
                   && q2_error < MOTOR_TEST_Q_TOLERANCE_RAD);
@@ -275,7 +238,7 @@ void motor_test_init(void)
                                right_ahead_joint->Status);
     }
 
-    (void)rm26_leg_model_init(
+    motor_test.model_status = (int32_t)rm26_leg_model_init(
         &right_leg_model,
         &g_rm26_leg_robot_parameters.right.linkage,
         &g_rm26_leg_robot_parameters.right.input[0],
@@ -285,6 +248,8 @@ void motor_test_init(void)
     motor_test.online = 0U;
     motor_test.model_valid = 0U;
     motor_test.stand_complete = 0U;
+    motor_test.inverse_status = (int32_t)RM26_LEG_ERR_UNCONFIGURED;
+    motor_test.setpoint_status = (int32_t)RM26_LEG_ERR_UNCONFIGURED;
     trajectory_started = 0U;
     hold_cycles = 0U;
     motor_test_clear_pid();
@@ -297,6 +262,12 @@ void motor_test_virtual_leg_length_step(void)
 {
     const float q_step =
         MOTOR_TEST_Q_RAMP_RAD_S * MOTOR_TEST_CTRL_DT_S;
+    float next_q1;
+    float next_q2;
+    float d_length;
+    float d_theta;
+    rm26_leg_pose_t next_pose;
+    rm26_leg_status_e next_status;
 
     if (!motor_test_inited) {
         motor_test_init();
@@ -315,7 +286,17 @@ void motor_test_virtual_leg_length_step(void)
     }
 
     motor_test.online = 1U;
-    (void)motor_test_read_and_solve();
+    /* Keep an online fault latched until explicit re-init or reconnect. */
+    if (motor_test.state == MOTOR_TEST_FAULT) {
+        motor_test_clear_torque();
+        return;
+    }
+    if (!motor_test_read_and_solve()) {
+        motor_test.state = MOTOR_TEST_FAULT;
+        motor_test.stand_complete = 0U;
+        motor_test_clear_torque();
+        return;
+    }
 
     if (!trajectory_started) {
         motor_test_start_trajectory();
@@ -324,10 +305,22 @@ void motor_test_virtual_leg_length_step(void)
         }
     }
 
-    motor_test_move_toward(
-        &motor_test.q1_set, motor_test.q1_target, q_step);
-    motor_test_move_toward(
-        &motor_test.q2_set, motor_test.q2_target, q_step);
+    next_q1 = motor_test.q1_set;
+    next_q2 = motor_test.q2_set;
+    motor_test_move_toward(&next_q1, motor_test.q1_target, q_step);
+    motor_test_move_toward(&next_q2, motor_test.q2_target, q_step);
+    /* Do not send a setpoint across a forbidden CAD branch or singularity. */
+    next_status = rm26_leg_solve(&right_leg_model, next_q1, next_q2,
+                                0.0f, 0.0f, &next_pose, &d_length, &d_theta);
+    motor_test.setpoint_status = (int32_t)next_status;
+    if (next_status != RM26_LEG_OK) {
+        motor_test.state = MOTOR_TEST_FAULT;
+        motor_test.stand_complete = 0U;
+        motor_test_clear_torque();
+        return;
+    }
+    motor_test.q1_set = next_q1;
+    motor_test.q2_set = next_q2;
     motor_test_output_torque();
     motor_test_update_completion();
 }
