@@ -9,6 +9,8 @@
 #include "rm26_leg_parameters.h"
 #include "right_joint_enable.h"
 
+#define ANGLE_SIGN_TEST_TORQUE_NM       0.80f
+
 angle_test_t angle_test;
 
 static const Joint_Motor_t *right_back_joint = NULL;
@@ -81,6 +83,59 @@ static void angle_test_send_zero_torque(void)
     CAN_cmd_wheel_right(0);
 }
 
+/* 输出角度符号测试的扭矩指令：
+ * 根据 motor_id 选择后关节(1)或前关节(2)电机施加给定 torque，
+ * 并记录当前测试电机的状态信息，同时保持轮子电机零输出。 */
+static void angle_test_sign_test_output(
+    uint8_t motor_id,
+    uint8_t phase,
+    float torque)
+{
+    angle_test.sign_test_motor_id = motor_id;
+    angle_test.sign_test_phase = phase;
+    angle_test.sign_test_torque_cmd = torque;
+    angle_test.cmd_tor_back = 0.0f;
+    angle_test.cmd_tor_ahead = 0.0f;
+
+    if (motor_id == 1U && right_back_joint != NULL
+        && right_ahead_joint != NULL)
+    {
+        /* 后关节电机：施加扭矩并记录后关节状态，前关节置零 */
+        angle_test.sign_test_position = right_back_joint->Position;
+        angle_test.sign_test_speed = right_back_joint->Speed;
+        angle_test.sign_test_status = right_back_joint->Status;
+        angle_test.sign_test_other_speed = right_ahead_joint->Speed;
+        angle_test.cmd_tor_back = torque;
+        CAN_cmd_joint1(torque);
+        CAN_cmd_joint2(0.0f);
+    }
+    else if (motor_id == 2U && right_back_joint != NULL
+             && right_ahead_joint != NULL)
+    {
+        /* 前关节电机：施加扭矩并记录前关节状态，后关节置零 */
+        angle_test.sign_test_position = right_ahead_joint->Position;
+        angle_test.sign_test_speed = right_ahead_joint->Speed;
+        angle_test.sign_test_status = right_ahead_joint->Status;
+        angle_test.sign_test_other_speed = right_back_joint->Speed;
+        angle_test.cmd_tor_ahead = torque;
+        CAN_cmd_joint1(0.0f);
+        CAN_cmd_joint2(torque);
+    }
+    else
+    {
+        /* 电机离线或 motor_id 无效：清空状态并输出零扭矩 */
+        angle_test.sign_test_position = 0.0f;
+        angle_test.sign_test_speed = 0.0f;
+        angle_test.sign_test_status = 0U;
+        angle_test.sign_test_other_speed = 0.0f;
+        angle_test_send_zero_torque();
+    }
+
+    /* 轮子电机始终保持零输出 */
+    CAN_cmd_wheel_left(0);
+    CAN_cmd_wheel_right(0);
+}
+
 static uint8_t angle_test_recover_right_motors(void)
 {
     if (right_back_joint->Status != 1U || right_ahead_joint->Status != 1U)
@@ -92,6 +147,24 @@ static uint8_t angle_test_recover_right_motors(void)
     }
 
     return 1U;
+}
+
+/* 右前电机持续正扭矩测试：每个调用周期重复下发同一指令。 */
+void angle_test_sign_test_step(void)
+{
+    if (!angle_test_inited)
+    {
+        angle_test_init();
+    }
+
+    if (!angle_test.motors_online)
+    {
+        angle_test_sign_test_output(0U, 0U, 0.0f);
+        return;
+    }
+
+    /* 右前电机0x002持续输出+0.8 Nm，右后电机0x001保持0 Nm。 */
+    angle_test_sign_test_output(2U, 1U, ANGLE_SIGN_TEST_TORQUE_NM);
 }
 
 void angle_test_init(void)
@@ -106,6 +179,13 @@ void angle_test_init(void)
 
     angle_test_send_zero_torque();
     (void)angle_test_recover_right_motors();
+    angle_test.sign_test_motor_id = 0U;
+    angle_test.sign_test_phase = 0U;
+    angle_test.sign_test_torque_cmd = 0.0f;
+    angle_test.sign_test_position = 0.0f;
+    angle_test.sign_test_speed = 0.0f;
+    angle_test.sign_test_status = 0U;
+    angle_test.sign_test_other_speed = 0.0f;
     angle_test_inited = 1;
 }
 

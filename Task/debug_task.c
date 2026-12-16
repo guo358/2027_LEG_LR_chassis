@@ -4,11 +4,12 @@
 
 #include "debug_task.h"
 
+#include <math.h>
 #include <stdio.h>
 
 #include "FreeRTOS.h"
 #include "task.h"
-#include "angle_test.h"
+#include "motor_test.h"
 #include "test_task.h"
 #include "usb_device.h"
 #include "usbd_cdc_if.h"
@@ -16,14 +17,13 @@
 extern USBD_HandleTypeDef hUsbDeviceHS;
 
 /**
- * @brief 通过 USB 虚拟串口发送右腿单腿标定与 VMC 测试数据（VOFA+ FireWater 协议）
- * @note  标定模式通道顺序：
- *        ch0: raw_pos_back, ch1: raw_pos_ahead,
- *        ch2: hip_q1, ch3: hip_q2,
- *        ch4: wheel_x, ch5: wheel_y,
- *        ch6: L, ch7: phi0,
- *        ch8: d_L, ch9: d_phi0,
- *        ch10: model_status, ch11: model_valid
+ * @brief 通过 USB 虚拟串口发送虚拟腿长测试数据（VOFA+ FireWater 协议）
+ * @note  测试通道顺序：
+ *        ch0: state，ch1: online，ch2/q1，ch3/q2，
+ *        ch4/q1_set，ch5/q2_set，ch6/torque_back，ch7/torque_ahead，
+ *        ch8/wheel_x，ch9/wheel_y，ch10/L，ch11/theta_actual，
+ *        ch12/theta_target，ch13/theta_error，ch14/model_status，
+ *        ch15/model_valid，ch16/stand_complete
  *
  */
 void usb_debug_send_data(void)
@@ -45,27 +45,34 @@ void usb_debug_send_data(void)
         return;
     }
 
-    /* 3. 输出右腿单腿标定与 VMC 解算数据（VOFA+ FireWater：12通道，逗号分隔 + \r\n） */
+    /* 3. 输出虚拟腿长测试数据（VOFA+ FireWater） */
 #if ONE_LEG_TEST_ENABLE
-    // 获取角度标定观测点，读取原始位置与 RM26 模型解算结果
-    const angle_test_t *angle_test_measure = angle_test_get_measure_point();
+    const motor_test_t *motor_test_measure = motor_test_get_measure_point();
+    const float theta_error = atan2f(
+        sinf(motor_test_measure->theta - MOTOR_TEST_TARGET_THETA_RAD),
+        cosf(motor_test_measure->theta - MOTOR_TEST_TARGET_THETA_RAD));
 
-    // 组装一帧 FireWater 数据：原始位置 -> 髋输入角 -> 轮心坐标 -> 腿长/摆角及其速率 -> 模型状态
     len = snprintf(tx_buf,
                    sizeof(tx_buf),
-                   "%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f\r\n",
-                   angle_test_measure->raw_pos_back,             // ch0 右后电机原始位置
-                   angle_test_measure->raw_pos_ahead,            // ch1 右前电机原始位置
-                   angle_test_measure->hip_q1,                   // ch2 右后髋输入角 q1
-                   angle_test_measure->hip_q2,                   // ch3 右前髋输入角 q2
-                   angle_test_measure->wheel_x,                  // ch4 轮心相对髋轴 x 坐标
-                   angle_test_measure->wheel_y,                  // ch5 轮心相对髋轴 y 坐标
-                   (float)angle_test_measure->L,                 // ch6 虚拟腿长
-                   (float)angle_test_measure->phi0,              // ch7 虚拟摆角
-                   (float)angle_test_measure->d_L,               // ch8 腿长变化率
-                   (float)angle_test_measure->d_phi0,            // ch9 摆角角速度
-                   (float)angle_test_measure->model_status,      // ch10 RM26 模型状态码(负数=错误)
-                   (float)angle_test_measure->model_valid);      // ch11 模型求解是否成功(1=成功)
+                   "%.0f,%.0f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,"
+                   "%.4f,%.4f,%.4f,%.4f,%.0f,%.0f,%.0f\r\n",
+                   (float)motor_test_measure->state,
+                   (float)motor_test_measure->online,
+                   motor_test_measure->q1,
+                   motor_test_measure->q2,
+                   motor_test_measure->q1_set,
+                   motor_test_measure->q2_set,
+                   motor_test_measure->torque_back,
+                   motor_test_measure->torque_ahead,
+                   motor_test_measure->wheel_x,
+                   motor_test_measure->wheel_y,
+                   motor_test_measure->length,
+                   motor_test_measure->theta,
+                   MOTOR_TEST_TARGET_THETA_RAD,
+                   theta_error,
+                   (float)motor_test_measure->model_status,
+                   (float)motor_test_measure->model_valid,
+                   (float)motor_test_measure->stand_complete);
 #endif
 
     if (len > 0 && len < (int)sizeof(tx_buf))

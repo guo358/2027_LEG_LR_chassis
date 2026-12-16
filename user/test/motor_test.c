@@ -6,15 +6,14 @@
 #include "PID.h"
 #include "rm26_leg_model.h"
 #include "rm26_leg_parameters.h"
+#include "right_joint_enable.h"
 
-#define MOTOR_TEST_TARGET_LENGTH_M       0.200f
-#define MOTOR_TEST_TARGET_THETA_RAD      1.57079632679f
 #define MOTOR_TEST_CTRL_DT_S              0.001f
 #define MOTOR_TEST_Q_RAMP_RAD_S           0.120f
 #define MOTOR_TEST_ANGLE_KP               8.0f
 #define MOTOR_TEST_SPEED_SET_MAX_RAD_S    0.500f
 #define MOTOR_TEST_SPEED_KP               6.0f
-#define MOTOR_TEST_TORQUE_LIMIT_NM        2.0f
+#define MOTOR_TEST_TORQUE_LIMIT_NM        1.2f
 #define MOTOR_TEST_Q_TOLERANCE_RAD        0.015f
 #define MOTOR_TEST_SPEED_TOLERANCE_RAD_S  0.050f
 #define MOTOR_TEST_POSE_TOLERANCE_M       0.003f
@@ -117,7 +116,7 @@ static void motor_test_start_trajectory(void)
 
     inverse_status = rm26_leg_inverse(
         &right_leg_model,
-        MOTOR_TEST_TARGET_LENGTH_M,
+        MOTOR_TEST_TARGET_HEIGHT_M,
         MOTOR_TEST_TARGET_THETA_RAD,
         motor_test.q1,
         motor_test.q2,
@@ -225,9 +224,9 @@ static void motor_test_output_torque(void)
 
 static void motor_test_update_completion(void)
 {
-    const float target_x = MOTOR_TEST_TARGET_LENGTH_M
+    const float target_x = MOTOR_TEST_TARGET_HEIGHT_M
                            * cosf(MOTOR_TEST_TARGET_THETA_RAD);
-    const float target_y = MOTOR_TEST_TARGET_LENGTH_M
+    const float target_y = MOTOR_TEST_TARGET_HEIGHT_M
                            * sinf(MOTOR_TEST_TARGET_THETA_RAD);
     const float q1_error = fabsf(motor_test_angle_delta(
         motor_test.q1, motor_test.q1_target));
@@ -268,6 +267,14 @@ void motor_test_init(void)
 {
     right_back_joint = get_joint_right_back_measure_point();
     right_ahead_joint = get_joint_right_ahead_measure_point();
+
+    /* 初始化时恢复右后0x001和右前0x002电机使能。 */
+    if (right_back_joint != NULL && right_ahead_joint != NULL)
+    {
+        RightJoint_AutoRecover(right_back_joint->Status,
+                               right_ahead_joint->Status);
+    }
+
     (void)rm26_leg_model_init(
         &right_leg_model,
         &g_rm26_leg_robot_parameters.right.linkage,
@@ -285,7 +292,8 @@ void motor_test_init(void)
     motor_test_inited = 1U;
 }
 
-void motor_test_step(void)
+/* 虚拟腿长算法测试步进：闭环移动到20 cm目标高度并保持。 */
+void motor_test_virtual_leg_length_step(void)
 {
     const float q_step =
         MOTOR_TEST_Q_RAMP_RAD_S * MOTOR_TEST_CTRL_DT_S;
@@ -322,6 +330,12 @@ void motor_test_step(void)
         &motor_test.q2_set, motor_test.q2_target, q_step);
     motor_test_output_torque();
     motor_test_update_completion();
+}
+
+/* 保留原测试入口，兼容已有任务调用。 */
+void motor_test_step(void)
+{
+    motor_test_virtual_leg_length_step();
 }
 
 const motor_test_t *motor_test_get_measure_point(void)

@@ -7,6 +7,9 @@
 
 #include <stdint.h>
 
+#define MOTOR_TEST_TARGET_HEIGHT_M  0.200f
+#define MOTOR_TEST_TARGET_THETA_RAD 1.57079632679f
+
 typedef enum
 {
     MOTOR_TEST_IDLE = 0,
@@ -42,6 +45,7 @@ typedef struct
 extern motor_test_t motor_test;
 
 void motor_test_init(void);
+void motor_test_virtual_leg_length_step(void);
 void motor_test_step(void);
 const motor_test_t *motor_test_get_measure_point(void);
 

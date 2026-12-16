@@ -1,0 +1,3916 @@
+{
+  "report_type": "right_leg_complete_cad_geometry",
+  "measurement_status": "completed",
+  "read_only": true,
+  "solidworks_revision": "33.0.0",
+  "document": {
+    "title": "",
+    "path": "D:\\soidworks_project\\底盘装配短连杆\\腿0.2.1短连杆右侧.SLDASM",
+    "type": "assembly",
+    "active_configuration": "10mm右侧",
+    "rebuild_attempted": true
+  },
+  "geometry": {
+    "mass_kg": 3.779152133405277,
+    "volume_m3": 0.0021084689319073955,
+    "volume_mm3": 2108468.931907,
+    "surface_area_m2": 0.842807532640404,
+    "surface_area_mm2": 842807.53264,
+    "center_of_mass_m": [
+      -0.024229146207918748,
+      -0.050212785458276926,
+      0.03745081420965218
+    ],
+    "center_of_mass_mm": [
+      -24.229146,
+      -50.212785,
+      37.450814
+    ],
+    "mass_property_source": "GetMassProperties",
+    "bounding_box_source": "GetBox(True,)",
+    "bounding_box_min_m": [
+      -0.26197982425289673,
+      -0.29362036458914464,
+      -0.056703248609795
+    ],
+    "bounding_box_max_m": [
+      0.5945640812770572,
+      0.1555693848051774,
+      0.19594716203214274
+    ],
+    "bounding_box_min_mm": [
+      -261.979824,
+      -293.620365,
+      -56.703249
+    ],
+    "bounding_box_max_mm": [
+      594.564081,
+      155.569385,
+      195.947162
+    ],
+    "overall_size_m": [
+      0.856543905529954,
+      0.44918974939432205,
+      0.2526504106419377
+    ],
+    "overall_size_mm": [
+      856.543906,
+      449.189749,
+      252.650411
+    ]
+  },
+  "assembly": {
+    "count_including_repeated_instances": 115,
+    "suppressed_count": 0,
+    "lightweight_count": 0,
+    "unique_files": [
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\10x4x0.6_V0.2.1短连杆.SLDPRT",
+        "instance_count": 3
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\12路滑环.1短连杆.SLDPRT",
+        "instance_count": 1
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\22t链轮.1短连杆.SLDPRT",
+        "instance_count": 4
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\3508小齿轮_V0.2.1短连杆.SLDPRT",
+        "instance_count": 1
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\3508转子_V0.2.1短连杆.SLDASM",
+        "instance_count": 1
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\3x7垫片_V0.2.1短连杆.SLDPRT",
+        "instance_count": 6
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\40x52x7.1短连杆.SLDPRT",
+        "instance_count": 2
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\55转52.1短连杆.SLDPRT",
+        "instance_count": 2
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\61711(TT)_V0.2.1短连杆.SLDPRT",
+        "instance_count": 1
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\AAAA_V0.2.1短连杆.SLDPRT",
+        "instance_count": 1
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\AAA中间盖_V0.2.1短连杆.SLDPRT",
+        "instance_count": 1
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\dm8009p.1短连杆.SLDPRT",
+        "instance_count": 2
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\LL1.0_Wheel_V0.2.1短连杆.SLDPRT",
+        "instance_count": 1
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\M3x12杯头_V0.2.1短连杆.SLDPRT",
+        "instance_count": 6
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\M3x5圆头_V0.2.1短连杆.SLDPRT",
+        "instance_count": 6
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\M3x8平头_V0.2.1短连杆.SLDPRT",
+        "instance_count": 7
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\M3x8杯头_V0.2.1短连杆.SLDPRT",
+        "instance_count": 5
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\MF105.1短连杆.SLDPRT",
+        "instance_count": 7
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\MF84.SLDPRT",
+        "instance_count": 2
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\PI3x20圆柱销_V0.2.1短连杆.SLDPRT",
+        "instance_count": 3
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\减速箱_V0.2.1短连杆.SLDASM",
+        "instance_count": 1
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\分离固定环短连杆.SLDPRT",
+        "instance_count": 1
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\去减速箱3508电机_V0.2.1短连杆.SLDPRT",
+        "instance_count": 1
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\去减速箱3508电机转子_V0.2.1短连杆.SLDPRT",
+        "instance_count": 1
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\固定圈_V0.2.1短连杆.SLDPRT",
+        "instance_count": 1
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\固定环下板短连杆.SLDPRT",
+        "instance_count": 1
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\圆柱钢销_V0.2.1短连杆.SLDPRT",
+        "instance_count": 3
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\垫板2_V0.2.1短连杆.SLDPRT",
+        "instance_count": 1
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\垫板3_V0.2.1短连杆.SLDPRT",
+        "instance_count": 1
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\垫板_V0.2.1短连杆.SLDPRT",
+        "instance_count": 1
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\外侧链轮固定.1短连杆.SLDPRT",
+        "instance_count": 1
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\外盖板_V0.2.1短连杆.SLDPRT",
+        "instance_count": 1
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\大腿.SLDPRT",
+        "instance_count": 1
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\大连杆.SLDPRT",
+        "instance_count": 1
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\小碗组轴承.1短连杆.SLDPRT",
+        "instance_count": 2
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\小碗组轴承外档.1短连杆.SLDPRT",
+        "instance_count": 2
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\小腿.SLDPRT",
+        "instance_count": 1
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\小装甲模块附支撑_V0.2.1短连杆.SLDPRT",
+        "instance_count": 1
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\小连杆.SLDPRT",
+        "instance_count": 1
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\底盘_V0.2.1短连杆.SLDPRT",
+        "instance_count": 1
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\构件1.1短连杆.SLDPRT",
+        "instance_count": 1
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\构件2.1短连杆.SLDPRT",
+        "instance_count": 1
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\构件3.1短连杆.SLDPRT",
+        "instance_count": 1
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\构件4.1短连杆.SLDPRT",
+        "instance_count": 1
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\气弹簧.SLDPRT",
+        "instance_count": 1
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\气弹簧垫块.SLDPRT",
+        "instance_count": 1
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\气弹簧行程.SLDPRT",
+        "instance_count": 1
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\气弹簧装配.SLDASM",
+        "instance_count": 1
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\法兰轴承_V0.2.1短连杆.SLDPRT",
+        "instance_count": 2
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\法兰轴承CNC_V0.2.1短连杆.SLDPRT",
+        "instance_count": 1
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\法兰轴承CNC外侧_V0.2.1短连杆.SLDPRT",
+        "instance_count": 1
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\深沟球20-25-4.1短连杆.SLDPRT",
+        "instance_count": 3
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\电机垫片.1短连杆.SLDPRT",
+        "instance_count": 2
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\碳管.1短连杆.SLDPRT",
+        "instance_count": 1
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\管材夹紧.1短连杆.SLDPRT",
+        "instance_count": 1
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\轮子_V0.2.1短连杆.SLDPRT",
+        "instance_count": 1
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\连杆.SLDPRT",
+        "instance_count": 1
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\连杆上.SLDPRT",
+        "instance_count": 1
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\链轮右侧cnc.1短连杆.SLDPRT",
+        "instance_count": 1
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\链轮左侧cnc.1短连杆.SLDPRT",
+        "instance_count": 1
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\顶盖_V0.2.1短连杆.SLDPRT",
+        "instance_count": 1
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\顶盖打印_V0.2.1短连杆.SLDPRT",
+        "instance_count": 1
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\髋关节0.2.1短连杆.SLDPRT",
+        "instance_count": 1
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\齿环_V0.2.1短连杆.SLDPRT",
+        "instance_count": 1
+      },
+      {
+        "path": "D:\\SOLIDWORKS Data\\browser\\GB\\bearing\\rolling bearings\\deep groove ball bearings gb.sldprt",
+        "instance_count": 1
+      }
+    ],
+    "instances": [
+      {
+        "name": "髋关节0.2.1短连杆-1",
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\髋关节0.2.1短连杆.SLDPRT",
+        "referenced_configuration": "默认",
+        "suppression_state": 2,
+        "is_lightweight": null
+      },
+      {
+        "name": "深沟球20-25-4.1短连杆-2",
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\深沟球20-25-4.1短连杆.SLDPRT",
+        "referenced_configuration": "默认",
+        "suppression_state": 2,
+        "is_lightweight": null
+      },
+      {
+        "name": "电机垫片.1短连杆-1",
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\电机垫片.1短连杆.SLDPRT",
+        "referenced_configuration": "默认",
+        "suppression_state": 2,
+        "is_lightweight": null
+      },
+      {
+        "name": "碳管.1短连杆-1",
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\碳管.1短连杆.SLDPRT",
+        "referenced_configuration": "默认",
+        "suppression_state": 2,
+        "is_lightweight": null
+      },
+      {
+        "name": "构件4.1短连杆-1",
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\构件4.1短连杆.SLDPRT",
+        "referenced_configuration": "默认",
+        "suppression_state": 2,
+        "is_lightweight": null
+      },
+      {
+        "name": "dm8009p.1短连杆-1",
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\dm8009p.1短连杆.SLDPRT",
+        "referenced_configuration": "默认",
+        "suppression_state": 2,
+        "is_lightweight": null
+      },
+      {
+        "name": "电机垫片.1短连杆-2",
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\电机垫片.1短连杆.SLDPRT",
+        "referenced_configuration": "默认",
+        "suppression_state": 2,
+        "is_lightweight": null
+      },
+      {
+        "name": "dm8009p.1短连杆-3",
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\dm8009p.1短连杆.SLDPRT",
+        "referenced_configuration": "默认",
+        "suppression_state": 2,
+        "is_lightweight": null
+      },
+      {
+        "name": "构件1.1短连杆-1",
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\构件1.1短连杆.SLDPRT",
+        "referenced_configuration": "默认",
+        "suppression_state": 2,
+        "is_lightweight": null
+      },
+      {
+        "name": "深沟球20-25-4.1短连杆-1",
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\深沟球20-25-4.1短连杆.SLDPRT",
+        "referenced_configuration": "默认",
+        "suppression_state": 2,
+        "is_lightweight": null
+      },
+      {
+        "name": "构件2.1短连杆-1",
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\构件2.1短连杆.SLDPRT",
+        "referenced_configuration": "默认",
+        "suppression_state": 2,
+        "is_lightweight": null
+      },
+      {
+        "name": "法兰轴承_V0.2.1短连杆-1",
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\法兰轴承_V0.2.1短连杆.SLDPRT",
+        "referenced_configuration": "10mm",
+        "suppression_state": 2,
+        "is_lightweight": null
+      },
+      {
+        "name": "小碗组轴承外档.1短连杆-1",
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\小碗组轴承外档.1短连杆.SLDPRT",
+        "referenced_configuration": "默认",
+        "suppression_state": 2,
+        "is_lightweight": null
+      },
+      {
+        "name": "构件3.1短连杆-1",
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\构件3.1短连杆.SLDPRT",
+        "referenced_configuration": "默认",
+        "suppression_state": 2,
+        "is_lightweight": null
+      },
+      {
+        "name": "法兰轴承CNC_V0.2.1短连杆-1",
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\法兰轴承CNC_V0.2.1短连杆.SLDPRT",
+        "referenced_configuration": "10mm",
+        "suppression_state": 2,
+        "is_lightweight": null
+      },
+      {
+        "name": "55转52.1短连杆-2",
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\55转52.1短连杆.SLDPRT",
+        "referenced_configuration": "默认",
+        "suppression_state": 2,
+        "is_lightweight": null
+      },
+      {
+        "name": "22t链轮.1短连杆-1",
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\22t链轮.1短连杆.SLDPRT",
+        "referenced_configuration": "默认",
+        "suppression_state": 2,
+        "is_lightweight": null
+      },
+      {
+        "name": "小碗组轴承.1短连杆-1",
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\小碗组轴承.1短连杆.SLDPRT",
+        "referenced_configuration": "默认",
+        "suppression_state": 2,
+        "is_lightweight": null
+      },
+      {
+        "name": "55转52.1短连杆-1",
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\55转52.1短连杆.SLDPRT",
+        "referenced_configuration": "默认",
+        "suppression_state": 2,
+        "is_lightweight": null
+      },
+      {
+        "name": "40x52x7.1短连杆-1",
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\40x52x7.1短连杆.SLDPRT",
+        "referenced_configuration": "默认",
+        "suppression_state": 2,
+        "is_lightweight": null
+      },
+      {
+        "name": "40x52x7.1短连杆-2",
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\40x52x7.1短连杆.SLDPRT",
+        "referenced_configuration": "默认",
+        "suppression_state": 2,
+        "is_lightweight": null
+      },
+      {
+        "name": "减速箱_V0.2.1短连杆-1",
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\减速箱_V0.2.1短连杆.SLDASM",
+        "referenced_configuration": "默认",
+        "suppression_state": 2,
+        "is_lightweight": null
+      },
+      {
+        "name": "减速箱_V0.2.1短连杆-1/圆柱钢销_V0.2.1短连杆-4",
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\圆柱钢销_V0.2.1短连杆.SLDPRT",
+        "referenced_configuration": "默认",
+        "suppression_state": 2,
+        "is_lightweight": null
+      },
+      {
+        "name": "减速箱_V0.2.1短连杆-1/PI3x20圆柱销_V0.2.1短连杆-3",
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\PI3x20圆柱销_V0.2.1短连杆.SLDPRT",
+        "referenced_configuration": "默认",
+        "suppression_state": 2,
+        "is_lightweight": null
+      },
+      {
+        "name": "减速箱_V0.2.1短连杆-1/M3x8平头_V0.2.1短连杆-4",
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\M3x8平头_V0.2.1短连杆.SLDPRT",
+        "referenced_configuration": "默认",
+        "suppression_state": 2,
+        "is_lightweight": null
+      },
+      {
+        "name": "减速箱_V0.2.1短连杆-1/圆柱钢销_V0.2.1短连杆-3",
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\圆柱钢销_V0.2.1短连杆.SLDPRT",
+        "referenced_configuration": "默认",
+        "suppression_state": 2,
+        "is_lightweight": null
+      },
+      {
+        "name": "减速箱_V0.2.1短连杆-1/M3x8平头_V0.2.1短连杆-5",
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\M3x8平头_V0.2.1短连杆.SLDPRT",
+        "referenced_configuration": "默认",
+        "suppression_state": 2,
+        "is_lightweight": null
+      },
+      {
+        "name": "减速箱_V0.2.1短连杆-1/M3x8平头_V0.2.1短连杆-6",
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\M3x8平头_V0.2.1短连杆.SLDPRT",
+        "referenced_configuration": "默认",
+        "suppression_state": 2,
+        "is_lightweight": null
+      },
+      {
+        "name": "减速箱_V0.2.1短连杆-1/PI3x20圆柱销_V0.2.1短连杆-2",
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\PI3x20圆柱销_V0.2.1短连杆.SLDPRT",
+        "referenced_configuration": "默认",
+        "suppression_state": 2,
+        "is_lightweight": null
+      },
+      {
+        "name": "减速箱_V0.2.1短连杆-1/M3x8平头_V0.2.1短连杆-9",
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\M3x8平头_V0.2.1短连杆.SLDPRT",
+        "referenced_configuration": "默认",
+        "suppression_state": 2,
+        "is_lightweight": null
+      },
+      {
+        "name": "减速箱_V0.2.1短连杆-1/M3x8平头_V0.2.1短连杆-8",
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\M3x8平头_V0.2.1短连杆.SLDPRT",
+        "referenced_configuration": "默认",
+        "suppression_state": 2,
+        "is_lightweight": null
+      },
+      {
+        "name": "减速箱_V0.2.1短连杆-1/61711(TT)_V0.2.1短连杆-1",
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\61711(TT)_V0.2.1短连杆.SLDPRT",
+        "referenced_configuration": "默认",
+        "suppression_state": 2,
+        "is_lightweight": null
+      },
+      {
+        "name": "减速箱_V0.2.1短连杆-1/deep groove ball bearings gb-10",
+        "path": "D:\\SOLIDWORKS Data\\browser\\GB\\bearing\\rolling bearings\\deep groove ball bearings gb.sldprt",
+        "referenced_configuration": "Rolling bearings 61808 GB 276-94",
+        "suppression_state": 2,
+        "is_lightweight": null
+      },
+      {
+        "name": "减速箱_V0.2.1短连杆-1/10x4x0.6_V0.2.1短连杆-2",
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\10x4x0.6_V0.2.1短连杆.SLDPRT",
+        "referenced_configuration": "默认",
+        "suppression_state": 2,
+        "is_lightweight": null
+      },
+      {
+        "name": "减速箱_V0.2.1短连杆-1/底盘_V0.2.1短连杆-1",
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\底盘_V0.2.1短连杆.SLDPRT",
+        "referenced_configuration": "默认",
+        "suppression_state": 2,
+        "is_lightweight": null
+      },
+      {
+        "name": "减速箱_V0.2.1短连杆-1/3508转子_V0.2.1短连杆-1",
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\3508转子_V0.2.1短连杆.SLDASM",
+        "referenced_configuration": "默认",
+        "suppression_state": 2,
+        "is_lightweight": null
+      },
+      {
+        "name": "减速箱_V0.2.1短连杆-1/3508转子_V0.2.1短连杆-1/去减速箱3508电机_V0.2.1短连杆-1",
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\去减速箱3508电机_V0.2.1短连杆.SLDPRT",
+        "referenced_configuration": "默认",
+        "suppression_state": 2,
+        "is_lightweight": null
+      },
+      {
+        "name": "减速箱_V0.2.1短连杆-1/3508转子_V0.2.1短连杆-1/3508小齿轮_V0.2.1短连杆-1",
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\3508小齿轮_V0.2.1短连杆.SLDPRT",
+        "referenced_configuration": "默认",
+        "suppression_state": 2,
+        "is_lightweight": null
+      },
+      {
+        "name": "减速箱_V0.2.1短连杆-1/3508转子_V0.2.1短连杆-1/去减速箱3508电机转子_V0.2.1短连杆-1",
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\去减速箱3508电机转子_V0.2.1短连杆.SLDPRT",
+        "referenced_configuration": "默认",
+        "suppression_state": 2,
+        "is_lightweight": null
+      },
+      {
+        "name": "减速箱_V0.2.1短连杆-1/10x4x0.6_V0.2.1短连杆-1",
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\10x4x0.6_V0.2.1短连杆.SLDPRT",
+        "referenced_configuration": "默认",
+        "suppression_state": 2,
+        "is_lightweight": null
+      },
+      {
+        "name": "减速箱_V0.2.1短连杆-1/齿环_V0.2.1短连杆-1",
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\齿环_V0.2.1短连杆.SLDPRT",
+        "referenced_configuration": "默认",
+        "suppression_state": 2,
+        "is_lightweight": null
+      },
+      {
+        "name": "减速箱_V0.2.1短连杆-1/固定圈_V0.2.1短连杆-1",
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\固定圈_V0.2.1短连杆.SLDPRT",
+        "referenced_configuration": "默认",
+        "suppression_state": 2,
+        "is_lightweight": null
+      },
+      {
+        "name": "减速箱_V0.2.1短连杆-1/垫板2_V0.2.1短连杆-1",
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\垫板2_V0.2.1短连杆.SLDPRT",
+        "referenced_configuration": "默认",
+        "suppression_state": 2,
+        "is_lightweight": null
+      },
+      {
+        "name": "减速箱_V0.2.1短连杆-1/垫板_V0.2.1短连杆-2",
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\垫板_V0.2.1短连杆.SLDPRT",
+        "referenced_configuration": "默认",
+        "suppression_state": 2,
+        "is_lightweight": null
+      },
+      {
+        "name": "减速箱_V0.2.1短连杆-1/顶盖_V0.2.1短连杆-1",
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\顶盖_V0.2.1短连杆.SLDPRT",
+        "referenced_configuration": "默认",
+        "suppression_state": 2,
+        "is_lightweight": null
+      },
+      {
+        "name": "减速箱_V0.2.1短连杆-1/3x7垫片_V0.2.1短连杆-7",
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\3x7垫片_V0.2.1短连杆.SLDPRT",
+        "referenced_configuration": "默认",
+        "suppression_state": 2,
+        "is_lightweight": null
+      },
+      {
+        "name": "减速箱_V0.2.1短连杆-1/3x7垫片_V0.2.1短连杆-1",
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\3x7垫片_V0.2.1短连杆.SLDPRT",
+        "referenced_configuration": "默认",
+        "suppression_state": 2,
+        "is_lightweight": null
+      },
+      {
+        "name": "减速箱_V0.2.1短连杆-1/AAA中间盖_V0.2.1短连杆-1",
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\AAA中间盖_V0.2.1短连杆.SLDPRT",
+        "referenced_configuration": "默认",
+        "suppression_state": 2,
+        "is_lightweight": null
+      },
+      {
+        "name": "减速箱_V0.2.1短连杆-1/10x4x0.6_V0.2.1短连杆-3",
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\10x4x0.6_V0.2.1短连杆.SLDPRT",
+        "referenced_configuration": "默认",
+        "suppression_state": 2,
+        "is_lightweight": null
+      },
+      {
+        "name": "减速箱_V0.2.1短连杆-1/3x7垫片_V0.2.1短连杆-2",
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\3x7垫片_V0.2.1短连杆.SLDPRT",
+        "referenced_configuration": "默认",
+        "suppression_state": 2,
+        "is_lightweight": null
+      },
+      {
+        "name": "减速箱_V0.2.1短连杆-1/圆柱钢销_V0.2.1短连杆-1",
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\圆柱钢销_V0.2.1短连杆.SLDPRT",
+        "referenced_configuration": "默认",
+        "suppression_state": 2,
+        "is_lightweight": null
+      },
+      {
+        "name": "减速箱_V0.2.1短连杆-1/外盖板_V0.2.1短连杆-1",
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\外盖板_V0.2.1短连杆.SLDPRT",
+        "referenced_configuration": "默认",
+        "suppression_state": 2,
+        "is_lightweight": null
+      },
+      {
+        "name": "减速箱_V0.2.1短连杆-1/垫板3_V0.2.1短连杆-1",
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\垫板3_V0.2.1短连杆.SLDPRT",
+        "referenced_configuration": "默认",
+        "suppression_state": 2,
+        "is_lightweight": null
+      },
+      {
+        "name": "减速箱_V0.2.1短连杆-1/3x7垫片_V0.2.1短连杆-4",
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\3x7垫片_V0.2.1短连杆.SLDPRT",
+        "referenced_configuration": "默认",
+        "suppression_state": 2,
+        "is_lightweight": null
+      },
+      {
+        "name": "减速箱_V0.2.1短连杆-1/AAAA_V0.2.1短连杆-1",
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\AAAA_V0.2.1短连杆.SLDPRT",
+        "referenced_configuration": "默认",
+        "suppression_state": 2,
+        "is_lightweight": null
+      },
+      {
+        "name": "减速箱_V0.2.1短连杆-1/3x7垫片_V0.2.1短连杆-6",
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\3x7垫片_V0.2.1短连杆.SLDPRT",
+        "referenced_configuration": "默认",
+        "suppression_state": 2,
+        "is_lightweight": null
+      },
+      {
+        "name": "减速箱_V0.2.1短连杆-1/M3x5圆头_V0.2.1短连杆-6",
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\M3x5圆头_V0.2.1短连杆.SLDPRT",
+        "referenced_configuration": "默认",
+        "suppression_state": 2,
+        "is_lightweight": null
+      },
+      {
+        "name": "减速箱_V0.2.1短连杆-1/M3x5圆头_V0.2.1短连杆-2",
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\M3x5圆头_V0.2.1短连杆.SLDPRT",
+        "referenced_configuration": "默认",
+        "suppression_state": 2,
+        "is_lightweight": null
+      },
+      {
+        "name": "减速箱_V0.2.1短连杆-1/M3x12杯头_V0.2.1短连杆-1",
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\M3x12杯头_V0.2.1短连杆.SLDPRT",
+        "referenced_configuration": "默认",
+        "suppression_state": 2,
+        "is_lightweight": null
+      },
+      {
+        "name": "减速箱_V0.2.1短连杆-1/M3x5圆头_V0.2.1短连杆-3",
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\M3x5圆头_V0.2.1短连杆.SLDPRT",
+        "referenced_configuration": "默认",
+        "suppression_state": 2,
+        "is_lightweight": null
+      },
+      {
+        "name": "减速箱_V0.2.1短连杆-1/3x7垫片_V0.2.1短连杆-8",
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\3x7垫片_V0.2.1短连杆.SLDPRT",
+        "referenced_configuration": "默认",
+        "suppression_state": 2,
+        "is_lightweight": null
+      },
+      {
+        "name": "减速箱_V0.2.1短连杆-1/M3x12杯头_V0.2.1短连杆-2",
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\M3x12杯头_V0.2.1短连杆.SLDPRT",
+        "referenced_configuration": "默认",
+        "suppression_state": 2,
+        "is_lightweight": null
+      },
+      {
+        "name": "减速箱_V0.2.1短连杆-1/M3x5圆头_V0.2.1短连杆-4",
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\M3x5圆头_V0.2.1短连杆.SLDPRT",
+        "referenced_configuration": "默认",
+        "suppression_state": 2,
+        "is_lightweight": null
+      },
+      {
+        "name": "减速箱_V0.2.1短连杆-1/M3x12杯头_V0.2.1短连杆-6",
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\M3x12杯头_V0.2.1短连杆.SLDPRT",
+        "referenced_configuration": "默认",
+        "suppression_state": 2,
+        "is_lightweight": null
+      },
+      {
+        "name": "减速箱_V0.2.1短连杆-1/M3x12杯头_V0.2.1短连杆-4",
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\M3x12杯头_V0.2.1短连杆.SLDPRT",
+        "referenced_configuration": "默认",
+        "suppression_state": 2,
+        "is_lightweight": null
+      },
+      {
+        "name": "减速箱_V0.2.1短连杆-1/M3x5圆头_V0.2.1短连杆-1",
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\M3x5圆头_V0.2.1短连杆.SLDPRT",
+        "referenced_configuration": "默认",
+        "suppression_state": 2,
+        "is_lightweight": null
+      },
+      {
+        "name": "减速箱_V0.2.1短连杆-1/M3x5圆头_V0.2.1短连杆-7",
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\M3x5圆头_V0.2.1短连杆.SLDPRT",
+        "referenced_configuration": "默认",
+        "suppression_state": 2,
+        "is_lightweight": null
+      },
+      {
+        "name": "减速箱_V0.2.1短连杆-1/M3x12杯头_V0.2.1短连杆-3",
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\M3x12杯头_V0.2.1短连杆.SLDPRT",
+        "referenced_configuration": "默认",
+        "suppression_state": 2,
+        "is_lightweight": null
+      },
+      {
+        "name": "减速箱_V0.2.1短连杆-1/M3x12杯头_V0.2.1短连杆-5",
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\M3x12杯头_V0.2.1短连杆.SLDPRT",
+        "referenced_configuration": "默认",
+        "suppression_state": 2,
+        "is_lightweight": null
+      },
+      {
+        "name": "减速箱_V0.2.1短连杆-1/PI3x20圆柱销_V0.2.1短连杆-1",
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\PI3x20圆柱销_V0.2.1短连杆.SLDPRT",
+        "referenced_configuration": "默认",
+        "suppression_state": 2,
+        "is_lightweight": null
+      },
+      {
+        "name": "减速箱_V0.2.1短连杆-1/M3x8平头_V0.2.1短连杆-7",
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\M3x8平头_V0.2.1短连杆.SLDPRT",
+        "referenced_configuration": "默认",
+        "suppression_state": 2,
+        "is_lightweight": null
+      },
+      {
+        "name": "减速箱_V0.2.1短连杆-1/M3x8杯头_V0.2.1短连杆-2",
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\M3x8杯头_V0.2.1短连杆.SLDPRT",
+        "referenced_configuration": "默认",
+        "suppression_state": 2,
+        "is_lightweight": null
+      },
+      {
+        "name": "减速箱_V0.2.1短连杆-1/M3x8杯头_V0.2.1短连杆-4",
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\M3x8杯头_V0.2.1短连杆.SLDPRT",
+        "referenced_configuration": "默认",
+        "suppression_state": 2,
+        "is_lightweight": null
+      },
+      {
+        "name": "减速箱_V0.2.1短连杆-1/顶盖打印_V0.2.1短连杆-1",
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\顶盖打印_V0.2.1短连杆.SLDPRT",
+        "referenced_configuration": "默认",
+        "suppression_state": 2,
+        "is_lightweight": null
+      },
+      {
+        "name": "减速箱_V0.2.1短连杆-1/M3x8杯头_V0.2.1短连杆-1",
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\M3x8杯头_V0.2.1短连杆.SLDPRT",
+        "referenced_configuration": "默认",
+        "suppression_state": 2,
+        "is_lightweight": null
+      },
+      {
+        "name": "减速箱_V0.2.1短连杆-1/轮子_V0.2.1短连杆-1",
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\轮子_V0.2.1短连杆.SLDPRT",
+        "referenced_configuration": "默认",
+        "suppression_state": 2,
+        "is_lightweight": null
+      },
+      {
+        "name": "减速箱_V0.2.1短连杆-1/M3x8杯头_V0.2.1短连杆-3",
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\M3x8杯头_V0.2.1短连杆.SLDPRT",
+        "referenced_configuration": "默认",
+        "suppression_state": 2,
+        "is_lightweight": null
+      },
+      {
+        "name": "减速箱_V0.2.1短连杆-1/M3x8平头_V0.2.1短连杆-2",
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\M3x8平头_V0.2.1短连杆.SLDPRT",
+        "referenced_configuration": "默认",
+        "suppression_state": 2,
+        "is_lightweight": null
+      },
+      {
+        "name": "减速箱_V0.2.1短连杆-1/M3x8杯头_V0.2.1短连杆-5",
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\M3x8杯头_V0.2.1短连杆.SLDPRT",
+        "referenced_configuration": "默认",
+        "suppression_state": 2,
+        "is_lightweight": null
+      },
+      {
+        "name": "减速箱_V0.2.1短连杆-1/LL1.0_Wheel_V0.2.1短连杆-1",
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\LL1.0_Wheel_V0.2.1短连杆.SLDPRT",
+        "referenced_configuration": "默认",
+        "suppression_state": 2,
+        "is_lightweight": null
+      },
+      {
+        "name": "小碗组轴承.1短连杆-2",
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\小碗组轴承.1短连杆.SLDPRT",
+        "referenced_configuration": "默认",
+        "suppression_state": 2,
+        "is_lightweight": null
+      },
+      {
+        "name": "链轮左侧cnc.1短连杆-1",
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\链轮左侧cnc.1短连杆.SLDPRT",
+        "referenced_configuration": "不处理",
+        "suppression_state": 2,
+        "is_lightweight": null
+      },
+      {
+        "name": "法兰轴承_V0.2.1短连杆-2",
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\法兰轴承_V0.2.1短连杆.SLDPRT",
+        "referenced_configuration": "10mm",
+        "suppression_state": 2,
+        "is_lightweight": null
+      },
+      {
+        "name": "MF105.1短连杆-1",
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\MF105.1短连杆.SLDPRT",
+        "referenced_configuration": "默认",
+        "suppression_state": 2,
+        "is_lightweight": null
+      },
+      {
+        "name": "22t链轮.1短连杆-2",
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\22t链轮.1短连杆.SLDPRT",
+        "referenced_configuration": "默认",
+        "suppression_state": 2,
+        "is_lightweight": null
+      },
+      {
+        "name": "22t链轮.1短连杆-3",
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\22t链轮.1短连杆.SLDPRT",
+        "referenced_configuration": "默认",
+        "suppression_state": 2,
+        "is_lightweight": null
+      },
+      {
+        "name": "法兰轴承CNC外侧_V0.2.1短连杆-1",
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\法兰轴承CNC外侧_V0.2.1短连杆.SLDPRT",
+        "referenced_configuration": "10mm",
+        "suppression_state": 2,
+        "is_lightweight": null
+      },
+      {
+        "name": "小碗组轴承外档.1短连杆-2",
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\小碗组轴承外档.1短连杆.SLDPRT",
+        "referenced_configuration": "默认",
+        "suppression_state": 2,
+        "is_lightweight": null
+      },
+      {
+        "name": "22t链轮.1短连杆-4",
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\22t链轮.1短连杆.SLDPRT",
+        "referenced_configuration": "默认",
+        "suppression_state": 2,
+        "is_lightweight": null
+      },
+      {
+        "name": "分离固定环短连杆-1",
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\分离固定环短连杆.SLDPRT",
+        "referenced_configuration": "默认",
+        "suppression_state": 2,
+        "is_lightweight": null
+      },
+      {
+        "name": "外侧链轮固定.1短连杆-1",
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\外侧链轮固定.1短连杆.SLDPRT",
+        "referenced_configuration": "10mm右侧",
+        "suppression_state": 2,
+        "is_lightweight": null
+      },
+      {
+        "name": "MF105.1短连杆-2",
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\MF105.1短连杆.SLDPRT",
+        "referenced_configuration": "默认",
+        "suppression_state": 2,
+        "is_lightweight": null
+      },
+      {
+        "name": "MF105.1短连杆-6",
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\MF105.1短连杆.SLDPRT",
+        "referenced_configuration": "默认",
+        "suppression_state": 2,
+        "is_lightweight": null
+      },
+      {
+        "name": "MF105.1短连杆-7",
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\MF105.1短连杆.SLDPRT",
+        "referenced_configuration": "默认",
+        "suppression_state": 2,
+        "is_lightweight": null
+      },
+      {
+        "name": "MF105.1短连杆-5",
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\MF105.1短连杆.SLDPRT",
+        "referenced_configuration": "默认",
+        "suppression_state": 2,
+        "is_lightweight": null
+      },
+      {
+        "name": "链轮右侧cnc.1短连杆-1",
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\链轮右侧cnc.1短连杆.SLDPRT",
+        "referenced_configuration": "默认",
+        "suppression_state": 2,
+        "is_lightweight": null
+      },
+      {
+        "name": "管材夹紧.1短连杆-1",
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\管材夹紧.1短连杆.SLDPRT",
+        "referenced_configuration": "默认",
+        "suppression_state": 2,
+        "is_lightweight": null
+      },
+      {
+        "name": "深沟球20-25-4.1短连杆-4",
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\深沟球20-25-4.1短连杆.SLDPRT",
+        "referenced_configuration": "默认",
+        "suppression_state": 2,
+        "is_lightweight": null
+      },
+      {
+        "name": "MF105.1短连杆-4",
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\MF105.1短连杆.SLDPRT",
+        "referenced_configuration": "默认",
+        "suppression_state": 2,
+        "is_lightweight": null
+      },
+      {
+        "name": "12路滑环.1短连杆-1",
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\12路滑环.1短连杆.SLDPRT",
+        "referenced_configuration": "默认",
+        "suppression_state": 2,
+        "is_lightweight": null
+      },
+      {
+        "name": "固定环下板短连杆-1",
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\固定环下板短连杆.SLDPRT",
+        "referenced_configuration": "默认",
+        "suppression_state": 2,
+        "is_lightweight": null
+      },
+      {
+        "name": "大腿-1",
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\大腿.SLDPRT",
+        "referenced_configuration": "10mm右",
+        "suppression_state": 2,
+        "is_lightweight": null
+      },
+      {
+        "name": "小连杆-1",
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\小连杆.SLDPRT",
+        "referenced_configuration": "默认",
+        "suppression_state": 2,
+        "is_lightweight": null
+      },
+      {
+        "name": "小装甲模块附支撑_V0.2.1短连杆-1",
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\小装甲模块附支撑_V0.2.1短连杆.SLDPRT",
+        "referenced_configuration": "默认",
+        "suppression_state": 2,
+        "is_lightweight": null
+      },
+      {
+        "name": "小腿-2",
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\小腿.SLDPRT",
+        "referenced_configuration": "10mm右",
+        "suppression_state": 2,
+        "is_lightweight": null
+      },
+      {
+        "name": "连杆上-1",
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\连杆上.SLDPRT",
+        "referenced_configuration": "默认",
+        "suppression_state": 2,
+        "is_lightweight": null
+      },
+      {
+        "name": "连杆-2",
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\连杆.SLDPRT",
+        "referenced_configuration": "右侧",
+        "suppression_state": 2,
+        "is_lightweight": null
+      },
+      {
+        "name": "气弹簧装配-1",
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\气弹簧装配.SLDASM",
+        "referenced_configuration": "默认",
+        "suppression_state": 2,
+        "is_lightweight": null
+      },
+      {
+        "name": "气弹簧装配-1/气弹簧-1",
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\气弹簧.SLDPRT",
+        "referenced_configuration": "默认",
+        "suppression_state": 2,
+        "is_lightweight": null
+      },
+      {
+        "name": "气弹簧装配-1/气弹簧行程-1",
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\气弹簧行程.SLDPRT",
+        "referenced_configuration": "默认",
+        "suppression_state": 2,
+        "is_lightweight": null
+      },
+      {
+        "name": "大连杆-1",
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\大连杆.SLDPRT",
+        "referenced_configuration": "默认",
+        "suppression_state": 2,
+        "is_lightweight": null
+      },
+      {
+        "name": "MF84-1",
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\MF84.SLDPRT",
+        "referenced_configuration": "默认",
+        "suppression_state": 2,
+        "is_lightweight": null
+      },
+      {
+        "name": "气弹簧垫块-1",
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\气弹簧垫块.SLDPRT",
+        "referenced_configuration": "默认",
+        "suppression_state": 2,
+        "is_lightweight": null
+      },
+      {
+        "name": "MF105.1短连杆-8",
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\MF105.1短连杆.SLDPRT",
+        "referenced_configuration": "默认",
+        "suppression_state": 2,
+        "is_lightweight": null
+      },
+      {
+        "name": "MF84-2",
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\MF84.SLDPRT",
+        "referenced_configuration": "默认",
+        "suppression_state": 2,
+        "is_lightweight": null
+      }
+    ],
+    "component_geometry": [
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\10x4x0.6_V0.2.1短连杆.SLDPRT",
+        "title": "",
+        "configuration": "默认",
+        "document_type": "part",
+        "measurement_status": "completed",
+        "mass_kg": 0.02134285669905432,
+        "volume_m3": 2.736263679365938e-06,
+        "volume_mm3": 2736.263679,
+        "surface_area_m2": 0.003319035479533063,
+        "surface_area_mm2": 3319.03548,
+        "center_of_mass_m": [
+          2.1413905780967312e-10,
+          -6.887681493464276e-11,
+          0.0033570057336849116
+        ],
+        "center_of_mass_mm": [
+          0.0,
+          -0.0,
+          3.357006
+        ],
+        "bounding_box_source": "GetPartBox(True,)",
+        "bounding_box_min_mm": [
+          -14.0,
+          -14.0,
+          0.0
+        ],
+        "bounding_box_max_mm": [
+          14.0,
+          14.0,
+          10.5
+        ],
+        "overall_size_mm": [
+          28.0,
+          28.0,
+          10.5
+        ],
+        "diagnostics": {
+          "mass_property_errors": [],
+          "bounding_box_errors": []
+        }
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\12路滑环.1短连杆.SLDPRT",
+        "title": "",
+        "configuration": "默认",
+        "document_type": "part",
+        "measurement_status": "completed",
+        "mass_kg": 0.0450875773840673,
+        "volume_m3": 4.5087577384067305e-05,
+        "volume_mm3": 45087.577384,
+        "surface_area_m2": 0.015396946386539805,
+        "surface_area_mm2": 15396.946387,
+        "center_of_mass_m": [
+          0.00010544645004911864,
+          2.0783092576103405e-11,
+          0.001903660379952271
+        ],
+        "center_of_mass_mm": [
+          0.105446,
+          0.0,
+          1.90366
+        ],
+        "bounding_box_source": "GetPartBox(True,)",
+        "bounding_box_min_mm": [
+          -21.0,
+          -21.0,
+          -55.75
+        ],
+        "bounding_box_max_mm": [
+          30.5,
+          21.0,
+          69.75
+        ],
+        "overall_size_mm": [
+          51.5,
+          42.0,
+          125.5
+        ],
+        "diagnostics": {
+          "mass_property_errors": [],
+          "bounding_box_errors": []
+        }
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\22t链轮.1短连杆.SLDPRT",
+        "title": "",
+        "configuration": "默认",
+        "document_type": "part",
+        "measurement_status": "completed",
+        "mass_kg": 0.007059177868475613,
+        "volume_m3": 7.059177868475613e-06,
+        "volume_mm3": 7059.177868,
+        "surface_area_m2": 0.008506292552581618,
+        "surface_area_mm2": 8506.292553,
+        "center_of_mass_m": [
+          0.0009999999999999998,
+          -1.3585328781151102e-17,
+          -8.149366361846841e-18
+        ],
+        "center_of_mass_mm": [
+          1.0,
+          -0.0,
+          -0.0
+        ],
+        "bounding_box_source": "GetPartBox(True,)",
+        "bounding_box_min_mm": [
+          0.0,
+          -46.829787,
+          -47.0
+        ],
+        "bounding_box_max_mm": [
+          2.0,
+          46.829787,
+          47.0
+        ],
+        "overall_size_mm": [
+          2.0,
+          93.659574,
+          94.0
+        ],
+        "diagnostics": {
+          "mass_property_errors": [],
+          "bounding_box_errors": []
+        }
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\3508小齿轮_V0.2.1短连杆.SLDPRT",
+        "title": "",
+        "configuration": "默认",
+        "document_type": "part",
+        "measurement_status": "completed",
+        "mass_kg": 0.0037525032272562537,
+        "volume_m3": 4.768110835141364e-07,
+        "volume_mm3": 476.811084,
+        "surface_area_m2": 0.0007308980170951754,
+        "surface_area_mm2": 730.898017,
+        "center_of_mass_m": [
+          1.8990110680895065e-09,
+          5.536718811158674e-10,
+          0.014499975543366872
+        ],
+        "center_of_mass_mm": [
+          2e-06,
+          1e-06,
+          14.499976
+        ],
+        "bounding_box_source": "GetPartBox(True,)",
+        "bounding_box_min_mm": [
+          -5.697471,
+          -5.7,
+          10.499988
+        ],
+        "bounding_box_max_mm": [
+          5.697473,
+          5.636461,
+          18.500513
+        ],
+        "overall_size_mm": [
+          11.394944,
+          11.336461,
+          8.000525
+        ],
+        "diagnostics": {
+          "mass_property_errors": [],
+          "bounding_box_errors": []
+        }
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\3508转子_V0.2.1短连杆.SLDASM",
+        "title": "",
+        "configuration": "默认",
+        "document_type": "assembly",
+        "measurement_status": "completed",
+        "mass_kg": 0.04157604095103823,
+        "volume_m3": 3.83003488072961e-05,
+        "volume_mm3": 38300.348807,
+        "surface_area_m2": 0.016193144013419068,
+        "surface_area_mm2": 16193.144013,
+        "center_of_mass_m": [
+          -9.880602080533334e-05,
+          1.0364465544215812e-05,
+          -0.012496789695147791
+        ],
+        "center_of_mass_mm": [
+          -0.098806,
+          0.010364,
+          -12.49679
+        ],
+        "bounding_box_source": "GetBox(True,)",
+        "bounding_box_min_mm": [
+          -30.582511,
+          -30.582511,
+          -35.1
+        ],
+        "bounding_box_max_mm": [
+          27.838483,
+          27.838483,
+          8.0005
+        ],
+        "overall_size_mm": [
+          58.420994,
+          58.420994,
+          43.1005
+        ],
+        "diagnostics": {
+          "mass_property_errors": [],
+          "bounding_box_errors": [
+            {
+              "GetPartBox(True,)": "AttributeError: <unknown>.GetPartBox"
+            },
+            {
+              "GetPartBox(False,)": "AttributeError: <unknown>.GetPartBox"
+            }
+          ]
+        }
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\3x7垫片_V0.2.1短连杆.SLDPRT",
+        "title": "",
+        "configuration": "默认",
+        "document_type": "part",
+        "measurement_status": "completed",
+        "mass_kg": 4.9637163926718736e-05,
+        "volume_m3": 6.283185307179587e-09,
+        "volume_mm3": 6.283185,
+        "surface_area_m2": 6.911503837897544e-05,
+        "surface_area_mm2": 69.115038,
+        "center_of_mass_m": [
+          1.0732094295237706e-19,
+          0.0,
+          0.00010000000000000002
+        ],
+        "center_of_mass_mm": [
+          0.0,
+          0.0,
+          0.1
+        ],
+        "bounding_box_source": "GetPartBox(True,)",
+        "bounding_box_min_mm": [
+          -3.5,
+          -3.5,
+          0.0
+        ],
+        "bounding_box_max_mm": [
+          3.5,
+          3.5,
+          0.2
+        ],
+        "overall_size_mm": [
+          7.0,
+          7.0,
+          0.2
+        ],
+        "diagnostics": {
+          "mass_property_errors": [],
+          "bounding_box_errors": []
+        }
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\40x52x7.1短连杆.SLDPRT",
+        "title": "",
+        "configuration": "默认",
+        "document_type": "part",
+        "measurement_status": "completed",
+        "mass_kg": 0.005383119011926112,
+        "volume_m3": 5.383119011926112e-06,
+        "volume_mm3": 5383.119012,
+        "surface_area_m2": 0.0037924096108987258,
+        "surface_area_mm2": 3792.409611,
+        "center_of_mass_m": [
+          0.003512419754887657,
+          2.452181033821215e-34,
+          -4.115856748567264e-19
+        ],
+        "center_of_mass_mm": [
+          3.51242,
+          0.0,
+          -0.0
+        ],
+        "bounding_box_source": "GetPartBox(True,)",
+        "bounding_box_min_mm": [
+          0.0,
+          -26.0,
+          -26.0
+        ],
+        "bounding_box_max_mm": [
+          7.0,
+          26.0,
+          26.0
+        ],
+        "overall_size_mm": [
+          7.0,
+          52.0,
+          52.0
+        ],
+        "diagnostics": {
+          "mass_property_errors": [],
+          "bounding_box_errors": []
+        }
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\55转52.1短连杆.SLDPRT",
+        "title": "",
+        "configuration": "默认",
+        "document_type": "part",
+        "measurement_status": "completed",
+        "mass_kg": 0.012668502931516385,
+        "volume_m3": 4.692038122783846e-06,
+        "volume_mm3": 4692.038123,
+        "surface_area_m2": 0.005557581974399303,
+        "surface_area_mm2": 5557.581974,
+        "center_of_mass_m": [
+          0.006968934215986633,
+          6.027613830520403e-34,
+          -1.0061389674182576e-18
+        ],
+        "center_of_mass_mm": [
+          6.968934,
+          0.0,
+          -0.0
+        ],
+        "bounding_box_source": "GetPartBox(True,)",
+        "bounding_box_min_mm": [
+          2.0,
+          -30.0,
+          -30.0
+        ],
+        "bounding_box_max_mm": [
+          12.0,
+          30.0,
+          30.0
+        ],
+        "overall_size_mm": [
+          10.0,
+          60.0,
+          60.0
+        ],
+        "diagnostics": {
+          "mass_property_errors": [],
+          "bounding_box_errors": []
+        }
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\61711(TT)_V0.2.1短连杆.SLDPRT",
+        "title": "",
+        "configuration": "默认",
+        "document_type": "part",
+        "measurement_status": "completed",
+        "mass_kg": 0.046028026977918426,
+        "volume_m3": 5.855983150574649e-06,
+        "volume_mm3": 5855.983151,
+        "surface_area_m2": 0.013275816833160842,
+        "surface_area_mm2": 13275.816833,
+        "center_of_mass_m": [
+          7.719245438200637e-17,
+          1.0861351107047409e-17,
+          2.7997288697726283e-09
+        ],
+        "center_of_mass_mm": [
+          0.0,
+          0.0,
+          3e-06
+        ],
+        "bounding_box_source": "GetPartBox(True,)",
+        "bounding_box_min_mm": [
+          -34.0,
+          -34.0,
+          -3.5
+        ],
+        "bounding_box_max_mm": [
+          34.0,
+          34.0,
+          3.5
+        ],
+        "overall_size_mm": [
+          68.0,
+          68.0,
+          7.0
+        ],
+        "diagnostics": {
+          "mass_property_errors": [],
+          "bounding_box_errors": []
+        }
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\AAAA_V0.2.1短连杆.SLDPRT",
+        "title": "",
+        "configuration": "默认",
+        "document_type": "part",
+        "measurement_status": "completed",
+        "mass_kg": 0.005397158482173097,
+        "volume_m3": 2.075830185451191e-06,
+        "volume_mm3": 2075.830185,
+        "surface_area_m2": 0.0029503153110789055,
+        "surface_area_mm2": 2950.315311,
+        "center_of_mass_m": [
+          0.003976426064113061,
+          0.0079608805717182,
+          0.0009999999999999998
+        ],
+        "center_of_mass_mm": [
+          3.976426,
+          7.960881,
+          1.0
+        ],
+        "bounding_box_source": "GetPartBox(True,)",
+        "bounding_box_min_mm": [
+          -32.0,
+          -28.228999,
+          0.0
+        ],
+        "bounding_box_max_mm": [
+          32.0,
+          32.0,
+          2.0
+        ],
+        "overall_size_mm": [
+          64.0,
+          60.228999,
+          2.0
+        ],
+        "diagnostics": {
+          "mass_property_errors": [],
+          "bounding_box_errors": []
+        }
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\AAA中间盖_V0.2.1短连杆.SLDPRT",
+        "title": "",
+        "configuration": "默认",
+        "document_type": "part",
+        "measurement_status": "completed",
+        "mass_kg": 0.04907068594336894,
+        "volume_m3": 1.8174328127173682e-05,
+        "volume_mm3": 18174.328127,
+        "surface_area_m2": 0.010875125477907116,
+        "surface_area_mm2": 10875.125478,
+        "center_of_mass_m": [
+          -1.1237640590250618e-15,
+          6.5081137973632e-16,
+          0.0013007326971163876
+        ],
+        "center_of_mass_mm": [
+          -0.0,
+          0.0,
+          1.300733
+        ],
+        "bounding_box_source": "GetPartBox(True,)",
+        "bounding_box_min_mm": [
+          -39.706498,
+          -39.771601,
+          -5.0
+        ],
+        "bounding_box_max_mm": [
+          39.706498,
+          39.771601,
+          5.0
+        ],
+        "overall_size_mm": [
+          79.412995,
+          79.543201,
+          10.0
+        ],
+        "diagnostics": {
+          "mass_property_errors": [],
+          "bounding_box_errors": []
+        }
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\dm8009p.1短连杆.SLDPRT",
+        "title": "",
+        "configuration": "默认",
+        "document_type": "part",
+        "measurement_status": "completed",
+        "mass_kg": 0.3495259855426384,
+        "volume_m3": 0.0003495259855426385,
+        "volume_mm3": 349525.985543,
+        "surface_area_m2": 0.04637943980315236,
+        "surface_area_mm2": 46379.439803,
+        "center_of_mass_m": [
+          -3.960621474835205e-05,
+          0.02858761138339622,
+          4.064054265699461e-05
+        ],
+        "center_of_mass_mm": [
+          -0.039606,
+          28.587611,
+          0.040641
+        ],
+        "bounding_box_source": "GetPartBox(True,)",
+        "bounding_box_min_mm": [
+          -49.0,
+          -0.005001,
+          -49.0
+        ],
+        "bounding_box_max_mm": [
+          49.0,
+          61.703249,
+          49.0
+        ],
+        "overall_size_mm": [
+          98.0,
+          61.70825,
+          98.0
+        ],
+        "diagnostics": {
+          "mass_property_errors": [],
+          "bounding_box_errors": []
+        }
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\LL1.0_Wheel_V0.2.1短连杆.SLDPRT",
+        "title": "",
+        "configuration": "默认",
+        "document_type": "part",
+        "measurement_status": "completed",
+        "mass_kg": 0.07828604740175164,
+        "volume_m3": 8.154796604349129e-05,
+        "volume_mm3": 81547.966043,
+        "surface_area_m2": 0.02211564824352175,
+        "surface_area_mm2": 22115.648244,
+        "center_of_mass_m": [
+          2.0814432282143814e-16,
+          8.526208186685577e-16,
+          4.163807078748113e-18
+        ],
+        "center_of_mass_mm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "bounding_box_source": "GetPartBox(True,)",
+        "bounding_box_min_mm": [
+          -52.5,
+          -52.5,
+          -10.0
+        ],
+        "bounding_box_max_mm": [
+          52.5,
+          52.5,
+          10.0
+        ],
+        "overall_size_mm": [
+          105.0,
+          105.0,
+          20.0
+        ],
+        "diagnostics": {
+          "mass_property_errors": [],
+          "bounding_box_errors": []
+        }
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\M3x12杯头_V0.2.1短连杆.SLDPRT",
+        "title": "",
+        "configuration": "默认",
+        "document_type": "part",
+        "measurement_status": "completed",
+        "mass_kg": 0.001096444361324367,
+        "volume_m3": 1.3879042548409708e-07,
+        "volume_mm3": 138.790425,
+        "surface_area_m2": 0.00023345547212642146,
+        "surface_area_mm2": 233.455472,
+        "center_of_mass_m": [
+          1.0185419759506617e-20,
+          0.006075143002859911,
+          -3.9766078997116516e-20
+        ],
+        "center_of_mass_mm": [
+          0.0,
+          6.075143,
+          -0.0
+        ],
+        "bounding_box_source": "GetPartBox(True,)",
+        "bounding_box_min_mm": [
+          -2.75,
+          0.0,
+          -2.75
+        ],
+        "bounding_box_max_mm": [
+          2.75,
+          15.0,
+          2.75
+        ],
+        "overall_size_mm": [
+          5.5,
+          15.0,
+          5.5
+        ],
+        "diagnostics": {
+          "mass_property_errors": [],
+          "bounding_box_errors": []
+        }
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\M3x5圆头_V0.2.1短连杆.SLDPRT",
+        "title": "",
+        "configuration": "默认",
+        "document_type": "part",
+        "measurement_status": "completed",
+        "mass_kg": 0.0004833637896877421,
+        "volume_m3": 6.118528983389141e-08,
+        "volume_mm3": 61.18529,
+        "surface_area_m2": 0.00013169784325675567,
+        "surface_area_mm2": 131.697843,
+        "center_of_mass_m": [
+          -6.845372442212152e-19,
+          -0.0011795963778437005,
+          -2.690418460734817e-20
+        ],
+        "center_of_mass_mm": [
+          -0.0,
+          -1.179596,
+          -0.0
+        ],
+        "bounding_box_source": "GetPartBox(True,)",
+        "bounding_box_min_mm": [
+          -3.1,
+          -5.0,
+          -3.1
+        ],
+        "bounding_box_max_mm": [
+          3.1,
+          1.8,
+          3.1
+        ],
+        "overall_size_mm": [
+          6.2,
+          6.8,
+          6.2
+        ],
+        "diagnostics": {
+          "mass_property_errors": [],
+          "bounding_box_errors": []
+        }
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\M3x8平头_V0.2.1短连杆.SLDPRT",
+        "title": "",
+        "configuration": "默认",
+        "document_type": "part",
+        "measurement_status": "completed",
+        "mass_kg": 0.0006259288798769157,
+        "volume_m3": 7.923150378188805e-08,
+        "volume_mm3": 79.231504,
+        "surface_area_m2": 0.00014825570570982057,
+        "surface_area_mm2": 148.255706,
+        "center_of_mass_m": [
+          -6.693014167396707e-20,
+          -1.304086126066144e-20,
+          0.0036925451056545626
+        ],
+        "center_of_mass_mm": [
+          -0.0,
+          -0.0,
+          3.692545
+        ],
+        "bounding_box_source": "GetPartBox(True,)",
+        "bounding_box_min_mm": [
+          -3.0,
+          -3.0,
+          0.0
+        ],
+        "bounding_box_max_mm": [
+          3.0,
+          3.0,
+          9.0
+        ],
+        "overall_size_mm": [
+          6.0,
+          6.0,
+          9.0
+        ],
+        "diagnostics": {
+          "mass_property_errors": [],
+          "bounding_box_errors": []
+        }
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\M3x8杯头_V0.2.1短连杆.SLDPRT",
+        "title": "",
+        "configuration": "默认",
+        "document_type": "part",
+        "measurement_status": "completed",
+        "mass_kg": 0.0008730771236541326,
+        "volume_m3": 1.1051609160178894e-07,
+        "volume_mm3": 110.516092,
+        "surface_area_m2": 0.0001957563602833439,
+        "surface_area_mm2": 195.75636,
+        "center_of_mass_m": [
+          1.0963926907453722e-20,
+          0.004310013200658366,
+          -1.6957540283528423e-20
+        ],
+        "center_of_mass_mm": [
+          0.0,
+          4.310013,
+          -0.0
+        ],
+        "bounding_box_source": "GetPartBox(True,)",
+        "bounding_box_min_mm": [
+          -2.75,
+          0.0,
+          -2.75
+        ],
+        "bounding_box_max_mm": [
+          2.75,
+          11.0,
+          2.75
+        ],
+        "overall_size_mm": [
+          5.5,
+          11.0,
+          5.5
+        ],
+        "diagnostics": {
+          "mass_property_errors": [],
+          "bounding_box_errors": []
+        }
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\MF105.1短连杆.SLDPRT",
+        "title": "",
+        "configuration": "默认",
+        "document_type": "part",
+        "measurement_status": "completed",
+        "mass_kg": 0.00025262174846046236,
+        "volume_m3": 2.5262174846046234e-07,
+        "volume_mm3": 252.621748,
+        "surface_area_m2": 0.0003834627992971701,
+        "surface_area_mm2": 383.462799,
+        "center_of_mass_m": [
+          0.0018624682883151755,
+          -8.020961060202436e-36,
+          2.977664115141646e-19
+        ],
+        "center_of_mass_mm": [
+          1.862468,
+          -0.0,
+          0.0
+        ],
+        "bounding_box_source": "GetPartBox(True,)",
+        "bounding_box_min_mm": [
+          0.0,
+          -5.8,
+          -5.8
+        ],
+        "bounding_box_max_mm": [
+          4.0,
+          5.8,
+          5.8
+        ],
+        "overall_size_mm": [
+          4.0,
+          11.6,
+          11.6
+        ],
+        "diagnostics": {
+          "mass_property_errors": [],
+          "bounding_box_errors": []
+        }
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\MF84.SLDPRT",
+        "title": "",
+        "configuration": "默认",
+        "document_type": "part",
+        "measurement_status": "completed",
+        "mass_kg": 0.00011743273339118655,
+        "volume_m3": 1.1743273339118655e-07,
+        "volume_mm3": 117.432733,
+        "surface_area_m2": 0.00023034157336120374,
+        "surface_area_mm2": 230.341573,
+        "center_of_mass_m": [
+          -3.0804453287720435e-20,
+          1.6537581764183765e-35,
+          -8.627608346709475e-05
+        ],
+        "center_of_mass_mm": [
+          -0.0,
+          0.0,
+          -0.086276
+        ],
+        "bounding_box_source": "GetPartBox(True,)",
+        "bounding_box_min_mm": [
+          -4.6,
+          -4.6,
+          -1.5
+        ],
+        "bounding_box_max_mm": [
+          4.6,
+          4.6,
+          1.5
+        ],
+        "overall_size_mm": [
+          9.2,
+          9.2,
+          3.0
+        ],
+        "diagnostics": {
+          "mass_property_errors": [],
+          "bounding_box_errors": []
+        }
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\PI3x20圆柱销_V0.2.1短连杆.SLDPRT",
+        "title": "",
+        "configuration": "默认",
+        "document_type": "part",
+        "measurement_status": "completed",
+        "mass_kg": 0.0011139903242860392,
+        "volume_m3": 1.41011433453929e-07,
+        "volume_mm3": 141.011433,
+        "surface_area_m2": 0.00020032026009095065,
+        "surface_area_mm2": 200.32026,
+        "center_of_mass_m": [
+          -3.2480227142010155e-21,
+          1.3980790009276221e-50,
+          0.009999999999999998
+        ],
+        "center_of_mass_mm": [
+          -0.0,
+          0.0,
+          10.0
+        ],
+        "bounding_box_source": "GetPartBox(True,)",
+        "bounding_box_min_mm": [
+          -1.5,
+          -1.5,
+          0.0
+        ],
+        "bounding_box_max_mm": [
+          1.5,
+          1.5,
+          20.0
+        ],
+        "overall_size_mm": [
+          3.0,
+          3.0,
+          20.0
+        ],
+        "diagnostics": {
+          "mass_property_errors": [],
+          "bounding_box_errors": []
+        }
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\减速箱_V0.2.1短连杆.SLDASM",
+        "title": "",
+        "configuration": "默认",
+        "document_type": "assembly",
+        "measurement_status": "completed",
+        "mass_kg": 0.6435479280787364,
+        "volume_m3": 0.0003758903530784415,
+        "volume_mm3": 375890.353078,
+        "surface_area_m2": 0.1733555840787105,
+        "surface_area_mm2": 173355.584079,
+        "center_of_mass_m": [
+          0.0002218017492851159,
+          0.00022264278433449433,
+          0.006060618198760466
+        ],
+        "center_of_mass_mm": [
+          0.221802,
+          0.222643,
+          6.060618
+        ],
+        "bounding_box_source": "GetBox(True,)",
+        "bounding_box_min_mm": [
+          -76.0,
+          -76.0,
+          -35.1
+        ],
+        "bounding_box_max_mm": [
+          76.0,
+          76.0,
+          27.5
+        ],
+        "overall_size_mm": [
+          152.0,
+          152.0,
+          62.6
+        ],
+        "diagnostics": {
+          "mass_property_errors": [],
+          "bounding_box_errors": [
+            {
+              "GetPartBox(True,)": "AttributeError: <unknown>.GetPartBox"
+            },
+            {
+              "GetPartBox(False,)": "AttributeError: <unknown>.GetPartBox"
+            }
+          ]
+        }
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\分离固定环短连杆.SLDPRT",
+        "title": "",
+        "configuration": "默认",
+        "document_type": "part",
+        "measurement_status": "completed",
+        "mass_kg": 0.006076264610661355,
+        "volume_m3": 6.076264610661356e-06,
+        "volume_mm3": 6076.264611,
+        "surface_area_m2": 0.004426307730212789,
+        "surface_area_mm2": 4426.30773,
+        "center_of_mass_m": [
+          2.8916262282230304e-07,
+          0.00046061090313474556,
+          -1.7591270943973974e-08
+        ],
+        "center_of_mass_mm": [
+          0.000289,
+          0.460611,
+          -1.8e-05
+        ],
+        "bounding_box_source": "GetPartBox(True,)",
+        "bounding_box_min_mm": [
+          -20.0,
+          -15.0,
+          -5.0
+        ],
+        "bounding_box_max_mm": [
+          20.0,
+          15.0,
+          5.0
+        ],
+        "overall_size_mm": [
+          40.0,
+          30.0,
+          10.0
+        ],
+        "diagnostics": {
+          "mass_property_errors": [],
+          "bounding_box_errors": []
+        }
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\去减速箱3508电机_V0.2.1短连杆.SLDPRT",
+        "title": "",
+        "configuration": "默认",
+        "document_type": "part",
+        "measurement_status": "completed",
+        "mass_kg": 0.0167070020188119,
+        "volume_m3": 1.6707002018811897e-05,
+        "volume_mm3": 16707.002019,
+        "surface_area_m2": 0.007132794699948234,
+        "surface_area_mm2": 7132.7947,
+        "center_of_mass_m": [
+          -0.0020230150216214117,
+          0.018189316499109816,
+          0.04418701278767467
+        ],
+        "center_of_mass_mm": [
+          -2.023015,
+          18.189316,
+          44.187013
+        ],
+        "bounding_box_source": "GetPartBox(True,)",
+        "bounding_box_min_mm": [
+          -22.788737,
+          -9.9295,
+          37.840999
+        ],
+        "bounding_box_max_mm": [
+          19.211263,
+          39.268279,
+          52.440999
+        ],
+        "overall_size_mm": [
+          42.0,
+          49.19778,
+          14.6
+        ],
+        "diagnostics": {
+          "mass_property_errors": [],
+          "bounding_box_errors": []
+        }
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\去减速箱3508电机转子_V0.2.1短连杆.SLDPRT",
+        "title": "",
+        "configuration": "默认",
+        "document_type": "part",
+        "measurement_status": "completed",
+        "mass_kg": 0.021116535704970057,
+        "volume_m3": 2.1116535704970058e-05,
+        "volume_mm3": 21116.535705,
+        "surface_area_m2": 0.008329451296375658,
+        "surface_area_mm2": 8329.451296,
+        "center_of_mass_m": [
+          -0.001788733278651861,
+          0.018268280243184616,
+          0.030073474338386495
+        ],
+        "center_of_mass_mm": [
+          -1.788733,
+          18.26828,
+          30.073474
+        ],
+        "bounding_box_source": "GetPartBox(True,)",
+        "bounding_box_min_mm": [
+          -22.788737,
+          -2.731721,
+          15.340999
+        ],
+        "bounding_box_max_mm": [
+          19.211263,
+          39.268279,
+          58.440999
+        ],
+        "overall_size_mm": [
+          42.0,
+          42.0,
+          43.1
+        ],
+        "diagnostics": {
+          "mass_property_errors": [],
+          "bounding_box_errors": []
+        }
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\固定圈_V0.2.1短连杆.SLDPRT",
+        "title": "",
+        "configuration": "默认",
+        "document_type": "part",
+        "measurement_status": "completed",
+        "mass_kg": 0.021752003496445585,
+        "volume_m3": 8.056297591276143e-06,
+        "volume_mm3": 8056.297591,
+        "surface_area_m2": 0.006204099600441003,
+        "surface_area_mm2": 6204.0996,
+        "center_of_mass_m": [
+          0.0029289885857391776,
+          0.0037565145936543573,
+          0.004247580682211007
+        ],
+        "center_of_mass_mm": [
+          2.928989,
+          3.756515,
+          4.247581
+        ],
+        "bounding_box_source": "GetPartBox(True,)",
+        "bounding_box_min_mm": [
+          -31.999534,
+          -30.638793,
+          0.0
+        ],
+        "bounding_box_max_mm": [
+          32.0,
+          32.0,
+          8.0
+        ],
+        "overall_size_mm": [
+          63.999534,
+          62.638793,
+          8.0
+        ],
+        "diagnostics": {
+          "mass_property_errors": [],
+          "bounding_box_errors": []
+        }
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\固定环下板短连杆.SLDPRT",
+        "title": "",
+        "configuration": "默认",
+        "document_type": "part",
+        "measurement_status": "completed",
+        "mass_kg": 0.02507743076262019,
+        "volume_m3": 2.5077430762620192e-05,
+        "volume_mm3": 25077.430763,
+        "surface_area_m2": 0.018014419910279973,
+        "surface_area_mm2": 18014.41991,
+        "center_of_mass_m": [
+          -6.027978416875791e-19,
+          0.0015000000000000002,
+          0.011473491646627325
+        ],
+        "center_of_mass_mm": [
+          -0.0,
+          1.5,
+          11.473492
+        ],
+        "bounding_box_source": "GetPartBox(True,)",
+        "bounding_box_min_mm": [
+          -75.0,
+          0.0,
+          -20.0
+        ],
+        "bounding_box_max_mm": [
+          75.0,
+          3.0,
+          40.0
+        ],
+        "overall_size_mm": [
+          150.0,
+          3.0,
+          60.0
+        ],
+        "diagnostics": {
+          "mass_property_errors": [],
+          "bounding_box_errors": []
+        }
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\圆柱钢销_V0.2.1短连杆.SLDPRT",
+        "title": "",
+        "configuration": "默认",
+        "document_type": "part",
+        "measurement_status": "completed",
+        "mass_kg": 0.0018565622966297513,
+        "volume_m3": 2.350078856493356e-07,
+        "volume_mm3": 235.007886,
+        "surface_area_m2": 0.0004026588415973716,
+        "surface_area_mm2": 402.658842,
+        "center_of_mass_m": [
+          2.3048215947666223e-50,
+          0.008000000000000002,
+          -1.1787144842132687e-19
+        ],
+        "center_of_mass_mm": [
+          0.0,
+          8.0,
+          -0.0
+        ],
+        "bounding_box_source": "GetPartBox(True,)",
+        "bounding_box_min_mm": [
+          -2.5,
+          0.0,
+          -2.5
+        ],
+        "bounding_box_max_mm": [
+          2.5,
+          16.0,
+          2.5
+        ],
+        "overall_size_mm": [
+          5.0,
+          16.0,
+          5.0
+        ],
+        "diagnostics": {
+          "mass_property_errors": [],
+          "bounding_box_errors": []
+        }
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\垫板2_V0.2.1短连杆.SLDPRT",
+        "title": "",
+        "configuration": "默认",
+        "document_type": "part",
+        "measurement_status": "completed",
+        "mass_kg": 0.001979203371761574,
+        "volume_m3": 9.4247779607694e-07,
+        "volume_mm3": 942.477796,
+        "surface_area_m2": 0.0015707963267948984,
+        "surface_area_mm2": 1570.796327,
+        "center_of_mass_m": [
+          0.0,
+          0.0015000000000000002,
+          -7.312970357806362e-19
+        ],
+        "center_of_mass_mm": [
+          0.0,
+          1.5,
+          -0.0
+        ],
+        "bounding_box_source": "GetPartBox(True,)",
+        "bounding_box_min_mm": [
+          -26.0,
+          0.0,
+          -26.0
+        ],
+        "bounding_box_max_mm": [
+          26.0,
+          3.0,
+          26.0
+        ],
+        "overall_size_mm": [
+          52.0,
+          3.0,
+          52.0
+        ],
+        "diagnostics": {
+          "mass_property_errors": [],
+          "bounding_box_errors": []
+        }
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\垫板3_V0.2.1短连杆.SLDPRT",
+        "title": "",
+        "configuration": "默认",
+        "document_type": "part",
+        "measurement_status": "completed",
+        "mass_kg": 0.010272871201051137,
+        "volume_m3": 4.89184342907197e-06,
+        "volume_mm3": 4891.843429,
+        "surface_area_m2": 0.005022835273187311,
+        "surface_area_mm2": 5022.835273,
+        "center_of_mass_m": [
+          -2.3151990649778523e-16,
+          -3.463574110400462e-15,
+          0.0024999999999996934
+        ],
+        "center_of_mass_mm": [
+          -0.0,
+          -0.0,
+          2.5
+        ],
+        "bounding_box_source": "GetPartBox(True,)",
+        "bounding_box_min_mm": [
+          -39.25,
+          -41.0,
+          0.0
+        ],
+        "bounding_box_max_mm": [
+          39.25,
+          41.0,
+          5.0
+        ],
+        "overall_size_mm": [
+          78.5,
+          82.0,
+          5.0
+        ],
+        "diagnostics": {
+          "mass_property_errors": [],
+          "bounding_box_errors": []
+        }
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\垫板_V0.2.1短连杆.SLDPRT",
+        "title": "",
+        "configuration": "默认",
+        "document_type": "part",
+        "measurement_status": "completed",
+        "mass_kg": 0.003457973056817861,
+        "volume_m3": 1.3299896372376389e-06,
+        "volume_mm3": 1329.989637,
+        "surface_area_m2": 0.002575278353782575,
+        "surface_area_mm2": 2575.278354,
+        "center_of_mass_m": [
+          -3.4208789307131874e-16,
+          -5.100254843207262e-15,
+          0.0009999999999999996
+        ],
+        "center_of_mass_mm": [
+          -0.0,
+          -0.0,
+          1.0
+        ],
+        "bounding_box_source": "GetPartBox(True,)",
+        "bounding_box_min_mm": [
+          -39.25,
+          -41.0,
+          0.0
+        ],
+        "bounding_box_max_mm": [
+          39.25,
+          41.0,
+          2.0
+        ],
+        "overall_size_mm": [
+          78.5,
+          82.0,
+          2.0
+        ],
+        "diagnostics": {
+          "mass_property_errors": [],
+          "bounding_box_errors": []
+        }
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\外侧链轮固定.1短连杆.SLDPRT",
+        "title": "",
+        "configuration": "10mm右侧",
+        "document_type": "part",
+        "measurement_status": "completed",
+        "mass_kg": 0.040744988477372145,
+        "volume_m3": 1.5090736473100794e-05,
+        "volume_mm3": 15090.736473,
+        "surface_area_m2": 0.008680633989277754,
+        "surface_area_mm2": 8680.633989,
+        "center_of_mass_m": [
+          0.004221507328774772,
+          -0.0037465149546572316,
+          -0.0021797566463629316
+        ],
+        "center_of_mass_mm": [
+          4.221507,
+          -3.746515,
+          -2.179757
+        ],
+        "bounding_box_source": "GetPartBox(True,)",
+        "bounding_box_min_mm": [
+          0.0,
+          -39.368387,
+          -39.0
+        ],
+        "bounding_box_max_mm": [
+          10.0,
+          39.0,
+          39.0
+        ],
+        "overall_size_mm": [
+          10.0,
+          78.368387,
+          78.0
+        ],
+        "diagnostics": {
+          "mass_property_errors": [],
+          "bounding_box_errors": []
+        }
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\外盖板_V0.2.1短连杆.SLDPRT",
+        "title": "",
+        "configuration": "默认",
+        "document_type": "part",
+        "measurement_status": "completed",
+        "mass_kg": 0.01257794953667163,
+        "volume_m3": 4.6584998283969e-06,
+        "volume_mm3": 4658.499828,
+        "surface_area_m2": 0.006028596855565085,
+        "surface_area_mm2": 6028.596856,
+        "center_of_mass_m": [
+          -2.486360063528895e-17,
+          0.0032760737447544157,
+          7.457676721474209e-18
+        ],
+        "center_of_mass_mm": [
+          -0.0,
+          3.276074,
+          0.0
+        ],
+        "bounding_box_source": "GetPartBox(True,)",
+        "bounding_box_min_mm": [
+          -39.25,
+          0.0,
+          -41.0
+        ],
+        "bounding_box_max_mm": [
+          39.25,
+          6.0,
+          41.0
+        ],
+        "overall_size_mm": [
+          78.5,
+          6.0,
+          82.0
+        ],
+        "diagnostics": {
+          "mass_property_errors": [],
+          "bounding_box_errors": []
+        }
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\大腿.SLDPRT",
+        "title": "",
+        "configuration": "10mm右",
+        "document_type": "part",
+        "measurement_status": "completed",
+        "mass_kg": 0.21980458860437735,
+        "volume_m3": 9.188917678688265e-05,
+        "volume_mm3": 91889.176787,
+        "surface_area_m2": 0.0335650734843129,
+        "surface_area_mm2": 33565.073484,
+        "center_of_mass_m": [
+          0.08635511136191588,
+          0.0040276092177888205,
+          0.00561080855767088
+        ],
+        "center_of_mass_mm": [
+          86.355111,
+          4.027609,
+          5.610809
+        ],
+        "bounding_box_source": "GetPartBox(True,)",
+        "bounding_box_min_mm": [
+          -40.0,
+          -46.258856,
+          -14.0
+        ],
+        "bounding_box_max_mm": [
+          212.5,
+          40.0,
+          12.0
+        ],
+        "overall_size_mm": [
+          252.5,
+          86.258856,
+          26.0
+        ],
+        "diagnostics": {
+          "mass_property_errors": [],
+          "bounding_box_errors": []
+        }
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\大连杆.SLDPRT",
+        "title": "",
+        "configuration": "默认",
+        "document_type": "part",
+        "measurement_status": "completed",
+        "mass_kg": 0.07103111271928715,
+        "volume_m3": 2.630781952566191e-05,
+        "volume_mm3": 26307.819526,
+        "surface_area_m2": 0.012268256209984943,
+        "surface_area_mm2": 12268.25621,
+        "center_of_mass_m": [
+          0.07758597658772448,
+          0.0035046826170502463,
+          0.005
+        ],
+        "center_of_mass_mm": [
+          77.585977,
+          3.504683,
+          5.0
+        ],
+        "bounding_box_source": "GetPartBox(True,)",
+        "bounding_box_min_mm": [
+          -10.0,
+          -13.711587,
+          0.0
+        ],
+        "bounding_box_max_mm": [
+          158.315389,
+          31.130913,
+          10.0
+        ],
+        "overall_size_mm": [
+          168.315389,
+          44.8425,
+          10.0
+        ],
+        "diagnostics": {
+          "mass_property_errors": [],
+          "bounding_box_errors": []
+        }
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\小碗组轴承.1短连杆.SLDPRT",
+        "title": "",
+        "configuration": "默认",
+        "document_type": "part",
+        "measurement_status": "completed",
+        "mass_kg": 0.003513085984876779,
+        "volume_m3": 3.513085984876779e-06,
+        "volume_mm3": 3513.085985,
+        "surface_area_m2": 0.0027036978169626166,
+        "surface_area_mm2": 2703.697817,
+        "center_of_mass_m": [
+          0.003266599597585514,
+          1.6795863673267579e-34,
+          -3.142268398413242e-18
+        ],
+        "center_of_mass_mm": [
+          3.2666,
+          0.0,
+          -0.0
+        ],
+        "bounding_box_source": "GetPartBox(True,)",
+        "bounding_box_min_mm": [
+          0.0,
+          -20.5,
+          -20.5
+        ],
+        "bounding_box_max_mm": [
+          6.5,
+          20.5,
+          20.5
+        ],
+        "overall_size_mm": [
+          6.5,
+          41.0,
+          41.0
+        ],
+        "diagnostics": {
+          "mass_property_errors": [],
+          "bounding_box_errors": []
+        }
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\小碗组轴承外档.1短连杆.SLDPRT",
+        "title": "",
+        "configuration": "默认",
+        "document_type": "part",
+        "measurement_status": "completed",
+        "mass_kg": 0.003564675648637714,
+        "volume_m3": 3.5646756486377143e-06,
+        "volume_mm3": 3564.675649,
+        "surface_area_m2": 0.004522694022631002,
+        "surface_area_mm2": 4522.694023,
+        "center_of_mass_m": [
+          0.005216504248145827,
+          -4.766352387065932e-34,
+          -1.3351737947079726e-18
+        ],
+        "center_of_mass_mm": [
+          5.216504,
+          -0.0,
+          -0.0
+        ],
+        "bounding_box_source": "GetPartBox(True,)",
+        "bounding_box_min_mm": [
+          0.0,
+          -24.75,
+          -24.75
+        ],
+        "bounding_box_max_mm": [
+          10.0,
+          24.75,
+          24.75
+        ],
+        "overall_size_mm": [
+          10.0,
+          49.5,
+          49.5
+        ],
+        "diagnostics": {
+          "mass_property_errors": [],
+          "bounding_box_errors": []
+        }
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\小腿.SLDPRT",
+        "title": "",
+        "configuration": "10mm右",
+        "document_type": "part",
+        "measurement_status": "completed",
+        "mass_kg": 0.24995326712784216,
+        "volume_m3": 9.257528412142302e-05,
+        "volume_mm3": 92575.284121,
+        "surface_area_m2": 0.03781758756500566,
+        "surface_area_mm2": 37817.587565,
+        "center_of_mass_m": [
+          0.12216462064138744,
+          0.0016156412690593337,
+          0.005152412115289098
+        ],
+        "center_of_mass_mm": [
+          122.164621,
+          1.615641,
+          5.152412
+        ],
+        "bounding_box_source": "GetPartBox(True,)",
+        "bounding_box_min_mm": [
+          -35.0,
+          -35.0,
+          0.0
+        ],
+        "bounding_box_max_mm": [
+          288.315389,
+          39.130913,
+          10.0
+        ],
+        "overall_size_mm": [
+          323.315389,
+          74.130913,
+          10.0
+        ],
+        "diagnostics": {
+          "mass_property_errors": [],
+          "bounding_box_errors": []
+        }
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\小装甲模块附支撑_V0.2.1短连杆.SLDPRT",
+        "title": "",
+        "configuration": "默认",
+        "document_type": "part",
+        "measurement_status": "completed",
+        "mass_kg": 0.49,
+        "volume_m3": 0.00015612261106019408,
+        "volume_mm3": 156122.61106,
+        "surface_area_m2": 0.13333659864583638,
+        "surface_area_mm2": 133336.598646,
+        "center_of_mass_m": [
+          -0.006648469740350216,
+          0.005888927590812033,
+          0.1409999463572743
+        ],
+        "center_of_mass_mm": [
+          -6.64847,
+          5.888928,
+          140.999946
+        ],
+        "bounding_box_source": "GetPartBox(True,)",
+        "bounding_box_min_mm": [
+          -63.508596,
+          -62.317242,
+          70.5
+        ],
+        "bounding_box_max_mm": [
+          11.323831,
+          76.88771,
+          211.5
+        ],
+        "overall_size_mm": [
+          74.832426,
+          139.204952,
+          141.0
+        ],
+        "diagnostics": {
+          "mass_property_errors": [],
+          "bounding_box_errors": []
+        }
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\小连杆.SLDPRT",
+        "title": "",
+        "configuration": "默认",
+        "document_type": "part",
+        "measurement_status": "completed",
+        "mass_kg": 0.054783807754498204,
+        "volume_m3": 2.029029916833267e-05,
+        "volume_mm3": 20290.299168,
+        "surface_area_m2": 0.009917290739220359,
+        "surface_area_mm2": 9917.290739,
+        "center_of_mass_m": [
+          0.056303464962015125,
+          -2.1450604067482578e-19,
+          0.004514828225398384
+        ],
+        "center_of_mass_mm": [
+          56.303465,
+          -0.0,
+          4.514828
+        ],
+        "bounding_box_source": "GetPartBox(True,)",
+        "bounding_box_min_mm": [
+          -9.0,
+          -20.0,
+          -2.0
+        ],
+        "bounding_box_max_mm": [
+          105.0,
+          20.0,
+          10.0
+        ],
+        "overall_size_mm": [
+          114.0,
+          40.0,
+          12.0
+        ],
+        "diagnostics": {
+          "mass_property_errors": [],
+          "bounding_box_errors": []
+        }
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\底盘_V0.2.1短连杆.SLDPRT",
+        "title": "",
+        "configuration": "默认",
+        "document_type": "part",
+        "measurement_status": "completed",
+        "mass_kg": 0.025479525003346444,
+        "volume_m3": 9.436861112350534e-06,
+        "volume_mm3": 9436.861112,
+        "surface_area_m2": 0.006996159615546233,
+        "surface_area_mm2": 6996.159616,
+        "center_of_mass_m": [
+          5.453709172693117e-06,
+          -0.00010621813928747151,
+          0.0025483409402898725
+        ],
+        "center_of_mass_mm": [
+          0.005454,
+          -0.106218,
+          2.548341
+        ],
+        "bounding_box_source": "GetPartBox(True,)",
+        "bounding_box_min_mm": [
+          -29.5,
+          -29.5,
+          0.0
+        ],
+        "bounding_box_max_mm": [
+          29.5,
+          29.5,
+          5.0
+        ],
+        "overall_size_mm": [
+          59.0,
+          59.0,
+          5.0
+        ],
+        "diagnostics": {
+          "mass_property_errors": [],
+          "bounding_box_errors": []
+        }
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\构件1.1短连杆.SLDPRT",
+        "title": "",
+        "configuration": "默认",
+        "document_type": "part",
+        "measurement_status": "completed",
+        "mass_kg": 0.026301574991320797,
+        "volume_m3": 9.741324070859554e-06,
+        "volume_mm3": 9741.324071,
+        "surface_area_m2": 0.004928172174803971,
+        "surface_area_mm2": 4928.172175,
+        "center_of_mass_m": [
+          0.00510328233547285,
+          1.8847060272306355e-18,
+          -1.5470926105836865e-18
+        ],
+        "center_of_mass_mm": [
+          5.103282,
+          0.0,
+          -0.0
+        ],
+        "bounding_box_source": "GetPartBox(True,)",
+        "bounding_box_min_mm": [
+          0.0,
+          -23.0,
+          -23.0
+        ],
+        "bounding_box_max_mm": [
+          12.0,
+          23.0,
+          23.0
+        ],
+        "overall_size_mm": [
+          12.0,
+          46.0,
+          46.0
+        ],
+        "diagnostics": {
+          "mass_property_errors": [],
+          "bounding_box_errors": []
+        }
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\构件2.1短连杆.SLDPRT",
+        "title": "",
+        "configuration": "默认",
+        "document_type": "part",
+        "measurement_status": "completed",
+        "mass_kg": 0.08078636320319826,
+        "volume_m3": 2.9920875260443802e-05,
+        "volume_mm3": 29920.87526,
+        "surface_area_m2": 0.013088984699648623,
+        "surface_area_mm2": 13088.9847,
+        "center_of_mass_m": [
+          0.011918285208086032,
+          3.716119215564265e-05,
+          1.7725689540383e-05
+        ],
+        "center_of_mass_mm": [
+          11.918285,
+          0.037161,
+          0.017726
+        ],
+        "bounding_box_source": "GetPartBox(True,)",
+        "bounding_box_min_mm": [
+          -2.0,
+          -37.0,
+          -37.0
+        ],
+        "bounding_box_max_mm": [
+          18.0,
+          37.0,
+          37.0
+        ],
+        "overall_size_mm": [
+          20.0,
+          74.0,
+          74.0
+        ],
+        "diagnostics": {
+          "mass_property_errors": [],
+          "bounding_box_errors": []
+        }
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\构件3.1短连杆.SLDPRT",
+        "title": "",
+        "configuration": "默认",
+        "document_type": "part",
+        "measurement_status": "completed",
+        "mass_kg": 0.03230291404984422,
+        "volume_m3": 1.1964042240683044e-05,
+        "volume_mm3": 11964.042241,
+        "surface_area_m2": 0.0070789826737453964,
+        "surface_area_mm2": 7078.982674,
+        "center_of_mass_m": [
+          0.005147242724140236,
+          6.776475555407684e-17,
+          -2.031992006870877e-18
+        ],
+        "center_of_mass_mm": [
+          5.147243,
+          0.0,
+          -0.0
+        ],
+        "bounding_box_source": "GetPartBox(True,)",
+        "bounding_box_min_mm": [
+          -0.0,
+          -31.5,
+          -31.5
+        ],
+        "bounding_box_max_mm": [
+          16.0,
+          31.5,
+          31.5
+        ],
+        "overall_size_mm": [
+          16.0,
+          63.0,
+          63.0
+        ],
+        "diagnostics": {
+          "mass_property_errors": [],
+          "bounding_box_errors": []
+        }
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\构件4.1短连杆.SLDPRT",
+        "title": "",
+        "configuration": "默认",
+        "document_type": "part",
+        "measurement_status": "completed",
+        "mass_kg": 0.017070611838598843,
+        "volume_m3": 6.3224488291106824e-06,
+        "volume_mm3": 6322.448829,
+        "surface_area_m2": 0.005347982921789582,
+        "surface_area_mm2": 5347.982922,
+        "center_of_mass_m": [
+          0.008163275923339689,
+          1.1366057307521509e-18,
+          1.8890959636475947e-17
+        ],
+        "center_of_mass_mm": [
+          8.163276,
+          0.0,
+          0.0
+        ],
+        "bounding_box_source": "GetPartBox(True,)",
+        "bounding_box_min_mm": [
+          -2.0,
+          -20.0,
+          -20.0
+        ],
+        "bounding_box_max_mm": [
+          16.0,
+          20.0,
+          20.0
+        ],
+        "overall_size_mm": [
+          18.0,
+          40.0,
+          40.0
+        ],
+        "diagnostics": {
+          "mass_property_errors": [],
+          "bounding_box_errors": []
+        }
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\气弹簧.SLDPRT",
+        "title": "",
+        "configuration": "默认",
+        "document_type": "part",
+        "measurement_status": "completed",
+        "mass_kg": 0.019586215262258615,
+        "volume_m3": 1.9586215262258616e-05,
+        "volume_mm3": 19586.215262,
+        "surface_area_m2": 0.006188847236438342,
+        "surface_area_mm2": 6188.847236,
+        "center_of_mass_m": [
+          0.06376746411879147,
+          -2.6395496828927686e-21,
+          -1.3725658351042397e-19
+        ],
+        "center_of_mass_mm": [
+          63.767464,
+          -0.0,
+          -0.0
+        ],
+        "bounding_box_source": "GetPartBox(True,)",
+        "bounding_box_min_mm": [
+          -10.0,
+          -7.5,
+          -7.5
+        ],
+        "bounding_box_max_mm": [
+          120.0,
+          7.5,
+          7.5
+        ],
+        "overall_size_mm": [
+          130.0,
+          15.0,
+          15.0
+        ],
+        "diagnostics": {
+          "mass_property_errors": [],
+          "bounding_box_errors": []
+        }
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\气弹簧垫块.SLDPRT",
+        "title": "",
+        "configuration": "默认",
+        "document_type": "part",
+        "measurement_status": "completed",
+        "mass_kg": 0.00019704069123315163,
+        "volume_m3": 1.9704069123315163e-07,
+        "volume_mm3": 197.040691,
+        "surface_area_m2": 0.0003025982043937688,
+        "surface_area_mm2": 302.598204,
+        "center_of_mass_m": [
+          0.003499999999999999,
+          0.0,
+          1.4286140458255922e-19
+        ],
+        "center_of_mass_mm": [
+          3.5,
+          0.0,
+          0.0
+        ],
+        "bounding_box_source": "GetPartBox(True,)",
+        "bounding_box_min_mm": [
+          0.0,
+          -3.6,
+          -3.6
+        ],
+        "bounding_box_max_mm": [
+          7.0,
+          3.6,
+          3.6
+        ],
+        "overall_size_mm": [
+          7.0,
+          7.2,
+          7.2
+        ],
+        "diagnostics": {
+          "mass_property_errors": [],
+          "bounding_box_errors": []
+        }
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\气弹簧行程.SLDPRT",
+        "title": "",
+        "configuration": "默认",
+        "document_type": "part",
+        "measurement_status": "completed",
+        "mass_kg": 0.0046270350741115995,
+        "volume_m3": 4.6270350741116e-06,
+        "volume_mm3": 4627.035074,
+        "surface_area_m2": 0.0025966130052671368,
+        "surface_area_mm2": 2596.613005,
+        "center_of_mass_m": [
+          0.035536232039714594,
+          -1.6759799998217166e-20,
+          1.0343627615033652e-19
+        ],
+        "center_of_mass_mm": [
+          35.536232,
+          -0.0,
+          0.0
+        ],
+        "bounding_box_source": "GetPartBox(True,)",
+        "bounding_box_min_mm": [
+          -7.5,
+          -5.0,
+          -6.0
+        ],
+        "bounding_box_max_mm": [
+          80.0,
+          5.0,
+          6.0
+        ],
+        "overall_size_mm": [
+          87.5,
+          10.0,
+          12.0
+        ],
+        "diagnostics": {
+          "mass_property_errors": [],
+          "bounding_box_errors": []
+        }
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\气弹簧装配.SLDASM",
+        "title": "",
+        "configuration": "默认",
+        "document_type": "assembly",
+        "measurement_status": "completed",
+        "mass_kg": 0.024213250336370215,
+        "volume_m3": 2.4213250336370215e-05,
+        "volume_mm3": 24213.250336,
+        "surface_area_m2": 0.008785460241705479,
+        "surface_area_mm2": 8785.460242,
+        "center_of_mass_m": [
+          0.07058885519996495,
+          -6.047428410212774e-18,
+          1.4519977846708727e-19
+        ],
+        "center_of_mass_mm": [
+          70.588855,
+          -0.0,
+          0.0
+        ],
+        "bounding_box_source": "GetBox(True,)",
+        "bounding_box_min_mm": [
+          -10.0,
+          -7.5,
+          -7.5
+        ],
+        "bounding_box_max_mm": [
+          142.5,
+          7.5,
+          7.5
+        ],
+        "overall_size_mm": [
+          152.5,
+          15.0,
+          15.0
+        ],
+        "diagnostics": {
+          "mass_property_errors": [],
+          "bounding_box_errors": [
+            {
+              "GetPartBox(True,)": "AttributeError: <unknown>.GetPartBox"
+            },
+            {
+              "GetPartBox(False,)": "AttributeError: <unknown>.GetPartBox"
+            }
+          ]
+        }
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\法兰轴承_V0.2.1短连杆.SLDPRT",
+        "title": "",
+        "configuration": "10mm",
+        "document_type": "part",
+        "measurement_status": "completed",
+        "mass_kg": 0.0013279512146724052,
+        "volume_m3": 1.3279512146724053e-06,
+        "volume_mm3": 1327.951215,
+        "surface_area_m2": 0.0017366724189044375,
+        "surface_area_mm2": 1736.672419,
+        "center_of_mass_m": [
+          0.0001279364797728882,
+          5.674510634047315e-35,
+          9.666838181814116e-19
+        ],
+        "center_of_mass_mm": [
+          0.127936,
+          0.0,
+          0.0
+        ],
+        "bounding_box_source": "GetPartBox(True,)",
+        "bounding_box_min_mm": [
+          -2.0,
+          -17.0,
+          -17.0
+        ],
+        "bounding_box_max_mm": [
+          2.0,
+          17.0,
+          17.0
+        ],
+        "overall_size_mm": [
+          4.0,
+          34.0,
+          34.0
+        ],
+        "diagnostics": {
+          "mass_property_errors": [],
+          "bounding_box_errors": []
+        }
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\法兰轴承CNC_V0.2.1短连杆.SLDPRT",
+        "title": "",
+        "configuration": "10mm",
+        "document_type": "part",
+        "measurement_status": "completed",
+        "mass_kg": 0.007442125641919689,
+        "volume_m3": 2.7563428303406257e-06,
+        "volume_mm3": 2756.34283,
+        "surface_area_m2": 0.002380704936784904,
+        "surface_area_mm2": 2380.704937,
+        "center_of_mass_m": [
+          0.004754992944075552,
+          -2.0631928106705396e-18,
+          9.378149139411543e-20
+        ],
+        "center_of_mass_mm": [
+          4.754993,
+          -0.0,
+          0.0
+        ],
+        "bounding_box_source": "GetPartBox(True,)",
+        "bounding_box_min_mm": [
+          0.5,
+          -14.0,
+          -14.0
+        ],
+        "bounding_box_max_mm": [
+          8.5,
+          14.0,
+          14.0
+        ],
+        "overall_size_mm": [
+          8.0,
+          28.0,
+          28.0
+        ],
+        "diagnostics": {
+          "mass_property_errors": [],
+          "bounding_box_errors": []
+        }
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\法兰轴承CNC外侧_V0.2.1短连杆.SLDPRT",
+        "title": "",
+        "configuration": "10mm",
+        "document_type": "part",
+        "measurement_status": "completed",
+        "mass_kg": 0.0072459248003634595,
+        "volume_m3": 2.6836758519864664e-06,
+        "volume_mm3": 2683.675852,
+        "surface_area_m2": 0.0024463550577577186,
+        "surface_area_mm2": 2446.355058,
+        "center_of_mass_m": [
+          0.004818352153305343,
+          -3.574130380482818e-18,
+          -8.8630311559533e-19
+        ],
+        "center_of_mass_mm": [
+          4.818352,
+          -0.0,
+          -0.0
+        ],
+        "bounding_box_source": "GetPartBox(True,)",
+        "bounding_box_min_mm": [
+          0.5,
+          -14.0,
+          -14.0
+        ],
+        "bounding_box_max_mm": [
+          8.5,
+          14.0,
+          14.0
+        ],
+        "overall_size_mm": [
+          8.0,
+          28.0,
+          28.0
+        ],
+        "diagnostics": {
+          "mass_property_errors": [],
+          "bounding_box_errors": []
+        }
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\深沟球20-25-4.1短连杆.SLDPRT",
+        "title": "",
+        "configuration": "默认",
+        "document_type": "part",
+        "measurement_status": "completed",
+        "mass_kg": 0.0005654866776461622,
+        "volume_m3": 5.654866776461622e-07,
+        "volume_mm3": 565.486678,
+        "surface_area_m2": 0.001201659189998096,
+        "surface_area_mm2": 1201.65919,
+        "center_of_mass_m": [
+          3.6569412032665664e-19,
+          0.0,
+          1.0794875803802278e-18
+        ],
+        "center_of_mass_mm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "bounding_box_source": "GetPartBox(True,)",
+        "bounding_box_min_mm": [
+          -2.0,
+          -12.5,
+          -12.5
+        ],
+        "bounding_box_max_mm": [
+          2.0,
+          12.5,
+          12.5
+        ],
+        "overall_size_mm": [
+          4.0,
+          25.0,
+          25.0
+        ],
+        "diagnostics": {
+          "mass_property_errors": [],
+          "bounding_box_errors": []
+        }
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\电机垫片.1短连杆.SLDPRT",
+        "title": "",
+        "configuration": "默认",
+        "document_type": "part",
+        "measurement_status": "completed",
+        "mass_kg": 0.0096313785184474,
+        "volume_m3": 9.6313785184474e-06,
+        "volume_mm3": 9631.378518,
+        "surface_area_m2": 0.007143102048320184,
+        "surface_area_mm2": 7143.102048,
+        "center_of_mass_m": [
+          -5.06446725502542e-18,
+          -2.1470981826970365e-18,
+          0.00235
+        ],
+        "center_of_mass_mm": [
+          -0.0,
+          -0.0,
+          2.35
+        ],
+        "bounding_box_source": "GetPartBox(True,)",
+        "bounding_box_min_mm": [
+          -49.0,
+          -49.0,
+          0.0
+        ],
+        "bounding_box_max_mm": [
+          49.0,
+          49.0,
+          4.7
+        ],
+        "overall_size_mm": [
+          98.0,
+          98.0,
+          4.7
+        ],
+        "diagnostics": {
+          "mass_property_errors": [],
+          "bounding_box_errors": []
+        }
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\碳管.1短连杆.SLDPRT",
+        "title": "",
+        "configuration": "默认",
+        "document_type": "part",
+        "measurement_status": "completed",
+        "mass_kg": 0.017530087007031053,
+        "volume_m3": 1.7530087007031052e-05,
+        "volume_mm3": 17530.087007,
+        "surface_area_m2": 0.01775628167808951,
+        "surface_area_mm2": 17756.281678,
+        "center_of_mass_m": [
+          0.07749999999999997,
+          0.0,
+          1.2003863722403306e-18
+        ],
+        "center_of_mass_mm": [
+          77.5,
+          0.0,
+          0.0
+        ],
+        "bounding_box_source": "GetPartBox(True,)",
+        "bounding_box_min_mm": [
+          0.0,
+          -10.0,
+          -10.0
+        ],
+        "bounding_box_max_mm": [
+          155.0,
+          10.0,
+          10.0
+        ],
+        "overall_size_mm": [
+          155.0,
+          20.0,
+          20.0
+        ],
+        "diagnostics": {
+          "mass_property_errors": [],
+          "bounding_box_errors": []
+        }
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\管材夹紧.1短连杆.SLDPRT",
+        "title": "",
+        "configuration": "默认",
+        "document_type": "part",
+        "measurement_status": "completed",
+        "mass_kg": 0.010535111074742875,
+        "volume_m3": 1.0535111074742875e-05,
+        "volume_mm3": 10535.111075,
+        "surface_area_m2": 0.00744204282052054,
+        "surface_area_mm2": 7442.042821,
+        "center_of_mass_m": [
+          1.3493158216504781e-11,
+          -7.982044519135561e-05,
+          0.0034612068154110526
+        ],
+        "center_of_mass_mm": [
+          0.0,
+          -0.07982,
+          3.461207
+        ],
+        "bounding_box_source": "GetPartBox(True,)",
+        "bounding_box_min_mm": [
+          -35.0,
+          -25.0,
+          0.0
+        ],
+        "bounding_box_max_mm": [
+          35.0,
+          25.0,
+          6.0
+        ],
+        "overall_size_mm": [
+          70.0,
+          50.0,
+          6.0
+        ],
+        "diagnostics": {
+          "mass_property_errors": [],
+          "bounding_box_errors": []
+        }
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\轮子_V0.2.1短连杆.SLDPRT",
+        "title": "",
+        "configuration": "默认",
+        "document_type": "part",
+        "measurement_status": "completed",
+        "mass_kg": 0.1855668235163763,
+        "volume_m3": 0.0001707697661341989,
+        "volume_mm3": 170769.766134,
+        "surface_area_m2": 0.04451036310428526,
+        "surface_area_mm2": 44510.363104,
+        "center_of_mass_m": [
+          2.972524932971446e-07,
+          -3.0923816290522115e-06,
+          -0.009999999999999908
+        ],
+        "center_of_mass_mm": [
+          0.000297,
+          -0.003092,
+          -10.0
+        ],
+        "bounding_box_source": "GetPartBox(True,)",
+        "bounding_box_min_mm": [
+          -63.5,
+          -63.5,
+          -22.0
+        ],
+        "bounding_box_max_mm": [
+          63.5,
+          63.5,
+          2.0
+        ],
+        "overall_size_mm": [
+          127.0,
+          127.0,
+          24.0
+        ],
+        "diagnostics": {
+          "mass_property_errors": [],
+          "bounding_box_errors": []
+        }
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\连杆.SLDPRT",
+        "title": "",
+        "configuration": "右侧",
+        "document_type": "part",
+        "measurement_status": "completed",
+        "mass_kg": 0.0353409691827361,
+        "volume_m3": 1.3089247845457813e-05,
+        "volume_mm3": 13089.247845,
+        "surface_area_m2": 0.00751423627470022,
+        "surface_area_mm2": 7514.236275,
+        "center_of_mass_m": [
+          0.05410909128048581,
+          -0.002667039663379818,
+          -3.108231331739213e-05
+        ],
+        "center_of_mass_mm": [
+          54.109091,
+          -2.66704,
+          -0.031082
+        ],
+        "bounding_box_source": "GetPartBox(True,)",
+        "bounding_box_min_mm": [
+          -9.0,
+          -21.81686,
+          -5.0
+        ],
+        "bounding_box_max_mm": [
+          111.199453,
+          9.0,
+          5.0
+        ],
+        "overall_size_mm": [
+          120.199453,
+          30.81686,
+          10.0
+        ],
+        "diagnostics": {
+          "mass_property_errors": [],
+          "bounding_box_errors": []
+        }
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\连杆上.SLDPRT",
+        "title": "",
+        "configuration": "默认",
+        "document_type": "part",
+        "measurement_status": "completed",
+        "mass_kg": 0.038493891735100934,
+        "volume_m3": 1.4256996938926271e-05,
+        "volume_mm3": 14256.996939,
+        "surface_area_m2": 0.007681121226501286,
+        "surface_area_mm2": 7681.121227,
+        "center_of_mass_m": [
+          0.04999999999999999,
+          -8.340270644923973e-20,
+          0.0049580770158759585
+        ],
+        "center_of_mass_mm": [
+          50.0,
+          -0.0,
+          4.958077
+        ],
+        "bounding_box_source": "GetPartBox(True,)",
+        "bounding_box_min_mm": [
+          -10.0,
+          -10.0,
+          0.0
+        ],
+        "bounding_box_max_mm": [
+          110.0,
+          10.0,
+          10.0
+        ],
+        "overall_size_mm": [
+          120.0,
+          20.0,
+          10.0
+        ],
+        "diagnostics": {
+          "mass_property_errors": [],
+          "bounding_box_errors": []
+        }
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\链轮右侧cnc.1短连杆.SLDPRT",
+        "title": "",
+        "configuration": "默认",
+        "document_type": "part",
+        "measurement_status": "completed",
+        "mass_kg": 0.13269832859350048,
+        "volume_m3": 4.914752910870388e-05,
+        "volume_mm3": 49147.529109,
+        "surface_area_m2": 0.015801741401235955,
+        "surface_area_mm2": 15801.741401,
+        "center_of_mass_m": [
+          -0.003518702908777071,
+          -2.1819668044172514e-17,
+          2.980482424691062e-17
+        ],
+        "center_of_mass_mm": [
+          -3.518703,
+          -0.0,
+          0.0
+        ],
+        "bounding_box_source": "GetPartBox(True,)",
+        "bounding_box_min_mm": [
+          -12.5,
+          -40.0,
+          -40.0
+        ],
+        "bounding_box_max_mm": [
+          5.729025,
+          40.0,
+          40.0
+        ],
+        "overall_size_mm": [
+          18.229025,
+          80.0,
+          80.0
+        ],
+        "diagnostics": {
+          "mass_property_errors": [],
+          "bounding_box_errors": []
+        }
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\链轮左侧cnc.1短连杆.SLDPRT",
+        "title": "",
+        "configuration": "不处理",
+        "document_type": "part",
+        "measurement_status": "completed",
+        "mass_kg": 0.07151014093952102,
+        "volume_m3": 2.6485237385007784e-05,
+        "volume_mm3": 26485.237385,
+        "surface_area_m2": 0.011373784972876883,
+        "surface_area_mm2": 11373.784973,
+        "center_of_mass_m": [
+          0.001263569530275309,
+          -1.274255861919042e-17,
+          2.0425571904290528e-17
+        ],
+        "center_of_mass_mm": [
+          1.26357,
+          -0.0,
+          0.0
+        ],
+        "bounding_box_source": "GetPartBox(True,)",
+        "bounding_box_min_mm": [
+          -3.0,
+          -40.0,
+          -40.0
+        ],
+        "bounding_box_max_mm": [
+          5.5,
+          40.0,
+          40.0
+        ],
+        "overall_size_mm": [
+          8.5,
+          80.0,
+          80.0
+        ],
+        "diagnostics": {
+          "mass_property_errors": [],
+          "bounding_box_errors": []
+        }
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\顶盖_V0.2.1短连杆.SLDPRT",
+        "title": "",
+        "configuration": "默认",
+        "document_type": "part",
+        "measurement_status": "completed",
+        "mass_kg": 0.017333506166422263,
+        "volume_m3": 6.419817098674912e-06,
+        "volume_mm3": 6419.817099,
+        "surface_area_m2": 0.004480354873981384,
+        "surface_area_mm2": 4480.354874,
+        "center_of_mass_m": [
+          2.3269144035128662e-17,
+          0.0027248495681104425,
+          -3.3605542408941386e-17
+        ],
+        "center_of_mass_mm": [
+          0.0,
+          2.72485,
+          -0.0
+        ],
+        "bounding_box_source": "GetPartBox(True,)",
+        "bounding_box_min_mm": [
+          -22.0,
+          0.0,
+          -22.0
+        ],
+        "bounding_box_max_mm": [
+          22.0,
+          6.0,
+          22.0
+        ],
+        "overall_size_mm": [
+          44.0,
+          6.0,
+          44.0
+        ],
+        "diagnostics": {
+          "mass_property_errors": [],
+          "bounding_box_errors": []
+        }
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\顶盖打印_V0.2.1短连杆.SLDPRT",
+        "title": "",
+        "configuration": "默认",
+        "document_type": "part",
+        "measurement_status": "completed",
+        "mass_kg": 0.005571411546280819,
+        "volume_m3": 5.571411546280819e-06,
+        "volume_mm3": 5571.411546,
+        "surface_area_m2": 0.005389795460911189,
+        "surface_area_mm2": 5389.795461,
+        "center_of_mass_m": [
+          3.4826415911589793e-06,
+          3.821832594709919e-06,
+          0.004643403551186735
+        ],
+        "center_of_mass_mm": [
+          0.003483,
+          0.003822,
+          4.643404
+        ],
+        "bounding_box_source": "GetPartBox(True,)",
+        "bounding_box_min_mm": [
+          -29.0,
+          -29.0,
+          0.0
+        ],
+        "bounding_box_max_mm": [
+          29.0,
+          29.0,
+          8.0
+        ],
+        "overall_size_mm": [
+          58.0,
+          58.0,
+          8.0
+        ],
+        "diagnostics": {
+          "mass_property_errors": [],
+          "bounding_box_errors": []
+        }
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\髋关节0.2.1短连杆.SLDPRT",
+        "title": "",
+        "configuration": "默认",
+        "document_type": "part",
+        "measurement_status": "completed",
+        "mass_kg": 0.6386177551119265,
+        "volume_m3": 0.0002518596485457343,
+        "volume_mm3": 251859.648546,
+        "surface_area_m2": 0.09976713332908674,
+        "surface_area_mm2": 99767.133329,
+        "center_of_mass_m": [
+          9.202097298074995e-18,
+          -0.02392364477564565,
+          -0.004437935605567994
+        ],
+        "center_of_mass_mm": [
+          0.0,
+          -23.923645,
+          -4.437936
+        ],
+        "bounding_box_source": "GetPartBox(True,)",
+        "bounding_box_min_mm": [
+          -167.0,
+          -86.933259,
+          -16.0
+        ],
+        "bounding_box_max_mm": [
+          167.0,
+          33.066741,
+          4.0
+        ],
+        "overall_size_mm": [
+          334.0,
+          120.0,
+          20.0
+        ],
+        "diagnostics": {
+          "mass_property_errors": [],
+          "bounding_box_errors": []
+        }
+      },
+      {
+        "path": "D:\\soidworks_project\\底盘装配短连杆\\齿环_V0.2.1短连杆.SLDPRT",
+        "title": "",
+        "configuration": "默认",
+        "document_type": "part",
+        "measurement_status": "completed",
+        "mass_kg": 0.01321935455433644,
+        "volume_m3": 1.6947890454277487e-06,
+        "volume_mm3": 1694.789045,
+        "surface_area_m2": 0.0024046088748702526,
+        "surface_area_mm2": 2404.608875,
+        "center_of_mass_m": [
+          1.1871753673787654e-17,
+          -1.9996815335226165e-15,
+          0.01199999998620468
+        ],
+        "center_of_mass_mm": [
+          0.0,
+          -0.0,
+          12.0
+        ],
+        "bounding_box_source": "GetPartBox(True,)",
+        "bounding_box_min_mm": [
+          -26.0,
+          -26.0,
+          10.5
+        ],
+        "bounding_box_max_mm": [
+          26.0,
+          26.0,
+          13.5
+        ],
+        "overall_size_mm": [
+          52.0,
+          52.0,
+          3.0
+        ],
+        "diagnostics": {
+          "mass_property_errors": [],
+          "bounding_box_errors": []
+        }
+      },
+      {
+        "path": "D:\\SOLIDWORKS Data\\browser\\GB\\bearing\\rolling bearings\\deep groove ball bearings gb.sldprt",
+        "title": "",
+        "configuration": "Rolling bearings 61808 GB 276-94",
+        "document_type": "part",
+        "measurement_status": "completed",
+        "mass_kg": 0.0345155592460238,
+        "volume_m3": 4.482540161821272e-06,
+        "volume_mm3": 4482.540162,
+        "surface_area_m2": 0.006374420252635089,
+        "surface_area_mm2": 6374.420253,
+        "center_of_mass_m": [
+          -2.219241372125718e-15,
+          4.293780890569163e-15,
+          -3.5672276808921564e-16
+        ],
+        "center_of_mass_mm": [
+          -0.0,
+          0.0,
+          -0.0
+        ],
+        "bounding_box_source": "GetPartBox(True,)",
+        "bounding_box_min_mm": [
+          -3.5,
+          -26.0,
+          -26.0
+        ],
+        "bounding_box_max_mm": [
+          3.5,
+          26.0,
+          26.0
+        ],
+        "overall_size_mm": [
+          7.0,
+          52.0,
+          52.0
+        ],
+        "diagnostics": {
+          "mass_property_errors": [],
+          "bounding_box_errors": []
+        }
+      }
+    ],
+    "errors": []
+  },
+  "feature_summary": {
+    "feature_count": null,
+    "features": [],
+    "errors": [
+      {
+        "FirstFeature": "com_error: (-2147352573, '找不到成员。', None, None)"
+      }
+    ]
+  },
+  "diagnostics": {
+    "mass_property_errors": [],
+    "bounding_box_errors": [
+      {
+        "GetPartBox(True,)": "AttributeError: <unknown>.GetPartBox"
+      },
+      {
+        "GetPartBox(False,)": "AttributeError: <unknown>.GetPartBox"
+      }
+    ],
+    "component_errors": [],
+    "feature_errors": [
+      {
+        "FirstFeature": "com_error: (-2147352573, '找不到成员。', None, None)"
+      }
+    ]
+  }
+}

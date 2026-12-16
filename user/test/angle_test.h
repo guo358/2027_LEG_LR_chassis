@@ -32,6 +32,15 @@ typedef struct
     float cmd_tor_back;
     float cmd_tor_ahead;
     uint8_t motors_online;
+
+    /* 关节力矩正负方向测试输出：motor_id 1=0x001，2=0x002。 */
+    uint8_t sign_test_motor_id;
+    uint8_t sign_test_phase;
+    float sign_test_torque_cmd;
+    float sign_test_position;
+    float sign_test_speed;
+    uint8_t sign_test_status;
+    float sign_test_other_speed;
 } angle_test_t;
 
 extern angle_test_t angle_test;
@@ -39,6 +48,7 @@ extern angle_test_t angle_test;
 void angle_test_init(void);
 uint8_t angle_test_update(void);
 void angle_test_step(void);
+void angle_test_sign_test_step(void);
 const angle_test_t *angle_test_get_measure_point(void);
 
 #endif //BALANCED_INFANTRY_ANGLE_TEST_H
