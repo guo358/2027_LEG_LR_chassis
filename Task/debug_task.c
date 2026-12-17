@@ -60,7 +60,7 @@ void usb_debug_send_data(void)
 
     /* 3. 输出当前单腿测试观测数据（VOFA+ FireWater） */
 #if ONE_LEG_TEST_ENABLE
-#if WHEEL_POSITION_TEST_ENABLE
+#if WHEEL_X_SWEEP_TEST_ENABLE || WHEEL_POSITION_TEST_ENABLE
     const motor_test_t *motor_test_measure = motor_test_get_measure_point();
 
     len = snprintf(tx_buf,

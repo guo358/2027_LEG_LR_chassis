@@ -19,12 +19,20 @@
 #define MOTOR_TEST_WHEEL_POSITION_DQ_TOL     0.20f
 #define MOTOR_TEST_WHEEL_POSITION_XY_TOL_M   0.005f
 
+/* Smooth wheel-centre sweep test: one -10 cm -> +10 cm -> -10 cm cycle. */
+#define MOTOR_TEST_WHEEL_X_SWEEP_HALF_RANGE_M 0.10f
+#define MOTOR_TEST_WHEEL_X_SWEEP_Y_M          0.15f
+#define MOTOR_TEST_WHEEL_X_SWEEP_PERIOD_MS    15000UL
+#define MOTOR_TEST_TWO_PI                     6.28318530718f
+
 motor_test_t motor_test;
 
 static const Joint_Motor_t *right_back_joint;
 static const Joint_Motor_t *right_ahead_joint;
 static rm26_leg_model_t right_leg_model;
 static uint8_t motor_test_inited;
+static uint8_t motor_test_x_sweep_started;
+static uint32_t motor_test_x_sweep_start_ms;
 
 static float motor_test_clip(float value, float limit)
 {
@@ -142,6 +150,8 @@ void motor_test_init(void)
     motor_test.setpoint_status = (int32_t)RM26_LEG_ERR_UNCONFIGURED;
     motor_test_set_reference_targets();
     motor_test_clear_torque();
+    motor_test_x_sweep_started = 0U;
+    motor_test_x_sweep_start_ms = 0U;
     motor_test_inited = 1U;
 }
 
@@ -392,6 +402,47 @@ void motor_test_wheel_position_step(float target_x_m, float target_y_m)
     motor_test.state = motor_test.stand_complete
                        ? MOTOR_TEST_HOLDING
                        : MOTOR_TEST_MOVING;
+}
+
+/*
+ * Smoothly move the right wheel centre on the line y=+0.15 m:
+ *
+ *   t=0       : x=-0.10 m
+ *   t=7.5 s   : x=+0.10 m
+ *   t=15 s    : x=-0.10 m, then repeat forever
+ *
+ * x=-A*cos(2*pi*t/T) gives zero velocity at both endpoints and avoids a
+ * sudden target reversal.  The position loop, torque limit and all safety
+ * checks remain in motor_test_wheel_position_step().
+ */
+void motor_test_wheel_x_sweep_step(void)
+{
+    uint32_t now_ms;
+    uint32_t elapsed_ms;
+    float phase;
+    float target_x_m;
+
+    if (!motor_test_inited)
+    {
+        motor_test_init();
+    }
+
+    now_ms = HAL_GetTick();
+    if (!motor_test_x_sweep_started)
+    {
+        motor_test_x_sweep_start_ms = now_ms;
+        motor_test_x_sweep_started = 1U;
+    }
+
+    elapsed_ms = now_ms - motor_test_x_sweep_start_ms;
+    phase = (float)(elapsed_ms % MOTOR_TEST_WHEEL_X_SWEEP_PERIOD_MS)
+            / (float)MOTOR_TEST_WHEEL_X_SWEEP_PERIOD_MS;
+    target_x_m = -MOTOR_TEST_WHEEL_X_SWEEP_HALF_RANGE_M
+                 * cosf(MOTOR_TEST_TWO_PI * phase);
+
+    motor_test_wheel_position_step(
+        target_x_m,
+        MOTOR_TEST_WHEEL_X_SWEEP_Y_M);
 }
 
 /* Compatibility entry points retained for existing task or project-file

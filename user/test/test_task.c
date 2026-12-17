@@ -75,7 +75,7 @@ void test_task(void *argument)
     vTaskDelay(pdMS_TO_TICKS(ONE_LEG_TEST_START_DELAY_MS));
     /* 8009P startup recovery: FC -> feedback wait -> FB, with finite retries. */
     (void)test_task_recover_right_motors();
-#if WHEEL_POSITION_TEST_ENABLE
+#if WHEEL_X_SWEEP_TEST_ENABLE || WHEEL_POSITION_TEST_ENABLE
     motor_test_init();
 #elif MANUAL_WHEEL_CCW_TEST_ENABLE || CAN_TORQUE_SIGN_TEST_ENABLE \
       || ENCODER_DIRECTION_TEST_ENABLE
@@ -86,7 +86,10 @@ void test_task(void *argument)
 
     for (;;)
     {
-#if WHEEL_POSITION_TEST_ENABLE
+#if WHEEL_X_SWEEP_TEST_ENABLE
+        /* 平滑扫掠：y=+0.15 m，x=-0.10 -> +0.10 -> -0.10 m，周期约15 s。 */
+        motor_test_wheel_x_sweep_step();
+#elif WHEEL_POSITION_TEST_ENABLE
         /* 解析逆解 + 保守关节PD：右轮目标控制坐标 x=0.10 m, y=0.15 m。 */
         motor_test_wheel_position_step(
             WHEEL_POSITION_TEST_TARGET_X_M,

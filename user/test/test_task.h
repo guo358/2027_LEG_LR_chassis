@@ -46,6 +46,15 @@
 #define WHEEL_POSITION_TEST_ENABLE 1
 #endif
 
+/*
+ * 1: smooth right-wheel sweep: y=+0.15 m, x=-0.10 -> +0.10 -> -0.10 m,
+ *    with one complete cycle taking about 15 s.
+ * 0: do not run the sweep test.
+ */
+#ifndef WHEEL_X_SWEEP_TEST_ENABLE
+#define WHEEL_X_SWEEP_TEST_ENABLE 1
+#endif
+
 /* Right-leg wheel target in control coordinates, metres. */
 #define WHEEL_POSITION_TEST_TARGET_X_M 0.10f
 #define WHEEL_POSITION_TEST_TARGET_Y_M 0.15f

@@ -59,6 +59,8 @@ void motor_test_init(void);
 void motor_test_zero_torque_step(void);
 /* Analytic IK plus conservative joint-PD test for an arbitrary wheel target. */
 void motor_test_wheel_position_step(float target_x_m, float target_y_m);
+/* Smoothly sweep x from -0.10 m to +0.10 m and back while y=+0.15 m. */
+void motor_test_wheel_x_sweep_step(void);
 void motor_test_virtual_leg_length_step(void);
 void motor_test_step(void);
 const motor_test_t *motor_test_get_measure_point(void);
