@@ -348,6 +348,16 @@ void angle_test_encoder_direction_step(void)
     angle_test_send_zero_torque();
 }
 
+/*
+ * 小幅零力矩手动测试：不运行IK、位置环或轨迹，每周期只更新反馈
+ * 并发送两路零力矩。手动沿实际定义的逆时针方向移动轮心，观察USB
+ * 输出的wheel_x、wheel_y和theta；在不跨越角度环绕点时，theta应增大。
+ */
+void angle_test_manual_wheel_ccw_step(void)
+{
+    angle_test_encoder_direction_step();
+}
+
 void angle_test_can_torque_sign_step(void)
 {
     uint8_t update_ok;

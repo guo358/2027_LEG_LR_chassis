@@ -17,7 +17,7 @@
 extern USBD_HandleTypeDef hUsbDeviceHS;
 
 /**
- * @brief 通过 USB 虚拟串口发送单腿零力矩观测数据（VOFA+ FireWater）
+ * @brief 通过 USB 虚拟串口发送单腿测试观测数据（VOFA+ FireWater）
  * @note  通道顺序：
  *        ch0: timestamp_ms
  *        ch1/q1_raw(0x001)，ch2/q2_raw(0x002)
@@ -35,7 +35,8 @@ extern USBD_HandleTypeDef hUsbDeviceHS;
  *        motion_sign_0x001,motion_sign_0x002,
  *        online_0x001,online_0x002,
  *        active_0x001_OB,active_0x002_OE,
- *        model_status,L,theta,torque_0x001,torque_0x002
+ *        wheel_x,wheel_y,L,theta,
+ *        model_status,torque_0x001,torque_0x002
  *
  */
 void usb_debug_send_data(void)
@@ -57,15 +58,44 @@ void usb_debug_send_data(void)
         return;
     }
 
-    /* 3. 输出零力矩观测数据（VOFA+ FireWater） */
+    /* 3. 输出当前单腿测试观测数据（VOFA+ FireWater） */
 #if ONE_LEG_TEST_ENABLE
-#if ENCODER_DIRECTION_TEST_ENABLE
+#if WHEEL_POSITION_TEST_ENABLE
+    const motor_test_t *motor_test_measure = motor_test_get_measure_point();
+
+    len = snprintf(tx_buf,
+                   sizeof(tx_buf),
+                   "%lu,%.6f,%.6f,%.6f,%.6f,%.0f,%.0f,"
+                   "%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,"
+                   "%.6f,%.6f,%.6f,%.6f,%.0f,%.0f,%.0f\r\n",
+                   (unsigned long)motor_test_measure->timestamp_ms,
+                   motor_test_measure->q1,
+                   motor_test_measure->q2,
+                   motor_test_measure->dq1,
+                   motor_test_measure->dq2,
+                   (float)motor_test_measure->online_back,
+                   (float)motor_test_measure->online_ahead,
+                   motor_test_measure->active_q1,
+                   motor_test_measure->active_q2,
+                   motor_test_measure->active_q1_target,
+                   motor_test_measure->active_q2_target,
+                   motor_test_measure->torque_back,
+                   motor_test_measure->torque_ahead,
+                   motor_test_measure->wheel_x,
+                   motor_test_measure->wheel_y,
+                   motor_test_measure->length,
+                   motor_test_measure->theta,
+                   (float)motor_test_measure->model_status,
+                   (float)motor_test_measure->inverse_status,
+                   (float)motor_test_measure->setpoint_status);
+#elif MANUAL_WHEEL_CCW_TEST_ENABLE || ENCODER_DIRECTION_TEST_ENABLE \
+      || CAN_TORQUE_SIGN_TEST_ENABLE
     const angle_test_t *angle_test_measure = angle_test_get_measure_point();
 
     len = snprintf(tx_buf,
                    sizeof(tx_buf),
                    "%lu,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%d,%d,"
-                   "%.0f,%.0f,%.6f,%.6f,%.0f,%.6f,%.6f,%.6f,%.6f\r\n",
+                   "%.0f,%.0f,%.6f,%.6f,%.6f,%.6f,%.0f,%.6f,%.6f,%.6f,%.6f\r\n",
                    (unsigned long)angle_test_measure->timestamp_ms,
                    angle_test_measure->raw_pos_back,
                    angle_test_measure->raw_speed_back,
@@ -79,6 +109,8 @@ void usb_debug_send_data(void)
                    (float)angle_test_measure->online_ahead,
                    angle_test_measure->hip_q2,
                    angle_test_measure->hip_q1,
+                   angle_test_measure->wheel_x,
+                   angle_test_measure->wheel_y,
                    (float)angle_test_measure->model_status,
                    (float)angle_test_measure->L,
                    (float)angle_test_measure->phi0,

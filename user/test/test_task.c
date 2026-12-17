@@ -77,7 +77,8 @@ void test_task(void *argument)
     (void)test_task_recover_right_motors();
 #if WHEEL_POSITION_TEST_ENABLE
     motor_test_init();
-#elif CAN_TORQUE_SIGN_TEST_ENABLE || ENCODER_DIRECTION_TEST_ENABLE
+#elif MANUAL_WHEEL_CCW_TEST_ENABLE || CAN_TORQUE_SIGN_TEST_ENABLE \
+      || ENCODER_DIRECTION_TEST_ENABLE
     angle_test_init();
 #else
     motor_test_init();
@@ -90,6 +91,9 @@ void test_task(void *argument)
         motor_test_wheel_position_step(
             WHEEL_POSITION_TEST_TARGET_X_M,
             WHEEL_POSITION_TEST_TARGET_Y_M);
+#elif MANUAL_WHEEL_CCW_TEST_ENABLE
+        /* 零力矩手动轮心方向测试：只更新反馈和模型输出。 */
+        angle_test_manual_wheel_ccw_step();
 #elif CAN_TORQUE_SIGN_TEST_ENABLE
         /* 高风险测试：两路关节同时直接发送+1.0 Nm CAN力矩。 */
         angle_test_can_torque_sign_step();

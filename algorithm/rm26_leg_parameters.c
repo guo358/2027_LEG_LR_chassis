@@ -18,7 +18,8 @@
  * to the CAD reference OE/OB angles;
  * they are geometric zero offsets, not sampled-position fitting parameters.
  * Later tests change these parameters rather than re-fit geometry.
- * Output x = assembly X, output y = -assembly Y (positive down).
+ * Output x = assembly X, output y = assembly Y.  The previous -Y mirror
+ * produced the opposite physical wheel-height direction in the position test.
  * torque_command_sign=-1 retains the existing right-leg PID convention,
  * independently of the assumed positive ENCODER angle direction.
  */
@@ -62,7 +63,7 @@ const rm26_leg_robot_parameters_t g_rm26_leg_robot_parameters = {
             .long_link_upper_offset_rad = 2.70526034059f,
             .shank_wheel_offset_rad = -2.70526034059f,
             .cad_to_control_x_sign = 1.0f,
-            .cad_to_control_y_sign = -1.0f,
+            .cad_to_control_y_sign = 1.0f,
             .closure_branch = -1,
             .upper_branch = -1,
             .configured = 1U,

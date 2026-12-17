@@ -62,6 +62,9 @@ void angle_test_step(void);
 void angle_test_sign_test_step(void);
 /* 零力矩编码器正方向观测：手动转动机构，观察原始角度/角速度符号。 */
 void angle_test_encoder_direction_step(void);
+/* 零力矩轮心方向观测：手动沿实际定义的逆时针方向移动轮心，观察
+ * wheel_x、wheel_y 和 theta 的变化。 */
+void angle_test_manual_wheel_ccw_step(void);
 /* 直接向0x001和0x002同时发送+1.0 Nm，用于确认CAN力矩符号。 */
 void angle_test_can_torque_sign_step(void);
 const angle_test_t *angle_test_get_measure_point(void);

@@ -22,6 +22,15 @@
 #endif
 
 /*
+ * 1: 零力矩手动轮心方向测试：手动沿实际逆时针方向小幅移动轮心，
+ *    通过USB观察 wheel_x、wheel_y、theta。
+ * 0: 不运行该模式。
+ */
+#ifndef MANUAL_WHEEL_CCW_TEST_ENABLE
+#define MANUAL_WHEEL_CCW_TEST_ENABLE 0
+#endif
+
+/*
  * 1: 运行双电机+1.0 Nm CAN力矩符号测试（高风险，默认关闭）
  * 0: 不运行CAN力矩符号测试
  */
