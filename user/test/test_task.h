@@ -29,6 +29,18 @@
 #define CAN_TORQUE_SIGN_TEST_ENABLE 0
 #endif
 
+/*
+ * 1: run the right-leg analytic wheel-position test
+ * 0: keep the wheel-position test disabled
+ */
+#ifndef WHEEL_POSITION_TEST_ENABLE
+#define WHEEL_POSITION_TEST_ENABLE 1
+#endif
+
+/* Right-leg wheel target in control coordinates, metres. */
+#define WHEEL_POSITION_TEST_TARGET_X_M 0.10f
+#define WHEEL_POSITION_TEST_TARGET_Y_M 0.15f
+
 #define ONE_LEG_TEST_START_DELAY_MS 300U
 #define ONE_LEG_TEST_TASK_PERIOD_MS 1U
 

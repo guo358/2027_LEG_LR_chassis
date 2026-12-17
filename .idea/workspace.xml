@@ -36,12 +36,10 @@
   <component name="ChangeListManager">
     <list default="true" id="0a29c237-9bcf-4a72-bee1-90ead9209112" name="更改" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/algorithm/rm26_leg_parameters.c" beforeDir="false" afterPath="$PROJECT_DIR$/algorithm/rm26_leg_parameters.c" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/application/CAN_receive.h" beforeDir="false" afterPath="$PROJECT_DIR$/application/CAN_receive.h" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/user/test/angle_test.c" beforeDir="false" afterPath="$PROJECT_DIR$/user/test/angle_test.c" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/user/test/motor_test.c" beforeDir="false" afterPath="$PROJECT_DIR$/user/test/motor_test.c" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/user/test/motor_test.h" beforeDir="false" afterPath="$PROJECT_DIR$/user/test/motor_test.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/user/test/test_task.c" beforeDir="false" afterPath="$PROJECT_DIR$/user/test/test_task.c" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/user/test/test_task.h" beforeDir="false" afterPath="$PROJECT_DIR$/user/test/test_task.h" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/仿真参数/右腿_解析闭链模型说明.md" beforeDir="false" afterPath="$PROJECT_DIR$/仿真参数/右腿_解析闭链模型说明.md" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />

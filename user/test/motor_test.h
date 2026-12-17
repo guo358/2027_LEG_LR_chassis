@@ -24,8 +24,8 @@ typedef struct
     float q2;
     float dq1;
     float dq2;
-    /* Raw encoder targets are retained for compatibility; zero-torque mode
-     * sets both to the observed CAD-reference raw values. */
+    /* Raw encoder targets: CAD-reference values in zero-torque mode, or
+     * analytic-IK output-shaft targets in wheel-position mode. */
     float q1_set;
     float q2_set;
     float q1_target;
@@ -57,6 +57,8 @@ extern motor_test_t motor_test;
 
 void motor_test_init(void);
 void motor_test_zero_torque_step(void);
+/* Analytic IK plus conservative joint-PD test for an arbitrary wheel target. */
+void motor_test_wheel_position_step(float target_x_m, float target_y_m);
 void motor_test_virtual_leg_length_step(void);
 void motor_test_step(void);
 const motor_test_t *motor_test_get_measure_point(void);

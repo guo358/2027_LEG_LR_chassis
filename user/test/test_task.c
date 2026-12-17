@@ -75,7 +75,9 @@ void test_task(void *argument)
     vTaskDelay(pdMS_TO_TICKS(ONE_LEG_TEST_START_DELAY_MS));
     /* 8009P startup recovery: FC -> feedback wait -> FB, with finite retries. */
     (void)test_task_recover_right_motors();
-#if CAN_TORQUE_SIGN_TEST_ENABLE || ENCODER_DIRECTION_TEST_ENABLE
+#if WHEEL_POSITION_TEST_ENABLE
+    motor_test_init();
+#elif CAN_TORQUE_SIGN_TEST_ENABLE || ENCODER_DIRECTION_TEST_ENABLE
     angle_test_init();
 #else
     motor_test_init();
@@ -83,7 +85,12 @@ void test_task(void *argument)
 
     for (;;)
     {
-#if CAN_TORQUE_SIGN_TEST_ENABLE
+#if WHEEL_POSITION_TEST_ENABLE
+        /* 解析逆解 + 保守关节PD：右轮目标控制坐标 x=0.10 m, y=0.15 m。 */
+        motor_test_wheel_position_step(
+            WHEEL_POSITION_TEST_TARGET_X_M,
+            WHEEL_POSITION_TEST_TARGET_Y_M);
+#elif CAN_TORQUE_SIGN_TEST_ENABLE
         /* 高风险测试：两路关节同时直接发送+1.0 Nm CAN力矩。 */
         angle_test_can_torque_sign_step();
 #elif ENCODER_DIRECTION_TEST_ENABLE
