@@ -6,7 +6,7 @@
 #include "task.h"
 #include "CAN_receive.h"
 #include "chassis_task.h"
-#include "USART7_Receive.h"
+// #include "USART7_Receive.h" /* 暂停旧 UART7 调试输出 */
 #include "user_lib.h"
 #include "Image_Trans_Receive.h"
 #include "test_task.h"
@@ -20,7 +20,8 @@ void send_task(void *pvParameters)
 	
 	while(1)
 	{			
-			user_send_data();//无线串口发送数据，用于debug
+			/* 暂停旧 UART7 48 字节调试帧；其数据来自未运行的 chassis_task。 */
+			// user_send_data();
 			SendFrequencyflag++;
 			if(SendFrequencyflag>=2)
 			{

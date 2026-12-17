@@ -4,19 +4,34 @@
 
 #include "angle_test.h"
 
+#include "main.h"
 #include "CAN_receive.h"
 #include "rm26_leg_model.h"
 #include "rm26_leg_parameters.h"
 #include "right_joint_enable.h"
 
 #define ANGLE_SIGN_TEST_TORQUE_NM       0.80f
+#define ANGLE_CAN_TORQUE_SIGN_TEST_NM   1.00f
+
+/* 已确认的CAD参考姿态原始编码器读数，保持CAN ID命名。 */
+#define ANGLE_TEST_CAD_REF_0X001_RAD    (-0.116765f)
+#define ANGLE_TEST_CAD_REF_0X002_RAD    ( 0.430310f)
+#define ANGLE_TEST_DIRECTION_EPS_RAD    (0.000001f)
 
 angle_test_t angle_test;
 
 static const Joint_Motor_t *right_back_joint = NULL;
 static const Joint_Motor_t *right_ahead_joint = NULL;
 static uint8_t angle_test_inited = 0;
+static uint8_t angle_test_previous_valid = 0;
+static float angle_test_previous_back = 0.0f;
+static float angle_test_previous_ahead = 0.0f;
 static rm26_leg_model_t right_leg_model;
+
+static uint8_t angle_test_status_online(uint8_t status)
+{
+    return (uint8_t)(status != 0x00U && status != 0x0DU);
+}
 
 static void angle_test_apply_mapping(void)
 {
@@ -26,10 +41,10 @@ static void angle_test_apply_mapping(void)
     rm26_leg_status_e status;
 
     status = rm26_leg_solve(&right_leg_model,
-                            angle_test.raw_pos_back,
                             angle_test.raw_pos_ahead,
-                            right_back_joint->Speed,
+                            angle_test.raw_pos_back,
                             right_ahead_joint->Speed,
+                            right_back_joint->Speed,
                             &pose,
                             &d_length,
                             &d_theta);
@@ -39,12 +54,12 @@ static void angle_test_apply_mapping(void)
         (uint8_t)(status == RM26_LEG_OK);
     if (angle_test.model_valid)
     {
-        angle_test.hip_q1 = pose.input_angle[0]; /* CAD thigh angle */
-        angle_test.hip_q2 = pose.input_angle[1]; /* CAD small-link angle */
-        angle_test.d_hip_q1 = right_back_joint->Speed
+        angle_test.hip_q1 = pose.input_angle[0]; /* OE/thigh, 0x002 */
+        angle_test.hip_q2 = pose.input_angle[1]; /* OB-side input, 0x001 */
+        angle_test.d_hip_q1 = right_ahead_joint->Speed
             * right_leg_model.input[0].direction
             * right_leg_model.input[0].transmission_ratio;
-        angle_test.d_hip_q2 = right_ahead_joint->Speed
+        angle_test.d_hip_q2 = right_back_joint->Speed
             * right_leg_model.input[1].direction
             * right_leg_model.input[1].transmission_ratio;
         angle_test.wheel_x = pose.wheel_x;
@@ -135,6 +150,12 @@ static void angle_test_sign_test_output(
 
 static uint8_t angle_test_recover_right_motors(void)
 {
+    if (right_back_joint == NULL || right_ahead_joint == NULL)
+    {
+        angle_test_send_zero_torque();
+        return 0U;
+    }
+
     if (right_back_joint->Status != 1U || right_ahead_joint->Status != 1U)
     {
         RightJoint_AutoRecover(right_back_joint->Status,
@@ -176,6 +197,21 @@ void angle_test_init(void)
 
     angle_test_send_zero_torque();
     (void)angle_test_recover_right_motors();
+    angle_test.timestamp_ms = 0U;
+    angle_test.raw_pos_back = 0.0f;
+    angle_test.raw_pos_ahead = 0.0f;
+    angle_test.raw_speed_back = 0.0f;
+    angle_test.raw_speed_ahead = 0.0f;
+    angle_test.raw_delta_back = 0.0f;
+    angle_test.raw_delta_ahead = 0.0f;
+    angle_test.raw_motion_sign_back = 0;
+    angle_test.raw_motion_sign_ahead = 0;
+    angle_test.online_back = 0U;
+    angle_test.online_ahead = 0U;
+    angle_test.motors_online = 0U;
+    angle_test_previous_valid = 0U;
+    angle_test_previous_back = 0.0f;
+    angle_test_previous_ahead = 0.0f;
     angle_test.sign_test_motor_id = 0U;
     angle_test.sign_test_phase = 0U;
     angle_test.sign_test_torque_cmd = 0.0f;
@@ -198,9 +234,16 @@ uint8_t angle_test_update(void)
     if (right_back_joint == NULL || right_ahead_joint == NULL)
     {
         angle_test.motors_online = 0;
+        angle_test.online_back = 0U;
+        angle_test.online_ahead = 0U;
         angle_test_send_zero_torque();
         return 0U;
     }
+
+    angle_test.online_back =
+        angle_test_status_online(right_back_joint->Status);
+    angle_test.online_ahead =
+        angle_test_status_online(right_ahead_joint->Status);
 
     // 电机失联自动恢复；恢复失败则标记离线并退出本周期
     if (!angle_test_recover_right_motors())
@@ -210,7 +253,8 @@ uint8_t angle_test_update(void)
     }
 
     // 电机在线：读取两路编码器原始位置
-    angle_test.motors_online = 1;
+    angle_test.motors_online =
+        (uint8_t)(angle_test.online_back && angle_test.online_ahead);
     angle_test.raw_pos_back = right_back_joint->Position;
     angle_test.raw_pos_ahead = right_ahead_joint->Position;
 
@@ -224,6 +268,128 @@ void angle_test_step(void)
     (void)angle_test_update();
     // 标定模式下始终下发零力矩，保持柔顺便于手动拖拽标定
     angle_test_send_zero_torque();
+}
+
+static void angle_test_capture_direction_telemetry(void)
+{
+    angle_test.raw_speed_back = right_back_joint->Speed;
+    angle_test.raw_speed_ahead = right_ahead_joint->Speed;
+    angle_test.raw_delta_back =
+        angle_test.raw_pos_back - ANGLE_TEST_CAD_REF_0X001_RAD;
+    angle_test.raw_delta_ahead =
+        angle_test.raw_pos_ahead - ANGLE_TEST_CAD_REF_0X002_RAD;
+
+    /* 符号表示最近一个采样周期的原始编码器增减。 */
+    angle_test.raw_motion_sign_back = 0;
+    angle_test.raw_motion_sign_ahead = 0;
+    if (angle_test_previous_valid)
+    {
+        if (angle_test.raw_pos_back - angle_test_previous_back
+            > ANGLE_TEST_DIRECTION_EPS_RAD)
+        {
+            angle_test.raw_motion_sign_back = 1;
+        }
+        else if (angle_test.raw_pos_back - angle_test_previous_back
+                 < -ANGLE_TEST_DIRECTION_EPS_RAD)
+        {
+            angle_test.raw_motion_sign_back = -1;
+        }
+
+        if (angle_test.raw_pos_ahead - angle_test_previous_ahead
+            > ANGLE_TEST_DIRECTION_EPS_RAD)
+        {
+            angle_test.raw_motion_sign_ahead = 1;
+        }
+        else if (angle_test.raw_pos_ahead - angle_test_previous_ahead
+                 < -ANGLE_TEST_DIRECTION_EPS_RAD)
+        {
+            angle_test.raw_motion_sign_ahead = -1;
+        }
+    }
+
+    angle_test_previous_back = angle_test.raw_pos_back;
+    angle_test_previous_ahead = angle_test.raw_pos_ahead;
+    angle_test_previous_valid = 1U;
+}
+
+static void angle_test_clear_direction_telemetry(void)
+{
+    angle_test.raw_speed_back = 0.0f;
+    angle_test.raw_speed_ahead = 0.0f;
+    angle_test.raw_delta_back = 0.0f;
+    angle_test.raw_delta_ahead = 0.0f;
+    angle_test.raw_motion_sign_back = 0;
+    angle_test.raw_motion_sign_ahead = 0;
+    angle_test_previous_valid = 0U;
+}
+
+void angle_test_encoder_direction_step(void)
+{
+    uint8_t update_ok;
+
+    if (!angle_test_inited)
+    {
+        angle_test_init();
+    }
+
+    angle_test.timestamp_ms = HAL_GetTick();
+    update_ok = angle_test_update();
+
+    if (!update_ok || right_back_joint == NULL || right_ahead_joint == NULL)
+    {
+        angle_test_clear_direction_telemetry();
+        angle_test_send_zero_torque();
+        return;
+    }
+
+    angle_test_capture_direction_telemetry();
+
+    /* 编码器方向测试保持零力矩。 */
+    angle_test_send_zero_torque();
+}
+
+void angle_test_can_torque_sign_step(void)
+{
+    uint8_t update_ok;
+
+    if (!angle_test_inited)
+    {
+        angle_test_init();
+    }
+
+    /* 只更新反馈和USB观测量，不调用零力矩测试函数。 */
+    angle_test.timestamp_ms = HAL_GetTick();
+    update_ok = angle_test_update();
+
+    if (!update_ok || !angle_test.motors_online
+        || right_back_joint == NULL || right_ahead_joint == NULL)
+    {
+        angle_test_clear_direction_telemetry();
+        angle_test_send_zero_torque();
+        return;
+    }
+
+    angle_test_capture_direction_telemetry();
+
+    /*
+     * 这里只发送+1.0 Nm到CAN，不经过
+     * rm26_leg_torque_command()/torque_command_sign，测试的是CAN本身的
+     * 正力矩符号。0x001和0x002同时输出，轮毂电机保持零输出。
+     */
+    angle_test.cmd_tor_back = ANGLE_CAN_TORQUE_SIGN_TEST_NM;
+    angle_test.cmd_tor_ahead = ANGLE_CAN_TORQUE_SIGN_TEST_NM;
+    angle_test.sign_test_motor_id = 3U; /* 3: 两路同时 */
+    angle_test.sign_test_phase = 1U;
+    angle_test.sign_test_torque_cmd = ANGLE_CAN_TORQUE_SIGN_TEST_NM;
+    angle_test.sign_test_position = right_back_joint->Position;
+    angle_test.sign_test_speed = right_back_joint->Speed;
+    angle_test.sign_test_status = right_back_joint->Status;
+    angle_test.sign_test_other_speed = right_ahead_joint->Speed;
+
+    CAN_cmd_joint1(ANGLE_CAN_TORQUE_SIGN_TEST_NM); /* 0x001 */
+    CAN_cmd_joint2(ANGLE_CAN_TORQUE_SIGN_TEST_NM); /* 0x002 */
+    CAN_cmd_wheel_left(0);
+    CAN_cmd_wheel_right(0);
 }
 
 const angle_test_t *angle_test_get_measure_point(void)

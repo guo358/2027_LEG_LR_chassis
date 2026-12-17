@@ -7,10 +7,16 @@
  * mm; the rigid directed angles are +155 and -155 degrees.
  * This is a geometric mechanism, with no sampled q->position fitting.
  *
- * Provisional convention requested for initial testing:
- * both encoders read ZERO at the CAD reference pose; positive encoder
- * rotation is CAD +Z rotation; 22:22 chain ratio = 1.
- * Offsets below are CAD reference OE/OB angles, NOT learned offsets.
+ * Confirmed from the CAD reference-pose observation:
+ * 0x001 raw encoder = -0.116765 rad, 0x002 raw encoder = 0.430310 rad.
+ * The confirmed physical positive rotation is counter-clockwise when viewed
+ * from the mechanical/CAD side, corresponding to the positive CAD +Z angle.
+ * Therefore both encoder-to-CAD-geometry directions are +1.0.  The chain
+ * ratio remains 1:1.
+ * Model input order is geometric OE/OB, i.e. ahead 0x002/back 0x001 for the
+ * confirmed right-leg motor arrangement. Offsets below map those raw readings
+ * to the CAD reference OE/OB angles;
+ * they are geometric zero offsets, not sampled-position fitting parameters.
  * Later tests change these parameters rather than re-fit geometry.
  * Output x = assembly X, output y = -assembly Y (positive down).
  * torque_command_sign=-1 retains the existing right-leg PID convention,
@@ -22,7 +28,7 @@ const rm26_leg_robot_parameters_t g_rm26_leg_robot_parameters = {
     .right = {
         .input = {
             {
-                .offset_rad = -3.10185244118f, /* OE: thigh, back 0x001 */
+                .offset_rad = -3.53216244118f, /* OE: thigh, ahead 0x002 */
                 .direction = 1.0f,
                 .transmission_ratio = 1.0f,
                 .torque_command_sign = -1.0f,
@@ -32,7 +38,7 @@ const rm26_leg_robot_parameters_t g_rm26_leg_robot_parameters = {
                 .configured = 1U,
             },
             {
-                .offset_rad = -0.61831581334f, /* OB: small, ahead 0x002 */
+                .offset_rad = -0.50155081334f, /* OB-side input, back 0x001 */
                 .direction = 1.0f,
                 .transmission_ratio = 1.0f,
                 .torque_command_sign = -1.0f,

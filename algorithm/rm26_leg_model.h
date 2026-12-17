@@ -13,7 +13,9 @@ extern "C" {
  * O-B-A-E-O: small input / coupler / ternary long link / thigh.
  * E-C-D-K-E: non-crossed parallelogram, with C on the long link,
  * D on the shank. EA->EC and KD->KW are fixed directed angles.
- * q1: back motor/thigh input; q2: ahead motor/small link.
+ * Model q1 is the OE/thigh geometric input and q2 is the OB geometric input.
+ * For the configured right leg, q1 is driven by ahead motor 0x002 and q2 by
+ * back motor 0x001; callers pass motors in model order.
  * Geometry: assembly XY, rotation about assembly +Z.
  * Output axes: selected explicitly by cad_to_control_*_sign.
  */
@@ -81,7 +83,7 @@ typedef struct
      * J = [[dx/dmotor_q1, dx/dmotor_q2], [dy/dmotor_q1, dy/dmotor_q2]].
      * Direction, ratio and CAD/control axes are already included. */
     float jacobian[4];
-    float input_angle[2]; /* absolute CAD angles of OE and OB */
+    float input_angle[2]; /* model order: absolute CAD angles of OE and OB */
     float long_link_angle;
     float closure_error_m;
 } rm26_leg_pose_t;

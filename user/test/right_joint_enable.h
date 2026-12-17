@@ -11,4 +11,8 @@
  */
 void RightJoint_AutoRecover(uint8_t right_back_status, uint8_t right_ahead_status);
 
+/* 单腿测试启动阶段使用的底层恢复命令。仅允许右腿 0x001/0x002。 */
+void RightJoint_SendInit(uint16_t motor_id);
+void RightJoint_SendEnable(uint16_t motor_id);
+
 #endif

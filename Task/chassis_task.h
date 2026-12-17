@@ -105,8 +105,9 @@ typedef struct
 
 typedef struct
 {
-  /* Raw encoder coordinates. Right q1=back/thigh, q2=ahead/small link.
-   * CAD absolute input angles are stored in model_pose.input_angle[]. */
+  /* Raw encoder coordinates in CAN order: q1=back/0x001, q2=ahead/0x002.
+   * The解析模型 receives them in geometric order (OE/OB); CAD absolute
+   * input angles are stored in model_pose.input_angle[]. */
   double hip_q1;
   double hip_q2;
   double leg_L;

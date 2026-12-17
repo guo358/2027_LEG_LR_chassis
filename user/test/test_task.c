@@ -7,10 +7,64 @@
 #include "FreeRTOS.h"
 #include "task.h"
 
+#include "CAN_receive.h"
+#include "angle_test.h"
 #include "motor_test.h"
+#include "right_joint_enable.h"
+
+#define ONE_LEG_TEST_MOTOR_RECOVERY_MAX_ATTEMPTS  5U
+#define ONE_LEG_TEST_MOTOR_COMMAND_GAP_MS        20U
+#define ONE_LEG_TEST_MOTOR_RECOVERY_WAIT_MS       50U
+
+static uint8_t test_task_right_motors_enabled(void)
+{
+    const Joint_Motor_t *right_back = get_joint_right_back_measure_point();
+    const Joint_Motor_t *right_ahead = get_joint_right_ahead_measure_point();
+
+    return (uint8_t)(right_back != NULL && right_ahead != NULL
+                     && right_back->Status == 1U
+                     && right_ahead->Status == 1U);
+}
+
+static uint8_t test_task_recover_right_motors(void)
+{
+    uint8_t attempt;
+
+    for (attempt = 0U;
+         attempt < ONE_LEG_TEST_MOTOR_RECOVERY_MAX_ATTEMPTS;
+         ++attempt)
+    {
+        if (test_task_right_motors_enabled())
+        {
+            return 1U;
+        }
+
+        /* 0xFC: initialize the motor state, then allow time for feedback. */
+        RightJoint_SendInit(0x001U);
+        vTaskDelay(pdMS_TO_TICKS(ONE_LEG_TEST_MOTOR_COMMAND_GAP_MS));
+        RightJoint_SendInit(0x002U);
+        vTaskDelay(pdMS_TO_TICKS(ONE_LEG_TEST_MOTOR_RECOVERY_WAIT_MS));
+
+        /* 0xFB: re-enable after the initialization feedback window. */
+        if (!test_task_right_motors_enabled())
+        {
+            RightJoint_SendEnable(0x001U);
+            vTaskDelay(pdMS_TO_TICKS(ONE_LEG_TEST_MOTOR_COMMAND_GAP_MS));
+            RightJoint_SendEnable(0x002U);
+        }
+        vTaskDelay(pdMS_TO_TICKS(ONE_LEG_TEST_MOTOR_RECOVERY_WAIT_MS));
+
+        if (test_task_right_motors_enabled())
+        {
+            return 1U;
+        }
+    }
+
+    return 0U;
+}
 
 /**
- * @brief 右腿单腿任务：执行20 cm目标高度的虚拟腿长闭环测试
+ * @brief 右腿单腿任务：零力矩观测两路编码器和闭链模型
  */
 void test_task(void *argument)
 {
@@ -19,12 +73,26 @@ void test_task(void *argument)
 #if ONE_LEG_TEST_ENABLE
     /* 等待电机、CAN 和 USB 初始化完成 */
     vTaskDelay(pdMS_TO_TICKS(ONE_LEG_TEST_START_DELAY_MS));
+    /* 8009P startup recovery: FC -> feedback wait -> FB, with finite retries. */
+    (void)test_task_recover_right_motors();
+#if CAN_TORQUE_SIGN_TEST_ENABLE || ENCODER_DIRECTION_TEST_ENABLE
+    angle_test_init();
+#else
     motor_test_init();
+#endif
 
     for (;;)
     {
-        /* 执行虚拟腿长算法测试，目标轮心高度为20 cm。 */
-        motor_test_virtual_leg_length_step();
+#if CAN_TORQUE_SIGN_TEST_ENABLE
+        /* 高风险测试：两路关节同时直接发送+1.0 Nm CAN力矩。 */
+        angle_test_can_torque_sign_step();
+#elif ENCODER_DIRECTION_TEST_ENABLE
+        /* 仅发送零力矩，记录两路原始编码器的增减方向。 */
+        angle_test_encoder_direction_step();
+#else
+        /* 仅发送零力矩，记录 0x001/0x002 原始反馈和模型状态。 */
+        motor_test_zero_torque_step();
+#endif
         vTaskDelay(pdMS_TO_TICKS(ONE_LEG_TEST_TASK_PERIOD_MS));
     }
 #else

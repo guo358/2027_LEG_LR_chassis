@@ -7,9 +7,6 @@
 
 #include <stdint.h>
 
-#define MOTOR_TEST_TARGET_HEIGHT_M  0.200f
-#define MOTOR_TEST_TARGET_THETA_RAD 1.57079632679f
-
 typedef enum
 {
     MOTOR_TEST_IDLE = 0,
@@ -21,14 +18,24 @@ typedef enum
 
 typedef struct
 {
+    uint32_t timestamp_ms;
+    /* Raw encoder feedback remains CAN order: q1=0x001/back, q2=0x002/ahead. */
     float q1;
     float q2;
     float dq1;
     float dq2;
+    /* Raw encoder targets are retained for compatibility; zero-torque mode
+     * sets both to the observed CAD-reference raw values. */
     float q1_set;
     float q2_set;
     float q1_target;
     float q2_target;
+    /* Absolute model-input angles: active_q1=OE/thigh/0x002,
+     * active_q2=OB-side input/0x001. */
+    float active_q1;
+    float active_q2;
+    float active_q1_target;
+    float active_q2_target;
     float torque_back;
     float torque_ahead;
     float wheel_x;
@@ -38,6 +45,8 @@ typedef struct
     int32_t model_status;
     int32_t inverse_status;    /* analytic IK result; no sampled-angle fallback */
     int32_t setpoint_status;   /* branch/geometry check for the next slew point */
+    uint8_t online_back;       /* 0x001 */
+    uint8_t online_ahead;      /* 0x002 */
     uint8_t online;
     uint8_t model_valid;
     uint8_t stand_complete;
@@ -47,6 +56,7 @@ typedef struct
 extern motor_test_t motor_test;
 
 void motor_test_init(void);
+void motor_test_zero_torque_step(void);
 void motor_test_virtual_leg_length_step(void);
 void motor_test_step(void);
 const motor_test_t *motor_test_get_measure_point(void);

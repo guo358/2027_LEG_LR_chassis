@@ -13,6 +13,22 @@
 #define ONE_LEG_TEST_ENABLE 1
 #endif
 
+/*
+ * 1: 运行零力矩编码器正方向观测函数 angle_test_encoder_direction_step()
+ * 0: 运行原有 motor_test_zero_torque_step() 观测模式
+ */
+#ifndef ENCODER_DIRECTION_TEST_ENABLE
+#define ENCODER_DIRECTION_TEST_ENABLE 1
+#endif
+
+/*
+ * 1: 运行双电机+1.0 Nm CAN力矩符号测试（高风险，默认关闭）
+ * 0: 不运行CAN力矩符号测试
+ */
+#ifndef CAN_TORQUE_SIGN_TEST_ENABLE
+#define CAN_TORQUE_SIGN_TEST_ENABLE 1
+#endif
+
 #define ONE_LEG_TEST_START_DELAY_MS 300U
 #define ONE_LEG_TEST_TASK_PERIOD_MS 1U
 

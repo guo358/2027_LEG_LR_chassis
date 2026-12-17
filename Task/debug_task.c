@@ -4,11 +4,11 @@
 
 #include "debug_task.h"
 
-#include <math.h>
 #include <stdio.h>
 
 #include "FreeRTOS.h"
 #include "task.h"
+#include "angle_test.h"
 #include "motor_test.h"
 #include "test_task.h"
 #include "usb_device.h"
@@ -17,20 +17,32 @@
 extern USBD_HandleTypeDef hUsbDeviceHS;
 
 /**
- * @brief 通过 USB 虚拟串口发送虚拟腿长测试数据（VOFA+ FireWater 协议）
- * @note  测试通道顺序：
- *        ch0: state，ch1: online，ch2/q1，ch3/q2，
- *        ch4/q1_set，ch5/q2_set，ch6/torque_back，ch7/torque_ahead，
- *        ch8/wheel_x，ch9/wheel_y，ch10/L，ch11/theta_actual，
- *        ch12/theta_target，ch13/theta_error，ch14/model_status，
- *        ch15/model_valid，ch16/stand_complete
+ * @brief 通过 USB 虚拟串口发送单腿零力矩观测数据（VOFA+ FireWater）
+ * @note  通道顺序：
+ *        ch0: timestamp_ms
+ *        ch1/q1_raw(0x001)，ch2/q2_raw(0x002)
+ *        ch3/dq1_raw(0x001)，ch4/dq2_raw(0x002)
+ *        ch5/online_0x001，ch6/online_0x002
+ *        ch7/active_q1(OE/大腿/0x002)，ch8/active_q2(OB侧/0x001)
+ *        ch9/active_q1_target，ch10/active_q2_target
+ *        ch11/torque_0x001，ch12/torque_0x002
+ *        ch13/wheel_x，ch14/wheel_y，ch15/L，ch16/theta
+ *        ch17/model_status，ch18/inverse_status，ch19/setpoint_status（原有模式）
+ *
+ *        编码器正方向模式：
+ *        timestamp,q_0x001,dq_0x001,q_0x002,dq_0x002,
+ *        delta_0x001_from_CAD,delta_0x002_from_CAD,
+ *        motion_sign_0x001,motion_sign_0x002,
+ *        online_0x001,online_0x002,
+ *        active_0x001_OB,active_0x002_OE,
+ *        model_status,L,theta,torque_0x001,torque_0x002
  *
  */
 void usb_debug_send_data(void)
 {
-    static char tx_buf[256];
+    static char tx_buf[384];
     USBD_CDC_HandleTypeDef *cdc;
-    int len;
+    int len = 0;
 
     /* 1. USB CDC 尚未初始化完成（类数据句柄为空）时直接返回 */
     if (hUsbDeviceHS.pClassData == NULL)
@@ -45,34 +57,62 @@ void usb_debug_send_data(void)
         return;
     }
 
-    /* 3. 输出虚拟腿长测试数据（VOFA+ FireWater） */
+    /* 3. 输出零力矩观测数据（VOFA+ FireWater） */
 #if ONE_LEG_TEST_ENABLE
-    const motor_test_t *motor_test_measure = motor_test_get_measure_point();
-    const float theta_error = atan2f(
-        sinf(motor_test_measure->theta - MOTOR_TEST_TARGET_THETA_RAD),
-        cosf(motor_test_measure->theta - MOTOR_TEST_TARGET_THETA_RAD));
+#if ENCODER_DIRECTION_TEST_ENABLE
+    const angle_test_t *angle_test_measure = angle_test_get_measure_point();
 
     len = snprintf(tx_buf,
                    sizeof(tx_buf),
-                   "%.0f,%.0f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,"
-                   "%.4f,%.4f,%.4f,%.4f,%.0f,%.0f,%.0f\r\n",
-                   (float)motor_test_measure->state,
-                   (float)motor_test_measure->online,
+                   "%lu,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%d,%d,"
+                   "%.0f,%.0f,%.6f,%.6f,%.0f,%.6f,%.6f,%.6f,%.6f\r\n",
+                   (unsigned long)angle_test_measure->timestamp_ms,
+                   angle_test_measure->raw_pos_back,
+                   angle_test_measure->raw_speed_back,
+                   angle_test_measure->raw_pos_ahead,
+                   angle_test_measure->raw_speed_ahead,
+                   angle_test_measure->raw_delta_back,
+                   angle_test_measure->raw_delta_ahead,
+                   (int)angle_test_measure->raw_motion_sign_back,
+                   (int)angle_test_measure->raw_motion_sign_ahead,
+                   (float)angle_test_measure->online_back,
+                   (float)angle_test_measure->online_ahead,
+                   angle_test_measure->hip_q2,
+                   angle_test_measure->hip_q1,
+                   (float)angle_test_measure->model_status,
+                   (float)angle_test_measure->L,
+                   (float)angle_test_measure->phi0,
+                   angle_test_measure->cmd_tor_back,
+                   angle_test_measure->cmd_tor_ahead);
+#else
+    const motor_test_t *motor_test_measure = motor_test_get_measure_point();
+
+    len = snprintf(tx_buf,
+                   sizeof(tx_buf),
+                   "%lu,%.6f,%.6f,%.6f,%.6f,%.0f,%.0f,"
+                   "%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,"
+                   "%.6f,%.6f,%.6f,%.6f,%.0f,%.0f,%.0f\r\n",
+                   (unsigned long)motor_test_measure->timestamp_ms,
                    motor_test_measure->q1,
                    motor_test_measure->q2,
-                   motor_test_measure->q1_set,
-                   motor_test_measure->q2_set,
+                   motor_test_measure->dq1,
+                   motor_test_measure->dq2,
+                   (float)motor_test_measure->online_back,
+                   (float)motor_test_measure->online_ahead,
+                   motor_test_measure->active_q1,
+                   motor_test_measure->active_q2,
+                   motor_test_measure->active_q1_target,
+                   motor_test_measure->active_q2_target,
                    motor_test_measure->torque_back,
                    motor_test_measure->torque_ahead,
                    motor_test_measure->wheel_x,
                    motor_test_measure->wheel_y,
                    motor_test_measure->length,
                    motor_test_measure->theta,
-                   MOTOR_TEST_TARGET_THETA_RAD,
-                   theta_error,
                    (float)motor_test_measure->model_status,
-                   (float)motor_test_measure->model_valid,
-                   (float)motor_test_measure->stand_complete);
+                   (float)motor_test_measure->inverse_status,
+                   (float)motor_test_measure->setpoint_status);
+#endif
 #endif
 
     if (len > 0 && len < (int)sizeof(tx_buf))

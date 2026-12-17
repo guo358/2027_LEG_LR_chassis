@@ -5,8 +5,8 @@
 
 typedef struct
 {
-    /* Right: input[0] = back 0x001 / thigh; input[1] = ahead 0x002 /
-     * small link. Encoder-zero offsets and CAN signs are independent. */
+    /* Right model order: input[0] = OE/thigh from ahead 0x002;
+     * input[1] = OB-side input from back 0x001. */
     rm26_leg_input_mapping_t input[2];
     rm26_leg_geometry_t linkage;
 } rm26_leg_side_parameters_t;

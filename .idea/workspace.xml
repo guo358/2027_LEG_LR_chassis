@@ -35,15 +35,23 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="0a29c237-9bcf-4a72-bee1-90ead9209112" name="更改" comment="">
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Task/chassis_task.c" beforeDir="false" afterPath="$PROJECT_DIR$/Task/chassis_task.c" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Task/chassis_task.h" beforeDir="false" afterPath="$PROJECT_DIR$/Task/chassis_task.h" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/algorithm/rm26_leg_model.c" beforeDir="false" afterPath="$PROJECT_DIR$/algorithm/rm26_leg_model.c" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Task/debug_task.c" beforeDir="false" afterPath="$PROJECT_DIR$/Task/debug_task.c" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Task/send_task.c" beforeDir="false" afterPath="$PROJECT_DIR$/Task/send_task.c" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/algorithm/rm26_leg_model.h" beforeDir="false" afterPath="$PROJECT_DIR$/algorithm/rm26_leg_model.h" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/algorithm/rm26_leg_parameters.c" beforeDir="false" afterPath="$PROJECT_DIR$/algorithm/rm26_leg_parameters.c" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/algorithm/rm26_leg_parameters.h" beforeDir="false" afterPath="$PROJECT_DIR$/algorithm/rm26_leg_parameters.h" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/user/test/angle_test.c" beforeDir="false" afterPath="$PROJECT_DIR$/user/test/angle_test.c" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/user/test/angle_test.h" beforeDir="false" afterPath="$PROJECT_DIR$/user/test/angle_test.h" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/user/test/motor_test.c" beforeDir="false" afterPath="$PROJECT_DIR$/user/test/motor_test.c" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/user/test/motor_test.h" beforeDir="false" afterPath="$PROJECT_DIR$/user/test/motor_test.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/user/test/right_joint_enable.c" beforeDir="false" afterPath="$PROJECT_DIR$/user/test/right_joint_enable.c" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/user/test/right_joint_enable.h" beforeDir="false" afterPath="$PROJECT_DIR$/user/test/right_joint_enable.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/user/test/test_task.c" beforeDir="false" afterPath="$PROJECT_DIR$/user/test/test_task.c" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/user/test/test_task.h" beforeDir="false" afterPath="$PROJECT_DIR$/user/test/test_task.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/仿真参数/右腿_解析闭链模型说明.md" beforeDir="false" afterPath="$PROJECT_DIR$/仿真参数/右腿_解析闭链模型说明.md" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -129,11 +137,6 @@
   }
 }</component>
   <component name="RunManager">
-    <configuration default="true" type="CMakeRunConfiguration" factoryName="Application" REDIRECT_INPUT="false" ELEVATE="false" USE_EXTERNAL_CONSOLE="false" EMULATE_TERMINAL="false" PASS_PARENT_ENVS_2="true">
-      <method v="2">
-        <option name="com.jetbrains.cidr.execution.CidrBuildBeforeRunTaskProvider$BuildBeforeRunTask" enabled="true" />
-      </method>
-    </configuration>
     <configuration name="leg_h7" type="com.jetbrains.cidr.embedded.openocd.conf.type" factoryName="com.jetbrains.cidr.embedded.openocd.conf.factory" REDIRECT_INPUT="false" ELEVATE="false" USE_EXTERNAL_CONSOLE="false" EMULATE_TERMINAL="false" PASS_PARENT_ENVS_2="true" PROJECT_NAME="Balanced-infantry" TARGET_NAME="Balanced-infantry" CONFIG_NAME="Debug - Debug" version="1" RUN_TARGET_PROJECT_NAME="Balanced-infantry" RUN_TARGET_NAME="Balanced-infantry">
       <openocd version="1" gdb-port="3333" telnet-port="4444" board-config="D:\Program Files (x86)\clion\DevEnv\stm32h723_daplink.cfg" reset-type="INIT" download-type="UPDATED_ONLY">
         <debugger kind="GDB" isBundled="true" />
@@ -179,7 +182,7 @@
       <breakpoints>
         <line-breakpoint enabled="true" type="com.jetbrains.cidr.execution.debugger.OCBreakpointType">
           <url>file://$PROJECT_DIR$/Task/debug_task.c</url>
-          <line>83</line>
+          <line>123</line>
           <option name="timeStamp" value="11" />
         </line-breakpoint>
       </breakpoints>

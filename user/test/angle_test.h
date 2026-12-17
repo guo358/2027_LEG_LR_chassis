@@ -9,11 +9,20 @@
 
 typedef struct
 {
+    uint32_t timestamp_ms;
+
     /* 原始反馈与主工程RM26映射中间量 */
     float raw_pos_back;        /* 右后关节0x001原始位置 (rad) */
     float raw_pos_ahead;       /* 右前关节0x002原始位置 (rad) */
-    float hip_q1;              /* 右后电机映射后的髋输入q1 (rad) */
-    float hip_q2;              /* 右前电机映射后的髋输入q2 (rad) */
+    float raw_speed_back;      /* 0x001原始角速度 (rad/s) */
+    float raw_speed_ahead;     /* 0x002原始角速度 (rad/s) */
+    float raw_delta_back;      /* 0x001相对CAD参考姿态的角度变化 (rad) */
+    float raw_delta_ahead;     /* 0x002相对CAD参考姿态的角度变化 (rad) */
+    int8_t raw_motion_sign_back;  /* 最近采样运动方向：+1/-1/0 */
+    int8_t raw_motion_sign_ahead; /* 最近采样运动方向：+1/-1/0 */
+
+    float hip_q1;              /* 模型q1：OE/大腿/右前0x002 (rad) */
+    float hip_q2;              /* 模型q2：OB侧输入/右后0x001 (rad) */
     float d_hip_q1;            /* q1角速度 (rad/s) */
     float d_hip_q2;            /* q2角速度 (rad/s) */
 
@@ -31,6 +40,8 @@ typedef struct
     /* 标定测试始终保持零力矩 */
     float cmd_tor_back;
     float cmd_tor_ahead;
+    uint8_t online_back;       /* 0x001 */
+    uint8_t online_ahead;      /* 0x002 */
     uint8_t motors_online;
 
     /* 关节力矩正负方向测试输出：motor_id 1=0x001，2=0x002。 */
@@ -49,6 +60,10 @@ void angle_test_init(void);
 uint8_t angle_test_update(void);
 void angle_test_step(void);
 void angle_test_sign_test_step(void);
+/* 零力矩编码器正方向观测：手动转动机构，观察原始角度/角速度符号。 */
+void angle_test_encoder_direction_step(void);
+/* 直接向0x001和0x002同时发送+1.0 Nm，用于确认CAN力矩符号。 */
+void angle_test_can_torque_sign_step(void);
 const angle_test_t *angle_test_get_measure_point(void);
 
 #endif //BALANCED_INFANTRY_ANGLE_TEST_H

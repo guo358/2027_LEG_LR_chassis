@@ -23,6 +23,22 @@ static void right_joint_send_control(uint32_t identifier, uint8_t command)
     (void)HAL_FDCAN_AddMessageToTxFifoQ(&hfdcan2, &header, data);
 }
 
+void RightJoint_SendInit(uint16_t motor_id)
+{
+    if (motor_id == 0x001U || motor_id == 0x002U)
+    {
+        right_joint_send_control(motor_id, 0xFCU);
+    }
+}
+
+void RightJoint_SendEnable(uint16_t motor_id)
+{
+    if (motor_id == 0x001U || motor_id == 0x002U)
+    {
+        right_joint_send_control(motor_id, 0xFBU);
+    }
+}
+
 void RightJoint_AutoRecover(uint8_t right_back_status,
                             uint8_t right_ahead_status)
 {
