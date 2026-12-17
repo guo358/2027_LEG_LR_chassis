@@ -11,6 +11,7 @@
 #include "angle_test.h"
 #include "motor_test.h"
 #include "right_joint_enable.h"
+#include "left_leg_calibration.h"
 
 #define ONE_LEG_TEST_MOTOR_RECOVERY_MAX_ATTEMPTS  5U
 #define ONE_LEG_TEST_MOTOR_COMMAND_GAP_MS        20U
@@ -63,6 +64,37 @@ static uint8_t test_task_recover_right_motors(void)
     return 0U;
 }
 
+#if LEFT_LEG_CALIBRATION_ENABLE
+static uint8_t test_task_left_motors_enabled(void)
+{
+    const Joint_Motor_t *ahead = get_joint_left_ahead_measure_point();
+    const Joint_Motor_t *back = get_joint_left_back_measure_point();
+    return (uint8_t)(ahead != NULL && back != NULL
+                     && ahead->Status == 1U && back->Status == 1U);
+}
+
+static uint8_t test_task_recover_left_motors(void)
+{
+    uint8_t attempt;
+    for (attempt = 0U; attempt < ONE_LEG_TEST_MOTOR_RECOVERY_MAX_ATTEMPTS;
+         ++attempt) {
+        if (test_task_left_motors_enabled()) return 1U;
+        left_leg_calibration_send_init(0x003U);
+        vTaskDelay(pdMS_TO_TICKS(ONE_LEG_TEST_MOTOR_COMMAND_GAP_MS));
+        left_leg_calibration_send_init(0x004U);
+        vTaskDelay(pdMS_TO_TICKS(ONE_LEG_TEST_MOTOR_RECOVERY_WAIT_MS));
+        if (!test_task_left_motors_enabled()) {
+            left_leg_calibration_send_enable(0x003U);
+            vTaskDelay(pdMS_TO_TICKS(ONE_LEG_TEST_MOTOR_COMMAND_GAP_MS));
+            left_leg_calibration_send_enable(0x004U);
+        }
+        vTaskDelay(pdMS_TO_TICKS(ONE_LEG_TEST_MOTOR_RECOVERY_WAIT_MS));
+        if (test_task_left_motors_enabled()) return 1U;
+    }
+    return 0U;
+}
+#endif
+
 /**
  * @brief 右腿单腿任务：零力矩观测两路编码器和闭链模型
  */
@@ -74,6 +106,10 @@ void test_task(void *argument)
     /* 等待电机、CAN 和 USB 初始化完成 */
     vTaskDelay(pdMS_TO_TICKS(ONE_LEG_TEST_START_DELAY_MS));
     /* 8009P startup recovery: FC -> feedback wait -> FB, with finite retries. */
+#if LEFT_LEG_CALIBRATION_ENABLE
+    left_leg_calibration_init();
+    (void)test_task_recover_left_motors();
+#else
     (void)test_task_recover_right_motors();
 #if WHEEL_X_SWEEP_TEST_ENABLE || WHEEL_POSITION_TEST_ENABLE
     motor_test_init();
@@ -83,9 +119,13 @@ void test_task(void *argument)
 #else
     motor_test_init();
 #endif
+#endif
 
     for (;;)
     {
+#if LEFT_LEG_CALIBRATION_ENABLE
+        left_leg_calibration_step();
+#else
 #if WHEEL_X_SWEEP_TEST_ENABLE
         /* 平滑扫掠：y=+0.15 m，x=-0.10 -> +0.10 -> -0.10 m，周期约15 s。 */
         motor_test_wheel_x_sweep_step();
@@ -106,6 +146,7 @@ void test_task(void *argument)
 #else
         /* 仅发送零力矩，记录 0x001/0x002 原始反馈和模型状态。 */
         motor_test_zero_torque_step();
+#endif
 #endif
         vTaskDelay(pdMS_TO_TICKS(ONE_LEG_TEST_TASK_PERIOD_MS));
     }

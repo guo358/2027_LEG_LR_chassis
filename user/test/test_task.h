@@ -6,11 +6,17 @@
 #define BALANCED_INFANTRY_TEST_TASK_H
 
 /*
- * 1: 仅运行右腿单腿测试，不创建底盘控制任务，并禁止 send_task 下发底盘关节力矩
+ * 1: 仅运行所选单腿测试，不创建底盘控制任务，并禁止 send_task 下发底盘关节力矩
  * 0: 正常运行底盘控制
  */
 #ifndef ONE_LEG_TEST_ENABLE
 #define ONE_LEG_TEST_ENABLE 1
+#endif
+
+/* 1: select left-leg zero-torque geometry/encoder calibration in test mode.
+ * 0: retain the existing right-leg test selection below. */
+#ifndef LEFT_LEG_CALIBRATION_ENABLE
+#define LEFT_LEG_CALIBRATION_ENABLE 0
 #endif
 
 /*

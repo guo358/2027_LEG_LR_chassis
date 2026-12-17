@@ -11,6 +11,7 @@
 #include "angle_test.h"
 #include "motor_test.h"
 #include "test_task.h"
+#include "left_leg_calibration.h"
 #include "usb_device.h"
 #include "usbd_cdc_if.h"
 
@@ -60,6 +61,27 @@ void usb_debug_send_data(void)
 
     /* 3. 输出当前单腿测试观测数据（VOFA+ FireWater） */
 #if ONE_LEG_TEST_ENABLE
+#if LEFT_LEG_CALIBRATION_ENABLE
+    /* Left observer: timestamp, raw/speed 0x003/0x004, online flags,
+     * reference/raw offsets, observed directions, reference-captured flag,
+     * FK wheel x/y/L/theta and status.  All commanded torques are zero. */
+    const left_leg_calibration_t *left = &left_leg_calibration;
+    len = snprintf(tx_buf, sizeof(tx_buf),
+                   "%lu,%.6f,%.6f,%.6f,%.6f,%.0f,%.0f,"
+                   "%.6f,%.6f,%.6f,%.6f,%d,%d,%.0f,"
+                   "%.6f,%.6f,%.6f,%.6f,%.0f\r\n",
+                   (unsigned long)left->timestamp_ms,
+                   left->raw_ahead_rad, left->raw_back_rad,
+                   left->speed_ahead_rad_s, left->speed_back_rad_s,
+                   (float)left->online_ahead, (float)left->online_back,
+                   left->reference_ahead_rad, left->reference_back_rad,
+                   left->offset_ahead_rad, left->offset_back_rad,
+                   (int)left->direction_ahead, (int)left->direction_back,
+                   (float)left->reference_captured,
+                   left->wheel_x_m, left->wheel_y_m,
+                   left->length_m, left->theta_rad,
+                   (float)left->model_status);
+#else
 #if WHEEL_X_SWEEP_TEST_ENABLE || WHEEL_POSITION_TEST_ENABLE
     const motor_test_t *motor_test_measure = motor_test_get_measure_point();
 
@@ -144,6 +166,7 @@ void usb_debug_send_data(void)
                    (float)motor_test_measure->model_status,
                    (float)motor_test_measure->inverse_status,
                    (float)motor_test_measure->setpoint_status);
+#endif
 #endif
 #endif
 

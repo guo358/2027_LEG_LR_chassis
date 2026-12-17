@@ -14,8 +14,9 @@ extern "C" {
  * E-C-D-K-E: non-crossed parallelogram, with C on the long link,
  * D on the shank. EA->EC and KD->KW are fixed directed angles.
  * Model q1 is the OE/thigh geometric input and q2 is the OB geometric input.
- * For the configured right leg, q1 is driven by ahead motor 0x002 and q2 by
- * back motor 0x001; callers pass motors in model order.
+ * Right: q1=ahead 0x002, q2=back 0x001. Left mechanical geometry:
+ * q1=ahead 0x003, q2=back 0x004; left encoder mapping awaits calibration.
+ * Callers pass motors in model order.
  * Geometry: assembly XY, rotation about assembly +Z.
  * Output axes: selected explicitly by cad_to_control_*_sign.
  */

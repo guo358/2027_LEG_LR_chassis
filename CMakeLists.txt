@@ -37,6 +37,8 @@ add_executable(${CMAKE_PROJECT_NAME}
         Task/debug_task.h
         user/test/angle_test.c
         user/test/angle_test.h
+        user/test/left_leg_calibration.c
+        user/test/left_leg_calibration.h
         user/test/motor_test.c
         user/test/motor_test.h)
 
