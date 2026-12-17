@@ -5,8 +5,8 @@
 #include "rm26_leg_parameters.h"
 
 /* This task is intentionally an observation-only hardware test. */
-#define MOTOR_TEST_REFERENCE_Q1_RAD  (-0.116765f)
-#define MOTOR_TEST_REFERENCE_Q2_RAD  (0.430310f)
+#define MOTOR_TEST_REFERENCE_Q1_RAD  (-0.580796f)
+#define MOTOR_TEST_REFERENCE_Q2_RAD  (1.685168f)
 
 motor_test_t motor_test;
 

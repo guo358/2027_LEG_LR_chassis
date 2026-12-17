@@ -14,8 +14,8 @@
 #define ANGLE_CAN_TORQUE_SIGN_TEST_NM   1.00f
 
 /* 已确认的CAD参考姿态原始编码器读数，保持CAN ID命名。 */
-#define ANGLE_TEST_CAD_REF_0X001_RAD    (-0.116765f)
-#define ANGLE_TEST_CAD_REF_0X002_RAD    ( 0.430310f)
+#define ANGLE_TEST_CAD_REF_0X001_RAD    (-0.580796f)
+#define ANGLE_TEST_CAD_REF_0X002_RAD    ( 1.685168f)
 #define ANGLE_TEST_DIRECTION_EPS_RAD    (0.000001f)
 
 angle_test_t angle_test;

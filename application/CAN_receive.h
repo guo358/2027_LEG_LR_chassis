@@ -5,8 +5,8 @@
 
 #define ANGLE_T 8191
 
-#define DM_J8009_PMAX				3.14f//DM_J8009电机位置最大值12.5rad
-#define DM_J8009_PMIN				-3.14f//DM_J8009电机位置最小值-12.5rad
+#define DM_J8009_PMAX                12.5f // DM-J8009P position feedback maximum (rad)
+#define DM_J8009_PMIN                -12.5f // DM-J8009P position feedback minimum (rad)
 #define DM_J8009_VMAX				45.0f//DM_J8009电机速度最大值45rad/s
 #define DM_J8009_VMIN				-45.0f//DM_J8009电机速度最小值-45rad/s
 #define DM_J8009_TMAX				54.0f//DM_J8009电机转矩最大值54N·m
