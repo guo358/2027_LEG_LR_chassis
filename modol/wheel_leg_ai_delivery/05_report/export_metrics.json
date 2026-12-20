@@ -1,0 +1,39 @@
+{
+  "iter": 4200,
+  "rows": 1131,
+  "sim_observation_rows": 875,
+  "shape": [
+    [
+      1131,
+      35
+    ],
+    [
+      1131,
+      6
+    ]
+  ],
+  "checkpoint_vs_torchscript_max_abs": 0.0,
+  "onnx_vs_torchscript_max_abs": 2.384185791015625e-06,
+  "metrics": {
+    "torchscript": {
+      "stand_5s_drift_m": 0.032550910738999454,
+      "forward_last_0.5s_m_s": 0.7966529596829993,
+      "stand_forward_falls": 0
+    },
+    "onnxruntime": {
+      "stand_5s_drift_m": 0.03255087514056918,
+      "forward_last_0.5s_m_s": 0.7966529378884694,
+      "stand_forward_falls": 0
+    }
+  },
+  "flat_default_dt_s": 0.001,
+  "arena_nq": 29,
+  "versions": {
+    "python": "3.12.15",
+    "torch": "2.14.0",
+    "onnx": "1.24.0",
+    "onnxruntime": "1.32.0",
+    "numpy": "2.5.5",
+    "mujoco": "4.2.0"
+  }
+}

@@ -1,0 +1,85 @@
+EVAL_STRICT_PLUS checkpoint=ab2950_1218.P5F_4200.pt
+CASE                   RESULT  DETAIL
+G0_JIT                 PASS    ab2950_1218.P5F_4200.jit.pt max_diff=0.000e+00
+A_STAND                FAIL    falls=0 mean_vx=+0.0057 disp=2.85cm z_err=0.0078 z_p2p=0.0053 max|pitch|=0.444 max|roll|=0.075 std_pitch=0.239
+A2_CROUCH              PASS    falls=0 z_err=0.0023 mean_vx=-0.0088 z=0.2077
+A2_TALL                PASS    falls=0 z_err=0.0071 mean_vx=-0.0075 z=0.3029
+B_VX_-2.5              PASS    falls=0 mean_vx=-2.477 err=0.023 tol=0.100 mean_pitch=-0.14 lim=3.0
+B_VX_-1.5              PASS    falls=0 mean_vx=-1.508 err=0.008 tol=0.060 mean_pitch=-0.86 lim=2.0
+B_VX_-0.8              PASS    falls=0 mean_vx=-0.778 err=0.022 tol=0.060 mean_pitch=-0.26 lim=2.0
+B_VX_-0.4              PASS    falls=0 mean_vx=-0.368 err=0.032 tol=0.060 mean_pitch=+0.32 lim=2.0
+B_VX_+0.0              PASS    falls=0 mean_vx=+0.007 err=0.007 tol=0.060 mean_pitch=+0.07 lim=2.0
+B_VX_+0.4              PASS    falls=0 mean_vx=+0.370 err=0.030 tol=0.060 mean_pitch=+0.13 lim=2.0
+B_VX_+0.8              PASS    falls=0 mean_vx=+0.760 err=0.040 tol=0.060 mean_pitch=+0.27 lim=2.0
+B_VX_+1.5              PASS    falls=0 mean_vx=+1.463 err=0.037 tol=0.060 mean_pitch=+0.74 lim=2.0
+B_VX_+2.5              PASS    falls=0 mean_vx=+2.413 err=0.087 tol=0.100 mean_pitch=+0.68 lim=3.0
+C1_START_+2.5          PASS    falls=0 vx@0.5=+0.771 vx@1.2=+2.492 t_in=1.06 peak=2.552 max_pitch=5.17
+C1_START_-2.5          PASS    falls=0 vx@0.5=-1.156 vx@1.2=-2.548 t_in=0.86 peak=2.563 max_pitch=4.86
+C2_BRAKE_+2.5          FAIL    falls=0 max_tilt=4.00 reverse=0.206 hold_vx=0.132 vx@2=+0.055 pitch@2=+2.13
+C2_BRAKE_-2.5          FAIL    falls=0 max_tilt=6.19 reverse=0.141 hold_vx=0.150 vx@2=-0.080 pitch@2=-1.68
+C3_REV_+2.0_TO_-2.0    PASS    falls=0 enter_s=1.2000000000000002
+C3_REV_-2.0_TO_+2.0    PASS    falls=0 enter_s=1.2200000000000002
+D_STRAIGHT_+0.8        PASS    falls=0 cum_yaw=+0.11 max_yaw=0.40 mean_wz=+0.0017 peak_wz=0.0269
+D_STRAIGHT_+1.5        FAIL    falls=0 cum_yaw=+1.32 max_yaw=1.32 mean_wz=+0.0069 peak_wz=0.0510
+D_STRAIGHT_+2.5        FAIL    falls=0 cum_yaw=+2.51 max_yaw=2.51 mean_wz=+0.0190 peak_wz=0.0883
+D_STRAIGHT_-1.5        FAIL    falls=0 cum_yaw=-2.16 max_yaw=2.16 mean_wz=-0.0079 peak_wz=0.0549
+D2_TURN_+0.0_+2.0      PASS    falls=0 mean_vx=+0.003 vx_err=0.003/0.120 mean_wz=+2.009 wz_err=0.009/0.120
+D2_TURN_+0.0_-2.0      PASS    falls=0 mean_vx=+0.007 vx_err=0.007/0.120 mean_wz=-2.006 wz_err=0.006/0.120
+D2_TURN_+1.5_+2.0      PASS    falls=0 mean_vx=+1.431 vx_err=0.069/0.090 mean_wz=+1.996 wz_err=0.004/0.120
+D2_TURN_+1.5_-2.0      PASS    falls=0 mean_vx=+1.466 vx_err=0.034/0.090 mean_wz=-1.948 wz_err=0.052/0.120
+E_SPIN_+6.28           FAIL    falls=0 drift=31.55cm rms=0.273 wz_err=0.003 std_pitch=2.681 std_roll=0.447 mean_wz=+6.296
+E_SPIN_-6.28           FAIL    falls=0 drift=12.20cm rms=0.156 wz_err=0.003 std_pitch=1.425 std_roll=0.119 mean_wz=-6.260
+E_SPIN_+10.00          FAIL    falls=0 drift=9.37cm rms=0.094 wz_err=0.013 std_pitch=0.801 std_roll=0.349 mean_wz=+9.866
+E_SPIN_-10.00          PASS    falls=0 drift=5.12cm rms=0.050 wz_err=0.010 std_pitch=0.255 std_roll=0.138 mean_wz=-9.899
+E2_STAND_SPIN_STAND    FAIL    falls=0 wz@1s=+0.006 vx@1s=+0.072
+E2_FWD_SPIN_STAND      FAIL    falls=0 wz@1s=+0.003 vx@1s=+0.088
+F_PITCH_+15            PASS    falls=0 recover_s=0.4 pitch0=+14.98 roll0=-0.02
+F_PITCH_-15            FAIL    falls=0 recover_s=0.44 pitch0=-14.90 roll0=-0.04
+F_ROLL_CLEAN_+12       PASS    falls=0 recover_s=0.2 pitch0=-0.01 roll0=+11.98
+F_ROLL_CLEAN_-12       PASS    falls=0 recover_s=0.2 pitch0=+0.01 roll0=-11.99
+MASS_8.8_STAND         PASS    mass=8.800 falls=0 drift_speed=0.0006 disp=0.29cm
+MASS_8.8_FWD2          PASS    falls=0 vx=+1.912 err=0.088
+MASS_8.8_BRAKE         FAIL    falls=0 hold_vx=0.154
+MASS_8.8_STRAIGHT      PASS    falls=0 cum_yaw=+1.19
+MASS_8.8_SPIN          PASS    falls=0 drift=8.96cm
+MASS_11.5_STAND        PASS    mass=11.500 falls=0 drift_speed=0.0024 disp=1.18cm
+MASS_11.5_FWD2         PASS    falls=0 vx=+1.994 err=0.006
+MASS_11.5_BRAKE        PASS    falls=0 hold_vx=0.097
+MASS_11.5_STRAIGHT     PASS    falls=0 cum_yaw=+1.19
+MASS_11.5_SPIN         PASS    falls=0 drift=7.53cm
+COM_X_+2.5cm_STAND     PASS    mass=10.000 falls=0 drift_speed=0.0021 disp=1.05cm
+COM_X_+2.5cm_FWD2      PASS    falls=0 vx=+2.003 err=0.003
+COM_X_+2.5cm_BRAKE     FAIL    falls=0 hold_vx=0.103
+COM_X_+2.5cm_STRAIGHT  PASS    falls=0 cum_yaw=+1.13
+COM_X_+2.5cm_SPIN      FAIL    falls=0 drift=17.78cm
+COM_X_-2.5cm_STAND     PASS    mass=10.000 falls=0 drift_speed=0.0187 disp=9.35cm
+COM_X_-2.5cm_FWD2      PASS    falls=0 vx=+1.940 err=0.060
+COM_X_-2.5cm_BRAKE     PASS    falls=0 hold_vx=0.094
+COM_X_-2.5cm_STRAIGHT  PASS    falls=0 cum_yaw=+1.24
+COM_X_-2.5cm_SPIN      PASS    falls=0 drift=10.06cm
+COM_Y_+1.5cm_STAND     PASS    mass=10.000 falls=0 drift_speed=0.0043 disp=2.16cm
+COM_Y_+1.5cm_FWD2      PASS    falls=0 vx=+1.956 err=0.044
+COM_Y_+1.5cm_BRAKE     FAIL    falls=0 hold_vx=0.133
+COM_Y_+1.5cm_STRAIGHT  PASS    falls=0 cum_yaw=+1.62
+COM_Y_+1.5cm_SPIN      PASS    falls=0 drift=11.56cm
+COM_Y_-1.5cm_STAND     PASS    mass=10.000 falls=0 drift_speed=0.0067 disp=3.37cm
+COM_Y_-1.5cm_FWD2      PASS    falls=0 vx=+1.958 err=0.042
+COM_Y_-1.5cm_BRAKE     FAIL    falls=0 hold_vx=0.129
+COM_Y_-1.5cm_STRAIGHT  PASS    falls=0 cum_yaw=+0.15
+COM_Y_-1.5cm_SPIN      PASS    falls=0 drift=5.95cm
+FRIC_0.35_STAND        PASS    mass=10.000 falls=0 drift_speed=0.0057 disp=2.85cm
+FRIC_0.35_FWD2         PASS    falls=0 vx=+1.957 err=0.043
+FRIC_0.35_BRAKE        FAIL    falls=0 hold_vx=0.190
+FRIC_0.35_STRAIGHT     PASS    falls=0 cum_yaw=+1.02
+FRIC_0.35_SPIN         PASS    falls=0 drift=7.83cm
+FRIC_1.30_STAND        PASS    mass=10.000 falls=0 drift_speed=0.0057 disp=2.85cm
+FRIC_1.30_FWD2         PASS    falls=0 vx=+1.956 err=0.044
+FRIC_1.30_BRAKE        FAIL    falls=0 hold_vx=0.132
+FRIC_1.30_STRAIGHT     PASS    falls=0 cum_yaw=+1.33
+FRIC_1.30_SPIN         PASS    falls=0 drift=9.68cm
+DT_5_2_1_STAND         PASS    5ms(d=0.08cm,vx=-0.0002) 2ms(d=2.66cm,vx=+0.0053) 1ms(d=2.85cm,vx=+0.0057) spread=0.0059
+DT_5_2_1_VX25          PASS    5ms(vx=+2.403) 2ms(vx=+2.412) 1ms(vx=+2.413) max_err=0.097 spread=0.010
+DT_5_2_1_START25       PASS    5ms(t_in=1.06) 2ms(t_in=1.06) 1ms(t_in=1.06)
+ARENA_BRIDGE           PASS    falls=0 reason=- x_end=3.949 need>=2.70
+LOG_HEALTH             PASS    ep=988.54 contact=0.0 no_fork=-0.0013 termination=-0.0044
+SUMMARY failed=19/82 overall=FAIL
