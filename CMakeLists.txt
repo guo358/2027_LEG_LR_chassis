@@ -53,6 +53,8 @@ target_link_directories(${CMAKE_PROJECT_NAME} PRIVATE
 # Add sources to executable
 target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     Task/chassis_task.c
+    application/chassis_control/chassis_control.c
+    application/chassis_control/chassis_rl_shadow.c
     Task/send_task.c
     Task/INS_task.c
     Task/detect_task.c
@@ -98,6 +100,7 @@ target_sources(${CMAKE_PROJECT_NAME} PRIVATE
 target_include_directories(${CMAKE_PROJECT_NAME} PRIVATE
     algorithm
     application
+    application/chassis_control
     boards
     Task
     user
@@ -110,6 +113,7 @@ target_include_directories(${CMAKE_PROJECT_NAME} PRIVATE
 # Add project symbols (macros)
 target_compile_definitions(${CMAKE_PROJECT_NAME} PRIVATE
     ARM_MATH_CM7
+    CHASSIS_CONTROL_INTEGRATION=1
     __FPU_PRESENT=1U
     RTT_USE_ASM=0
 )

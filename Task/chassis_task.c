@@ -1,3 +1,7 @@
+#if defined(CHASSIS_CONTROL_INTEGRATION)
+#include "chassis_control.h"
+#include "chassis_rl_shadow.h"
+#endif
 #include "chassis_task.h"
 #include "remote_control.h"
 #include "user_lib.h"
@@ -106,8 +110,14 @@ void chassis_task(void *pvParameters)
     vTaskDelay(CHASSIS_CONTROL_TIME_MS);
    }
    
+  #if defined(CHASSIS_CONTROL_INTEGRATION)
+  chassis_rl_shadow_start();
+  #endif
   while (1)
   {
+    #if defined(CHASSIS_CONTROL_INTEGRATION)
+    chassis_control_cycle_begin();
+    #endif
     //设置底盘控制模式
     chassis_set_mode();
     //底盘数据更新
@@ -115,7 +125,15 @@ void chassis_task(void *pvParameters)
     //底盘控制量设置
     chassis_set_contorl();
     //底盘控制
-		chassis_control_loop();
+        #if defined(CHASSIS_CONTROL_INTEGRATION)
+        chassis_control_capture(&chassis_move);
+        chassis_control_run(chassis_control_loop);
+        chassis_control_publish(&chassis_move);
+        chassis_output_snapshot_t output;
+        (void)chassis_control_get_output(&output);
+        #else
+        chassis_control_loop();
+        #endif
 			//当遥控器掉线的时候，发送给底盘电机零电流.
 			if (toe_is_error(DBUS_TOE))
 			{
@@ -131,8 +149,13 @@ void chassis_task(void *pvParameters)
 				}
 				else
 				{
-					CAN_cmd_wheel_left(chassis_move.Wheel_Left.set_current);
-					CAN_cmd_wheel_right(chassis_move.Wheel_Right.set_current);
+					#if defined(CHASSIS_CONTROL_INTEGRATION)
+					CAN_cmd_wheel_left(output.wheel_left);
+					CAN_cmd_wheel_right(output.wheel_right);
+#else
+                    CAN_cmd_wheel_left(chassis_move.Wheel_Left.set_current);
+                    CAN_cmd_wheel_right(chassis_move.Wheel_Right.set_current);
+#endif
 				}
 
 			}

@@ -13,6 +13,8 @@ extern TIM_HandleTypeDef htim3;
 bmi088_real_data_t bmi088_real_data;
 pid_type_def imu_temp_pid;
 INS_data_t INS_data;
+/* Gravity in the tentative chassis x-forward/y-left/z-up mapping. */
+float INS_projected_gravity[3] = {0.0f, 0.0f, -1.0f};
 QEKF_INS_t QEKF_INS;
 IMU_Param_t IMU_Param;
 INS_t INS;
@@ -112,6 +114,7 @@ void INS_task(void *pvParameters)
 				在c板代码里的旋转矩阵作用最后也和我这个一样，可以考虑写成那样
 					修改时不会旋转矩阵，可以看当前xyz轴和希望的比较，然后直接改对应的xyz轴
 					比如，希望正x轴是负y轴，正y轴是正x轴，可以x与y交换，然后给y一个负号就像我这样*/
+		taskENTER_CRITICAL();
 		INS_data.angle_yaw=-QEKF_INS.Yaw;
 		INS_data.angle_pitch=-QEKF_INS.Pitch;
 		INS_data.angle_roll=QEKF_INS.Roll;
@@ -121,6 +124,10 @@ void INS_task(void *pvParameters)
 		INS_data.wx=QEKF_INS.Gyro[1];
 		INS_data.wy=-QEKF_INS.Gyro[0];
 		INS_data.wz=-QEKF_INS.Gyro[2];
+        INS_projected_gravity[0] = gravity_b[1] / 9.81f;
+        INS_projected_gravity[1] = -gravity_b[0] / 9.81f;
+        INS_projected_gravity[2] = -gravity_b[2] / 9.81f;
+        taskEXIT_CRITICAL();
 		
 		vTaskDelay(1);
 	}
