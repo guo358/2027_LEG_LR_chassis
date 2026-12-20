@@ -1,6 +1,6 @@
 ST Edge AI Core v2.2.0-20266 2adc00962
-Created date          : 2026-12-20 09:55:49
-Parameters            : generate --target stm32h7 --name network -m D:/bianceng_project/RM_project_H7/middle_chassis/LEG_chassis_LR/modol/wheel_leg_ai_delivery/01_model/policy.onnx --compression none --verbosity 1 --workspace C:/Users/GZX/AppData/Local/Temp/mxAI_workspace503806873170012059832337333057022 --output C:/Users/GZX/.stm32cubemx/network_output
+Created date          : 2026-12-20 10:23:36
+Parameters            : generate --target stm32h7 --name network -m D:/bianceng_project/RM_project_H7/middle_chassis/LEG_chassis_LR/modol/wheel_leg_ai_delivery/01_model/policy.onnx --compression none --verbosity 1 --workspace C:/Users/GZX/AppData/Local/Temp/mxAI_workspace67053547101001580556469245533017 --output C:/Users/GZX/.stm32cubemx/network_output
 
 Exec/report summary (generate)
 ------------------------------------------------------------------------------------------------------------------------------------------
@@ -11,7 +11,7 @@ compression        :   none
 options            :   allocate-inputs, allocate-outputs                                                                                  
 optimization       :   balanced                                                                                                           
 target/series      :   stm32h7                                                                                                            
-workspace dir      :   C:\Users\GZX\AppData\Local\Temp\mxAI_workspace503806873170012059832337333057022                                    
+workspace dir      :   C:\Users\GZX\AppData\Local\Temp\mxAI_workspace67053547101001580556469245533017                                     
 output dir         :   C:\Users\GZX\.stm32cubemx\network_output                                                                           
 model_fmt          :   float                                                                                                              
 model_name         :   policy                                                                                                             

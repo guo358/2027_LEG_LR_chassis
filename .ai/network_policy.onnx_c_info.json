@@ -443,44 +443,44 @@
   ],
   "environment": {
     "generated_model": {
-      "generated_time": "2026-12-20T09:55:48+0800",
+      "generated_time": "2026-12-20T10:23:35+0800",
       "model_files": [
         {
           "name": "network_data_params.h",
-          "signature": "0xc228bb378cc1def0eab1ce288eb068d3"
+          "signature": "0x58d7b4409ed663213cf13184705c2d25"
         },
         {
           "name": "network_data_params.c",
-          "signature": "0x1321440615b5f011a22a948710677628"
+          "signature": "0x95debb3d17b06a93d6da312be450c4af"
         },
         {
           "name": "network_data.h",
-          "signature": "0x2fb8b4245614138c677a8a5e570add7b"
+          "signature": "0x9340afaf10a067b5737b1bb41eccf1a2"
         },
         {
           "name": "network_data.c",
-          "signature": "0xe600fb271c03b197a966283903cda3e5"
+          "signature": "0x82e403e9637481a59d0a518c769b4691"
         },
         {
           "name": "network_config.h",
-          "signature": "0xe30e7eb7d1dbeb16a55f5d14b2db590f"
+          "signature": "0xa9c16759e3c4fbab9736b89534a3c199"
         },
         {
           "name": "network.h",
-          "signature": "0x0d6949016486382efb26013cf390122b"
+          "signature": "0x18ff9175ab54bbc469c7e4d38aa5a39a"
         },
         {
           "name": "network.c",
-          "signature": "0x94ff9dec4d03e0ddb76ce5bf6ec2f48d"
+          "signature": "0x4d4c90fabfb967a242c492358a3a920d"
         }
       ],
       "name": "network"
     },
-    "network_signature": "0x09db529e4329d0e7",
+    "network_signature": "0x2b32c348313fbb81",
     "test_name": "",
     "tools": [
       {
-        "arguments": "generate --target stm32h7 --name network -m D:/bianceng_project/RM_project_H7/middle_chassis/LEG_chassis_LR/modol/wheel_leg_ai_delivery/01_model/policy.onnx --compression none --verbosity 1 --workspace C:/Users/GZX/AppData/Local/Temp/mxAI_workspace503806873170012059832337333057022 --output C:/Users/GZX/.stm32cubemx/network_output",
+        "arguments": "generate --target stm32h7 --name network -m D:/bianceng_project/RM_project_H7/middle_chassis/LEG_chassis_LR/modol/wheel_leg_ai_delivery/01_model/policy.onnx --compression none --verbosity 1 --workspace C:/Users/GZX/AppData/Local/Temp/mxAI_workspace67053547101001580556469245533017 --output C:/Users/GZX/.stm32cubemx/network_output",
         "environment": [
           "STATS_TYPE=X-CUBE-AI"
         ],
