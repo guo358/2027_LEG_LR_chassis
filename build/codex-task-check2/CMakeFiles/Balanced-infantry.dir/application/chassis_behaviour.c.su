@@ -1,0 +1,5 @@
+D:/bianceng_project/RM_project_H7/middle_chassis/LEG_chassis_LR/application/chassis_behaviour.c:27:6:chassis_behaviour_mode_set	16	static
+D:/bianceng_project/RM_project_H7/middle_chassis/LEG_chassis_LR/application/chassis_behaviour.c:91:6:chassis_behaviour_control_set	16	static
+D:/bianceng_project/RM_project_H7/middle_chassis/LEG_chassis_LR/application/chassis_behaviour.c:116:13:chassis_mode_CHASSIS_FOLLOW_GIMBAL	16	static
+D:/bianceng_project/RM_project_H7/middle_chassis/LEG_chassis_LR/application/chassis_behaviour.c:176:13:chassis_mode_CHASSIS_TOP	24	static
+D:/bianceng_project/RM_project_H7/middle_chassis/LEG_chassis_LR/application/chassis_behaviour.c:288:13:chassis_mode_CHASSIS_SELF_SAVING	16	static

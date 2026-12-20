@@ -1,0 +1,8 @@
+D:/bianceng_project/RM_project_H7/middle_chassis/LEG_chassis_LR/build/codex-task-check2/CMakeFiles/Balanced-infantry.dir
+D:/bianceng_project/RM_project_H7/middle_chassis/LEG_chassis_LR/build/codex-task-check2/CMakeFiles/edit_cache.dir
+D:/bianceng_project/RM_project_H7/middle_chassis/LEG_chassis_LR/build/codex-task-check2/CMakeFiles/rebuild_cache.dir
+D:/bianceng_project/RM_project_H7/middle_chassis/LEG_chassis_LR/build/codex-task-check2/cmake/stm32cubemx/CMakeFiles/STM32_Drivers.dir
+D:/bianceng_project/RM_project_H7/middle_chassis/LEG_chassis_LR/build/codex-task-check2/cmake/stm32cubemx/CMakeFiles/USB_Device_Library.dir
+D:/bianceng_project/RM_project_H7/middle_chassis/LEG_chassis_LR/build/codex-task-check2/cmake/stm32cubemx/CMakeFiles/FreeRTOS.dir
+D:/bianceng_project/RM_project_H7/middle_chassis/LEG_chassis_LR/build/codex-task-check2/cmake/stm32cubemx/CMakeFiles/edit_cache.dir
+D:/bianceng_project/RM_project_H7/middle_chassis/LEG_chassis_LR/build/codex-task-check2/cmake/stm32cubemx/CMakeFiles/rebuild_cache.dir

@@ -1,0 +1,15 @@
+D:/bianceng_project/RM_project_H7/middle_chassis/LEG_chassis_LR/user/test/angle_test.c:31:16:angle_test_status_online	16	static
+D:/bianceng_project/RM_project_H7/middle_chassis/LEG_chassis_LR/user/test/angle_test.c:36:13:angle_test_apply_mapping	72	static
+D:/bianceng_project/RM_project_H7/middle_chassis/LEG_chassis_LR/user/test/angle_test.c:87:13:angle_test_send_zero_torque	8	static
+D:/bianceng_project/RM_project_H7/middle_chassis/LEG_chassis_LR/user/test/angle_test.c:101:13:angle_test_sign_test_output	16	static
+D:/bianceng_project/RM_project_H7/middle_chassis/LEG_chassis_LR/user/test/angle_test.c:151:16:angle_test_recover_right_motors	8	static
+D:/bianceng_project/RM_project_H7/middle_chassis/LEG_chassis_LR/user/test/angle_test.c:171:6:angle_test_sign_test_step	8	static
+D:/bianceng_project/RM_project_H7/middle_chassis/LEG_chassis_LR/user/test/angle_test.c:188:6:angle_test_init	8	static
+D:/bianceng_project/RM_project_H7/middle_chassis/LEG_chassis_LR/user/test/angle_test.c:225:9:angle_test_update	8	static
+D:/bianceng_project/RM_project_H7/middle_chassis/LEG_chassis_LR/user/test/angle_test.c:266:6:angle_test_step	8	static
+D:/bianceng_project/RM_project_H7/middle_chassis/LEG_chassis_LR/user/test/angle_test.c:273:13:angle_test_capture_direction_telemetry	4	static
+D:/bianceng_project/RM_project_H7/middle_chassis/LEG_chassis_LR/user/test/angle_test.c:315:13:angle_test_clear_direction_telemetry	4	static
+D:/bianceng_project/RM_project_H7/middle_chassis/LEG_chassis_LR/user/test/angle_test.c:326:6:angle_test_encoder_direction_step	16	static
+D:/bianceng_project/RM_project_H7/middle_chassis/LEG_chassis_LR/user/test/angle_test.c:356:6:angle_test_manual_wheel_ccw_step	8	static
+D:/bianceng_project/RM_project_H7/middle_chassis/LEG_chassis_LR/user/test/angle_test.c:361:6:angle_test_can_torque_sign_step	16	static
+D:/bianceng_project/RM_project_H7/middle_chassis/LEG_chassis_LR/user/test/angle_test.c:405:21:angle_test_get_measure_point	4	static

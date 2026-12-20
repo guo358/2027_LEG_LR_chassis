@@ -1,0 +1,4 @@
+D:/bianceng_project/RM_project_H7/middle_chassis/LEG_chassis_LR/Task/referee_system_task.c:21:6:referee_usart_task	16	static
+D:/bianceng_project/RM_project_H7/middle_chassis/LEG_chassis_LR/Task/referee_system_task.c:30:6:referee_pocket_solve	16	static
+D:/bianceng_project/RM_project_H7/middle_chassis/LEG_chassis_LR/Task/referee_system_task.c:50:6:My_UART10_IRQHandler	8	static
+D:/bianceng_project/RM_project_H7/middle_chassis/LEG_chassis_LR/Task/referee_system_task.c:77:6:referee_usart_init	8	static

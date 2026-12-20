@@ -1,0 +1,4 @@
+D:/bianceng_project/RM_project_H7/middle_chassis/LEG_chassis_LR/application/USART7_Receive.c:35:6:USART7_receive_init	8	static
+D:/bianceng_project/RM_project_H7/middle_chassis/LEG_chassis_LR/application/USART7_Receive.c:40:6:My_UART7_IRQHandler	8	static
+D:/bianceng_project/RM_project_H7/middle_chassis/LEG_chassis_LR/application/USART7_Receive.c:102:6:receive_data_solve	16	static
+D:/bianceng_project/RM_project_H7/middle_chassis/LEG_chassis_LR/application/USART7_Receive.c:109:6:user_send_data	8	static

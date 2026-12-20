@@ -1,0 +1,4 @@
+D:/bianceng_project/RM_project_H7/middle_chassis/LEG_chassis_LR/application/Image_Trans_Receive.c:14:6:ImageTransReceive_Init	8	static
+D:/bianceng_project/RM_project_H7/middle_chassis/LEG_chassis_LR/application/Image_Trans_Receive.c:21:6:My_UART1_IRQHandler	4	static
+D:/bianceng_project/RM_project_H7/middle_chassis/LEG_chassis_LR/application/Image_Trans_Receive.c:42:6:ImageTransReceive_SET	8	static
+D:/bianceng_project/RM_project_H7/middle_chassis/LEG_chassis_LR/application/Image_Trans_Receive.c:60:6:ImageTransReceive_Read	8	static

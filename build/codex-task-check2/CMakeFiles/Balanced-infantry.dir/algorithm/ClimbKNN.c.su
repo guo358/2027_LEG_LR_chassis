@@ -1,0 +1,5 @@
+D:/bianceng_project/RM_project_H7/middle_chassis/LEG_chassis_LR/algorithm/ClimbKNN.c:15:6:impact_detector_init	8	static
+D:/bianceng_project/RM_project_H7/middle_chassis/LEG_chassis_LR/algorithm/ClimbKNN.c:21:6:impact_detector_update	24	static
+D:/bianceng_project/RM_project_H7/middle_chassis/LEG_chassis_LR/algorithm/ClimbKNN.c:38:13:build_query_vector	32	static
+D:/bianceng_project/RM_project_H7/middle_chassis/LEG_chassis_LR/algorithm/ClimbKNN.c:46:7:impact_get_confidence	168	static
+D:/bianceng_project/RM_project_H7/middle_chassis/LEG_chassis_LR/algorithm/ClimbKNN.c:76:6:impact_is_detected	8	static

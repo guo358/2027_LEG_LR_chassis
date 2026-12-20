@@ -1,0 +1,5 @@
+D:/bianceng_project/RM_project_H7/middle_chassis/LEG_chassis_LR/Task/detect_task.c:64:6:detect_task	24	static
+D:/bianceng_project/RM_project_H7/middle_chassis/LEG_chassis_LR/Task/detect_task.c:160:8:toe_is_error	16	static
+D:/bianceng_project/RM_project_H7/middle_chassis/LEG_chassis_LR/Task/detect_task.c:170:6:detect_hook	24	static
+D:/bianceng_project/RM_project_H7/middle_chassis/LEG_chassis_LR/Task/detect_task.c:209:16:get_error_list_point	4	static
+D:/bianceng_project/RM_project_H7/middle_chassis/LEG_chassis_LR/Task/detect_task.c:215:13:detect_init	80	static

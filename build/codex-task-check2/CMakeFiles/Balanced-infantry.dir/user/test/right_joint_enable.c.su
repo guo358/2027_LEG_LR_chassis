@@ -1,0 +1,4 @@
+D:/bianceng_project/RM_project_H7/middle_chassis/LEG_chassis_LR/user/test/right_joint_enable.c:6:13:right_joint_send_control	64	static
+D:/bianceng_project/RM_project_H7/middle_chassis/LEG_chassis_LR/user/test/right_joint_enable.c:26:6:RightJoint_SendInit	16	static
+D:/bianceng_project/RM_project_H7/middle_chassis/LEG_chassis_LR/user/test/right_joint_enable.c:34:6:RightJoint_SendEnable	16	static
+D:/bianceng_project/RM_project_H7/middle_chassis/LEG_chassis_LR/user/test/right_joint_enable.c:42:6:RightJoint_AutoRecover	16	static

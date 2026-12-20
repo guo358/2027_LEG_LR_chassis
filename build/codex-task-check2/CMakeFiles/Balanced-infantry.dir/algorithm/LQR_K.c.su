@@ -1,0 +1,4 @@
+D:/bianceng_project/RM_project_H7/middle_chassis/LEG_chassis_LR/algorithm/LQR_K.c:20:19:rtIsNaN	16	static
+D:/bianceng_project/RM_project_H7/middle_chassis/LEG_chassis_LR/algorithm/LQR_K.c:25:18:rtIsInf	16	static
+D:/bianceng_project/RM_project_H7/middle_chassis/LEG_chassis_LR/algorithm/LQR_K.c:39:15:rt_powd_snf	40	static
+D:/bianceng_project/RM_project_H7/middle_chassis/LEG_chassis_LR/algorithm/LQR_K.c:135:6:LQR_K	40	static

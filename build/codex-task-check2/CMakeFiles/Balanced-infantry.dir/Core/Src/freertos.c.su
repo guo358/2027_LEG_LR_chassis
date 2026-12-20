@@ -1,0 +1,9 @@
+D:/bianceng_project/RM_project_H7/middle_chassis/LEG_chassis_LR/Core/Src/freertos.c:135:6:MX_FREERTOS_Init	8	static
+D:/bianceng_project/RM_project_H7/middle_chassis/LEG_chassis_LR/Core/Src/freertos.c:202:13:StartDefaultTask	16	static
+D:/bianceng_project/RM_project_H7/middle_chassis/LEG_chassis_LR/Core/Src/freertos.c:220:13:detect_task	16	static
+D:/bianceng_project/RM_project_H7/middle_chassis/LEG_chassis_LR/Core/Src/freertos.c:238:13:chassis_task	16	static
+D:/bianceng_project/RM_project_H7/middle_chassis/LEG_chassis_LR/Core/Src/freertos.c:256:13:INS_task	16	static
+D:/bianceng_project/RM_project_H7/middle_chassis/LEG_chassis_LR/Core/Src/freertos.c:274:13:send_task	16	static
+D:/bianceng_project/RM_project_H7/middle_chassis/LEG_chassis_LR/Core/Src/freertos.c:292:13:referee_usart_task	16	static
+D:/bianceng_project/RM_project_H7/middle_chassis/LEG_chassis_LR/Core/Src/freertos.c:310:13:usbsend_task	16	static
+D:/bianceng_project/RM_project_H7/middle_chassis/LEG_chassis_LR/Core/Src/freertos.c:328:13:test_task	16	static
