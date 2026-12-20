@@ -161,9 +161,7 @@ void MX_FREERTOS_Init(void) {
   detectTaskHandle = osThreadNew(detect_task, NULL, &detectTask_attributes);
 
   /* creation of chassisTask */
-#if !ONE_LEG_TEST_ENABLE
   chassisTaskHandle = osThreadNew(chassis_task, NULL, &chassisTask_attributes);
-#endif
 
   /* creation of imuTask */
   imuTaskHandle = osThreadNew(INS_task, NULL, &imuTask_attributes);
@@ -178,9 +176,7 @@ void MX_FREERTOS_Init(void) {
   USB_TaskHandle = osThreadNew(usbsend_task, NULL, &USB_Task_attributes);
 
   /* creation of test_TASK */
-#if ONE_LEG_TEST_ENABLE
   test_TASKHandle = osThreadNew(test_task, NULL, &test_TASK_attributes);
-#endif
 
   /* USER CODE BEGIN RTOS_THREADS */
   /* add threads, ... */

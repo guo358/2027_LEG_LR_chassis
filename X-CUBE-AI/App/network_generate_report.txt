@@ -1,0 +1,218 @@
+ST Edge AI Core v2.2.0-20266 2adc00962
+Created date          : 2026-12-20 09:55:49
+Parameters            : generate --target stm32h7 --name network -m D:/bianceng_project/RM_project_H7/middle_chassis/LEG_chassis_LR/modol/wheel_leg_ai_delivery/01_model/policy.onnx --compression none --verbosity 1 --workspace C:/Users/GZX/AppData/Local/Temp/mxAI_workspace503806873170012059832337333057022 --output C:/Users/GZX/.stm32cubemx/network_output
+
+Exec/report summary (generate)
+------------------------------------------------------------------------------------------------------------------------------------------
+model file         :   D:\bianceng_project\RM_project_H7\middle_chassis\LEG_chassis_LR\modol\wheel_leg_ai_delivery\01_model\policy.onnx   
+type               :   onnx                                                                                                               
+c_name             :   network                                                                                                            
+compression        :   none                                                                                                               
+options            :   allocate-inputs, allocate-outputs                                                                                  
+optimization       :   balanced                                                                                                           
+target/series      :   stm32h7                                                                                                            
+workspace dir      :   C:\Users\GZX\AppData\Local\Temp\mxAI_workspace503806873170012059832337333057022                                    
+output dir         :   C:\Users\GZX\.stm32cubemx\network_output                                                                           
+model_fmt          :   float                                                                                                              
+model_name         :   policy                                                                                                             
+model_hash         :   0x1f013fd62ed3aacbca7edbc89bc0d51c                                                                                 
+params #           :   50,758 items (198.27 KiB)                                                                                          
+------------------------------------------------------------------------------------------------------------------------------------------
+input 1/1          :   'observation', f32(1x35), 140 Bytes, activations                                                                   
+output 1/1         :   'raw_action', f32(1x6), 24 Bytes, activations                                                                      
+macc               :   55,686                                                                                                             
+weights (ro)       :   203,032 B (198.27 KiB) (1 segment)                                                                                 
+activations (rw)   :   1,536 B (1.50 KiB) (1 segment) *                                                                                   
+ram (total)        :   1,536 B (1.50 KiB) = 1,536 + 0 + 0                                                                                 
+------------------------------------------------------------------------------------------------------------------------------------------
+(*) 'input'/'output' buffers are allocated in the activations buffer
+
+Model name - policy
+------ ------------------------------------- --------------- ---------------- -------- ------------------ --- ----------------- ------------------ ------------------ 
+m_id   layer (type,original)                 oshape          param/size           macc       connected to   | c_size            c_macc             c_type             
+------ ------------------------------------- --------------- ---------------- -------- ------------------ --- ----------------- ------------------ ------------------ 
+1      node_0.weight (Placeholder, Gemm)     [b:256,c:35]    8,960/35,840                                   | +1,024(+2.9%)     +9,216(+100.0%)    Dense_[0]          
+       node_0.bias (Placeholder, Gemm)       [b:256]         256/1,024                                      | -1,024(-100.0%)                      
+------ ------------------------------------- --------------- ---------------- -------- ------------------ --- ----------------- ------------------ ------------------ 
+3      node_2.weight (Placeholder, Gemm)     [b:128,c:256]   32,768/131,072                                 | +512(+0.4%)       +32,896(+100.0%)   Dense_[2]          
+       node_2.bias (Placeholder, Gemm)       [b:128]         128/512                                        | -512(-100.0%)                        
+------ ------------------------------------- --------------- ---------------- -------- ------------------ --- ----------------- ------------------ ------------------ 
+5      node_4.weight (Placeholder, Gemm)     [b:64,c:128]    8,192/32,768                                   | +256(+0.8%)       +8,256(+100.0%)    Dense_[4]          
+       node_4.bias (Placeholder, Gemm)       [b:64]          64/256                                         | -256(-100.0%)                        
+------ ------------------------------------- --------------- ---------------- -------- ------------------ --- ----------------- ------------------ ------------------ 
+7      node_6.weight (Placeholder, Gemm)     [b:6,c:64]      384/1,536                                      | +24(+1.6%)        +390(+100.0%)      Dense_[o][6]       
+       node_6.bias (Placeholder, Gemm)       [b:6]           6/24                                           | -24(-100.0%)                         
+------ ------------------------------------- --------------- ---------------- -------- ------------------ --- ----------------- ------------------ ------------------ 
+0      observation (Input, )                 [b:1,c:35]                                                     |                                      
+------ ------------------------------------- --------------- ---------------- -------- ------------------ --- ----------------- ------------------ ------------------ 
+1      _0_Gemm_output_0 (Gemm, Gemm)         [b:1,c:256]                         9,216        observation   |                   -9,216(-100.0%)    
+                                                                                            node_0.weight   | 
+                                                                                              node_0.bias   | 
+------ ------------------------------------- --------------- ---------------- -------- ------------------ --- ----------------- ------------------ ------------------ 
+2      _1_Elu_output_0 (Nonlinearity, Elu)   [b:1,c:256]                         3,072   _0_Gemm_output_0   |                   -256(-8.3%)        Nonlinearity_[1]   
+------ ------------------------------------- --------------- ---------------- -------- ------------------ --- ----------------- ------------------ ------------------ 
+3      _2_Gemm_output_0 (Gemm, Gemm)         [b:1,c:128]                        32,896    _1_Elu_output_0   |                   -32,896(-100.0%)   
+                                                                                            node_2.weight   | 
+                                                                                              node_2.bias   | 
+------ ------------------------------------- --------------- ---------------- -------- ------------------ --- ----------------- ------------------ ------------------ 
+4      _3_Elu_output_0 (Nonlinearity, Elu)   [b:1,c:128]                         1,536   _2_Gemm_output_0   |                   -128(-8.3%)        Nonlinearity_[3]   
+------ ------------------------------------- --------------- ---------------- -------- ------------------ --- ----------------- ------------------ ------------------ 
+5      _4_Gemm_output_0 (Gemm, Gemm)         [b:1,c:64]                          8,256    _3_Elu_output_0   |                   -8,256(-100.0%)    
+                                                                                            node_4.weight   | 
+                                                                                              node_4.bias   | 
+------ ------------------------------------- --------------- ---------------- -------- ------------------ --- ----------------- ------------------ ------------------ 
+6      _5_Elu_output_0 (Nonlinearity, Elu)   [b:1,c:64]                            768   _4_Gemm_output_0   |                   -64(-8.3%)         Nonlinearity_[5]   
+------ ------------------------------------- --------------- ---------------- -------- ------------------ --- ----------------- ------------------ ------------------ 
+7      raw_action (Gemm, Gemm)               [b:1,c:6]                             390    _5_Elu_output_0   |                   -390(-100.0%)      
+                                                                                            node_6.weight   | 
+                                                                                              node_6.bias   | 
+------ ------------------------------------- --------------- ---------------- -------- ------------------ --- ----------------- ------------------ ------------------ 
+model/c-model: macc=56,134/55,686 -448(-0.8%) weights=203,032/203,032  activations=--/1,536 io=--/0
+
+
+
+Generated C-graph summary
+------------------------------------------------------------------------------------------------------------------------
+model name            : policy
+c-name                : network
+c-node #              : 7
+c-array #             : 16
+activations size      : 1536 (1 segment)
+weights size          : 203032 (1 segment)
+macc                  : 55686
+inputs                : ['observation_output']
+outputs               : ['raw_action_output']
+
+C-Arrays (16)
+------ -------------------------- -------------- ------------------------- ------------- --------- 
+c_id   name (*_array)             item/size      domain/mem-pool           c-type        comment   
+------ -------------------------- -------------- ------------------------- ------------- --------- 
+0      _0_Gemm_output_0_bias      256/1024       weights/weights           const float             
+1      _0_Gemm_output_0_output    256/1024       activations/**default**   float                   
+2      _0_Gemm_output_0_weights   8960/35840     weights/weights           const float             
+3      _1_Elu_output_0_output     256/1024       activations/**default**   float                   
+4      _2_Gemm_output_0_bias      128/512        weights/weights           const float             
+5      _2_Gemm_output_0_output    128/512        activations/**default**   float                   
+6      _2_Gemm_output_0_weights   32768/131072   weights/weights           const float             
+7      _3_Elu_output_0_output     128/512        activations/**default**   float                   
+8      _4_Gemm_output_0_bias      64/256         weights/weights           const float             
+9      _4_Gemm_output_0_output    64/256         activations/**default**   float                   
+10     _4_Gemm_output_0_weights   8192/32768     weights/weights           const float             
+11     _5_Elu_output_0_output     64/256         activations/**default**   float                   
+12     observation_output         35/140         activations/**default**   float         /input    
+13     raw_action_bias            6/24           weights/weights           const float             
+14     raw_action_output          6/24           activations/**default**   float         /output   
+15     raw_action_weights         384/1536       weights/weights           const float             
+------ -------------------------- -------------- ------------------------- ------------- --------- 
+
+C-Layers (7)
+------ ------------------ ---- --------------- ------- -------- ----------------------------- ------------------ 
+c_id   name (*_layer)     id   layer_type      macc    rom      tensors                       shape (array id)   
+------ ------------------ ---- --------------- ------- -------- ----------------------------- ------------------ 
+0      _0_Gemm_output_0   1    Dense           9216    36864    I: observation_output         f32(1x35) (12)     
+                                                                W: _0_Gemm_output_0_weights   f32(256x35) (2)    
+                                                                W: _0_Gemm_output_0_bias      f32(256) (0)       
+                                                                O: _0_Gemm_output_0_output    f32(1x256) (1)     
+------ ------------------ ---- --------------- ------- -------- ----------------------------- ------------------ 
+1      _1_Elu_output_0    2    Nonlinearity    2816    0        I: _0_Gemm_output_0_output    f32(1x256) (1)     
+                                                                O: _1_Elu_output_0_output     f32(1x256) (3)     
+------ ------------------ ---- --------------- ------- -------- ----------------------------- ------------------ 
+2      _2_Gemm_output_0   3    Dense           32896   131584   I: _1_Elu_output_0_output     f32(1x256) (3)     
+                                                                W: _2_Gemm_output_0_weights   f32(128x256) (6)   
+                                                                W: _2_Gemm_output_0_bias      f32(128) (4)       
+                                                                O: _2_Gemm_output_0_output    f32(1x128) (5)     
+------ ------------------ ---- --------------- ------- -------- ----------------------------- ------------------ 
+3      _3_Elu_output_0    4    Nonlinearity    1408    0        I: _2_Gemm_output_0_output    f32(1x128) (5)     
+                                                                O: _3_Elu_output_0_output     f32(1x128) (7)     
+------ ------------------ ---- --------------- ------- -------- ----------------------------- ------------------ 
+4      _4_Gemm_output_0   5    Dense           8256    33024    I: _3_Elu_output_0_output     f32(1x128) (7)     
+                                                                W: _4_Gemm_output_0_weights   f32(64x128) (10)   
+                                                                W: _4_Gemm_output_0_bias      f32(64) (8)        
+                                                                O: _4_Gemm_output_0_output    f32(1x64) (9)      
+------ ------------------ ---- --------------- ------- -------- ----------------------------- ------------------ 
+5      _5_Elu_output_0    6    Nonlinearity    704     0        I: _4_Gemm_output_0_output    f32(1x64) (9)      
+                                                                O: _5_Elu_output_0_output     f32(1x64) (11)     
+------ ------------------ ---- --------------- ------- -------- ----------------------------- ------------------ 
+6      raw_action         7    Dense           390     1560     I: _5_Elu_output_0_output     f32(1x64) (11)     
+                                                                W: raw_action_weights         f32(6x64) (15)     
+                                                                W: raw_action_bias            f32(6) (13)        
+                                                                O: raw_action_output          f32(1x6) (14)      
+------ ------------------ ---- --------------- ------- -------- ----------------------------- ------------------ 
+
+
+
+Number of operations per c-layer
+------- ------ -------------------------------- -------- -------------- 
+c_id    m_id   name (type)                           #op           type 
+------- ------ -------------------------------- -------- -------------- 
+0       1      _0_Gemm_output_0 (Dense)            9,216   smul_f32_f32 
+1       2      _1_Elu_output_0 (Nonlinearity)      2,816     op_f32_f32 
+2       3      _2_Gemm_output_0 (Dense)           32,896   smul_f32_f32 
+3       4      _3_Elu_output_0 (Nonlinearity)      1,408     op_f32_f32 
+4       5      _4_Gemm_output_0 (Dense)            8,256   smul_f32_f32 
+5       6      _5_Elu_output_0 (Nonlinearity)        704     op_f32_f32 
+6       7      raw_action (Dense)                    390   smul_f32_f32 
+------- ------ -------------------------------- -------- -------------- 
+total                                             55,686 
+
+Number of operation types
+---------------- -------- ----------- 
+operation type          #           % 
+---------------- -------- ----------- 
+smul_f32_f32       50,758       91.2% 
+op_f32_f32          4,928        8.8% 
+
+Complexity report (model)
+------ ----------------- ------------------------- ------------------------- ------ 
+m_id   name              c_macc                    c_rom                     c_id   
+------ ----------------- ------------------------- ------------------------- ------ 
+1      node_0.weight     |||||             16.5%   |||||             18.2%   [0]    
+3      node_2.weight     ||||||||||||||||  59.1%   ||||||||||||||||  64.8%   [2]    
+5      node_4.weight     ||||              14.8%   ||||              16.3%   [4]    
+7      node_6.weight     |                  0.7%   |                  0.8%   [6]    
+2      _1_Elu_output_0   ||                 5.1%   |                  0.0%   [1]    
+4      _3_Elu_output_0   |                  2.5%   |                  0.0%   [3]    
+6      _5_Elu_output_0   |                  1.3%   |                  0.0%   [5]    
+------ ----------------- ------------------------- ------------------------- ------ 
+macc=55,686 weights=203,032 act=1,536 ram_io=0
+ 
+ Requested memory size by section - "stm32h7" target
+ ------------------------------ ------- --------- ------- ------- 
+ module                            text    rodata    data     bss 
+ ------------------------------ ------- --------- ------- ------- 
+ NetworkRuntime1020_CM7_GCC.a     6,924         0       0       0 
+ network.o                          600       116   2,068     152 
+ network_data.o                      48        16      88       0 
+ lib (toolchain)*                   324       328       0       0 
+ ------------------------------ ------- --------- ------- ------- 
+ RT total**                       7,896       460   2,156     152 
+ ------------------------------ ------- --------- ------- ------- 
+ weights                              0   203,032       0       0 
+ activations                          0         0       0   1,536 
+ io                                   0         0       0       0 
+ ------------------------------ ------- --------- ------- ------- 
+ TOTAL                            7,896   203,492   2,156   1,688 
+ ------------------------------ ------- --------- ------- ------- 
+ *  toolchain objects (libm/libgcc*)
+ ** RT AI runtime objects (kernels+infrastructure)
+  
+  Summary - "stm32h7" target
+  --------------------------------------------------
+               FLASH (ro)     %*   RAM (rw)       % 
+  --------------------------------------------------
+  RT total         10,512   4.9%      2,308   60.0% 
+  --------------------------------------------------
+  TOTAL           213,544             3,844         
+  --------------------------------------------------
+  *  rt/total
+
+
+Generated files (7)
+---------------------------------------------------------------- 
+C:\Users\GZX\.stm32cubemx\network_output\network_data_params.h   
+C:\Users\GZX\.stm32cubemx\network_output\network_data_params.c   
+C:\Users\GZX\.stm32cubemx\network_output\network_data.h          
+C:\Users\GZX\.stm32cubemx\network_output\network_data.c          
+C:\Users\GZX\.stm32cubemx\network_output\network_config.h        
+C:\Users\GZX\.stm32cubemx\network_output\network.h               
+C:\Users\GZX\.stm32cubemx\network_output\network.c               
