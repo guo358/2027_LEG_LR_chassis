@@ -29,6 +29,7 @@ typedef struct {
 extern volatile chassis_control_timing_t g_chassis_control_timing;
 void chassis_control_cycle_begin(void);
 void chassis_control_run(void (*legacy_control)(void));
+void chassis_control_set_owner(chassis_owner_t owner);
 void chassis_control_capture(const chassis_move_t *move);
 void chassis_control_publish(const chassis_move_t *move);
 uint8_t chassis_control_get_state(chassis_state_snapshot_t *out);

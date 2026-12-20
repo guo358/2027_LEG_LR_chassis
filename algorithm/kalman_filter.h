@@ -15,7 +15,6 @@
 
 // cortex-m4 DSP lib
 /*
-#define __CC_ARM    // Keil
 #define ARM_MATH_CM4
 #define ARM_MATH_MATRIX_CHECK
 #define ARM_MATH_ROUNDING
