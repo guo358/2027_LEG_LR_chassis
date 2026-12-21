@@ -65,9 +65,9 @@ int main(void){int inverse_success=0;feedback_t f[4]={{.Speed=0.1f},{.Speed=-0.2
   chassis_move.chassis_climb_stage=i%3;chassis_move.ChassisClimbFallDownTime=i%25;TwoBoardControlGimbal.legL_mode=i%4;
   if((i%4)==1 && chassis_move.Left_Leg.model.valid && chassis_move.Right_Leg.model.valid){
     rm26_leg_pose_t pose;float dl,dt;
-    if(rm26_leg_solve(&chassis_move.Right_Leg.model,1.685168f,-0.580796f,0,0,&pose,&dl,&dt)==RM26_LEG_OK){
-      chassis_move.Left_Leg.hip_q2=chassis_move.Right_Leg.hip_q2=1.685168f;
-      chassis_move.Left_Leg.hip_q1=chassis_move.Right_Leg.hip_q1=-0.580796f;
+    if(rm26_leg_solve(&chassis_move.Right_Leg.model,1.701571f,-0.453002f,0,0,&pose,&dl,&dt)==RM26_LEG_OK){
+      chassis_move.Left_Leg.hip_q2=chassis_move.Right_Leg.hip_q2=1.701571f;
+      chassis_move.Left_Leg.hip_q1=chassis_move.Right_Leg.hip_q1=-0.453002f;
       chassis_move.Left_Leg.leg_L_set=chassis_move.Right_Leg.leg_L_set=pose.length;
       chassis_move.Left_Leg.leg_phi0_set=chassis_move.Right_Leg.leg_phi0_set=pose.theta;
     }

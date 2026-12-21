@@ -1,10 +1,10 @@
 /**
   ****************************(C) COPYRIGHT 2019 DJI****************************
   * @file       remote_control.c/h
-  * @brief      Ò£¿ØÆ÷´¦Àí£¬Ò£¿ØÆ÷ÊÇÍ¨¹ýÀàËÆSBUSµÄÐ­Òé´«Êä£¬ÀûÓÃDMA´«Êä·½Ê½½ÚÔ¼CPU
-  *             ×ÊÔ´£¬ÀûÓÃ´®¿Ú¿ÕÏÐÖÐ¶ÏÀ´À­Æð´¦Àíº¯Êý£¬Í¬Ê±Ìá¹©Ò»Ð©µôÏßÖØÆôDMA£¬´®¿Ú
-  *             µÄ·½Ê½±£Ö¤ÈÈ²å°ÎµÄÎÈ¶¨ÐÔ¡£
-  * @note       ¸ÃÈÎÎñÊÇÍ¨¹ý´®¿ÚÖÐ¶ÏÆô¶¯£¬²»ÊÇfreeRTOSÈÎÎñ
+  * @brief      é¥æŽ§å™¨å¤„ç†ï¼Œé¥æŽ§å™¨æ˜¯é€šè¿‡ç±»ä¼¼SBUSçš„åè®®ä¼ è¾“ï¼Œåˆ©ç”¨DMAä¼ è¾“æ–¹å¼èŠ‚çº¦CPU
+  *             èµ„æºï¼Œåˆ©ç”¨ä¸²å£ç©ºé—²ä¸­æ–­æ¥æ‹‰èµ·å¤„ç†å‡½æ•°ï¼ŒåŒæ—¶æä¾›ä¸€äº›æŽ‰çº¿é‡å¯DMAï¼Œä¸²å£
+  *             çš„æ–¹å¼ä¿è¯çƒ­æ’æ‹”çš„ç¨³å®šæ€§ã€‚
+  * @note       è¯¥ä»»åŠ¡æ˜¯é€šè¿‡ä¸²å£ä¸­æ–­å¯åŠ¨ï¼Œä¸æ˜¯freeRTOSä»»åŠ¡
   * @history
   *  Version    Date            Author          Modification
   *  V1.0.0     Dec-26-2018     RM              1. done
@@ -26,7 +26,7 @@
 #include "Image_Trans_Receive.h"
 #include "usart.h"
 
-//Ò£¿ØÆ÷³ö´íÊý¾ÝÉÏÏÞ
+//é¥æŽ§å™¨å‡ºé”™æ•°æ®ä¸Šé™
 #define RC_CHANNAL_ERROR_VALUE 700
 
 #include "CAN_receive.h"
@@ -34,25 +34,25 @@ extern TwoBoardControlGimbal_t TwoBoardControlGimbal;
 
 
 void My_UART5_IRQHandler(void);
-//È¡Õýº¯Êý
+//å–æ­£å‡½æ•°
 static int16_t RC_abs(int16_t value);
 
 /**
- * @brief          Ò£¿ØÆ÷Ð­Òé½âÎö
- * @param[in]      sbus_buf: Ô­ÉúÊý¾ÝÖ¸Õë
- * @param[out]     rc_ctrl: Ò£¿ØÆ÷Êý¾ÝÖ¸
+ * @brief          é¥æŽ§å™¨åè®®è§£æž
+ * @param[in]      sbus_buf: åŽŸç”Ÿæ•°æ®æŒ‡é’ˆ
+ * @param[out]     rc_ctrl: é¥æŽ§å™¨æ•°æ®æŒ‡
  * @retval         none
  */
 static void sbus_to_rc(volatile const uint8_t *sbus_buf, RC_ctrl_t *rc_ctrl);
 
 // remote control data
-//Ò£¿ØÆ÷¿ØÖÆ±äÁ¿
+//é¥æŽ§å™¨æŽ§åˆ¶å˜é‡
 RC_ctrl_t rc_ctrl;
-//½ÓÊÕÔ­Ê¼Êý¾Ý£¬Îª18¸ö×Ö½Ú£¬¸øÁË36¸ö×Ö½Ú³¤¶È£¬·ÀÖ¹DMA´«ÊäÔ½½ç
+//æŽ¥æ”¶åŽŸå§‹æ•°æ®ï¼Œä¸º18ä¸ªå­—èŠ‚ï¼Œç»™äº†36ä¸ªå­—èŠ‚é•¿åº¦ï¼Œé˜²æ­¢DMAä¼ è¾“è¶Šç•Œ
 __attribute__((section (".AXI_SRAM"))) uint8_t sbus_rx_buf[2][SBUS_RX_BUF_NUM];
 
 /**
- * @brief          Ò£¿ØÆ÷³õÊ¼»¯
+ * @brief          é¥æŽ§å™¨åˆå§‹åŒ–
  * @param[in]      none
  * @retval         none
  */
@@ -61,10 +61,10 @@ void remote_control_init(void)
     RC_Init(sbus_rx_buf[0], sbus_rx_buf[1], SBUS_RX_BUF_NUM);
 }
 
-//ÅÐ¶ÏÒ£¿ØÆ÷Êý¾ÝÊÇ·ñ³ö´í£¬
+//åˆ¤æ–­é¥æŽ§å™¨æ•°æ®æ˜¯å¦å‡ºé”™ï¼Œ
 bool_t RC_data_is_error(void)
 {
-    //Ê¹ÓÃÁËgo toÓï¾ä ·½±ã³ö´íÍ³Ò»´¦ÀíÒ£¿ØÆ÷±äÁ¿Êý¾Ý¹éÁã
+    //ä½¿ç”¨äº†go toè¯­å¥ æ–¹ä¾¿å‡ºé”™ç»Ÿä¸€å¤„ç†é¥æŽ§å™¨å˜é‡æ•°æ®å½’é›¶
     if (RC_abs(rc_ctrl.rc.ch[0]) > RC_CHANNAL_ERROR_VALUE)
     {
         goto error;
@@ -120,7 +120,7 @@ void slove_data_error(void)
 
 void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart, uint16_t Size)    
 { 
-	if(huart->RxEventType == HAL_UART_RXEVENT_IDLE || huart->RxEventType == HAL_UART_RXEVENT_TC)//·ÀÖ¹DMA½ÓÊÕ¹ý°ëÊÂ¼þµÄ¸ÉÈÅ
+	if(huart->RxEventType == HAL_UART_RXEVENT_IDLE || huart->RxEventType == HAL_UART_RXEVENT_TC)//é˜²æ­¢DMAæŽ¥æ”¶è¿‡åŠäº‹ä»¶çš„å¹²æ‰°
 	{
 		if(huart==&huart1)
 		{
@@ -142,7 +142,7 @@ void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart, uint16_t Size)
 	}
 }
 
-//´®¿ÚÖÐ¶Ï
+//ä¸²å£ä¸­æ–­
 void My_UART5_IRQHandler(void)
 {
         static uint16_t this_time_rx_len = 0;
@@ -151,29 +151,29 @@ void My_UART5_IRQHandler(void)
             /* Current memory buffer used is Memory 0 */
 
             // disable DMA
-            //Ê§Ð§DMA
+            //å¤±æ•ˆDMA
             __HAL_DMA_DISABLE(&hdma_uart5_rx);
 
             // get receive data length, length = set_data_length - remain_length
-            //»ñÈ¡½ÓÊÕÊý¾Ý³¤¶È,³¤¶È = Éè¶¨³¤¶È - Ê£Óà³¤¶È
+            //èŽ·å–æŽ¥æ”¶æ•°æ®é•¿åº¦,é•¿åº¦ = è®¾å®šé•¿åº¦ - å‰©ä½™é•¿åº¦
             this_time_rx_len = SBUS_RX_BUF_NUM - ((DMA_Stream_TypeDef *)hdma_uart5_rx.Instance)->NDTR;
 
             // reset set_data_lenght
-            //ÖØÐÂÉè¶¨Êý¾Ý³¤¶È
+            //é‡æ–°è®¾å®šæ•°æ®é•¿åº¦
             ((DMA_Stream_TypeDef *)hdma_uart5_rx.Instance)->NDTR = SBUS_RX_BUF_NUM;
 
             // set memory buffer 1
-            //Éè¶¨»º³åÇø1
+            //è®¾å®šç¼“å†²åŒº1
             ((DMA_Stream_TypeDef *)hdma_uart5_rx.Instance)->CR |= DMA_SxCR_CT;
 
             // enable DMA
-            //Ê¹ÄÜDMA
+            //ä½¿èƒ½DMA
             __HAL_DMA_ENABLE(&hdma_uart5_rx);
 
             if (this_time_rx_len == RC_FRAME_LENGTH)
             {
                 sbus_to_rc(sbus_rx_buf[0], &rc_ctrl);
-                //¼ÇÂ¼Êý¾Ý½ÓÊÕÊ±¼ä
+                //è®°å½•æ•°æ®æŽ¥æ”¶æ—¶é—´
                 detect_hook(DBUS_TOE);
             }
         }
@@ -181,36 +181,36 @@ void My_UART5_IRQHandler(void)
         {
             /* Current memory buffer used is Memory 1 */
             // disable DMA
-            //Ê§Ð§DMA
+            //å¤±æ•ˆDMA
             __HAL_DMA_DISABLE(&hdma_uart5_rx);
 
             // get receive data length, length = set_data_length - remain_length
-            //»ñÈ¡½ÓÊÕÊý¾Ý³¤¶È,³¤¶È = Éè¶¨³¤¶È - Ê£Óà³¤¶È
+            //èŽ·å–æŽ¥æ”¶æ•°æ®é•¿åº¦,é•¿åº¦ = è®¾å®šé•¿åº¦ - å‰©ä½™é•¿åº¦
             this_time_rx_len = SBUS_RX_BUF_NUM - ((DMA_Stream_TypeDef *)hdma_uart5_rx.Instance)->NDTR;
 
             // reset set_data_lenght
-            //ÖØÐÂÉè¶¨Êý¾Ý³¤¶È
+            //é‡æ–°è®¾å®šæ•°æ®é•¿åº¦
             ((DMA_Stream_TypeDef *)hdma_uart5_rx.Instance)->NDTR = SBUS_RX_BUF_NUM;
 
             // set memory buffer 0
-            //Éè¶¨»º³åÇø0
+            //è®¾å®šç¼“å†²åŒº0
             ((DMA_Stream_TypeDef *)hdma_uart5_rx.Instance)->CR &= ~(DMA_SxCR_CT);
 
             // enable DMA
-            //Ê¹ÄÜDMA
+            //ä½¿èƒ½DMA
             __HAL_DMA_ENABLE(&hdma_uart5_rx);
 
             if (this_time_rx_len == RC_FRAME_LENGTH)
             {
-                //´¦ÀíÒ£¿ØÆ÷Êý¾Ý
+                //å¤„ç†é¥æŽ§å™¨æ•°æ®
                 sbus_to_rc(sbus_rx_buf[1], &rc_ctrl);
-                //¼ÇÂ¼Êý¾Ý½ÓÊÕÊ±¼ä
+                //è®°å½•æ•°æ®æŽ¥æ”¶æ—¶é—´
                 detect_hook(DBUS_TOE);
             }
         }
 }
 
-//È¡Õýº¯Êý
+//å–æ­£å‡½æ•°
 static int16_t RC_abs(int16_t value)
 {
     if (value > 0)
@@ -224,9 +224,9 @@ static int16_t RC_abs(int16_t value)
 }
 
 /**
- * @brief          Ò£¿ØÆ÷Ð­Òé½âÎö
- * @param[in]      sbus_buf: Ô­ÉúÊý¾ÝÖ¸Õë
- * @param[out]     rc_ctrl: Ò£¿ØÆ÷Êý¾ÝÖ¸
+ * @brief          é¥æŽ§å™¨åè®®è§£æž
+ * @param[in]      sbus_buf: åŽŸç”Ÿæ•°æ®æŒ‡é’ˆ
+ * @param[out]     rc_ctrl: é¥æŽ§å™¨æ•°æ®æŒ‡
  * @retval         none
  */
 
@@ -242,7 +242,7 @@ static int16_t RC_abs(int16_t value)
         }                                                \
     }
 
-//ÕâÊÇºóÃæË«°åÍ¨ÐÅºó£¬²»µÃ²»µ¥°åÊ±²ådr16ÓÃ¸Ãº¯ÊýÊ¹µÃ²»ÓÃË«°å
+//è¿™æ˜¯åŽé¢åŒæ¿é€šä¿¡åŽï¼Œä¸å¾—ä¸å•æ¿æ—¶æ’dr16ç”¨è¯¥å‡½æ•°ä½¿å¾—ä¸ç”¨åŒæ¿
 static void sbus_to_rc(volatile const uint8_t *sbus_buf, RC_ctrl_t *rc_ctrl)
 {
     if (sbus_buf == NULL || rc_ctrl == NULL)
@@ -279,7 +279,7 @@ static void sbus_to_rc(volatile const uint8_t *sbus_buf, RC_ctrl_t *rc_ctrl)
 		rc_deadband_limit(rc_ctrl->rc.ch[0], yaw_channel, RC_DEADBAND);
 		TwoBoardControlGimbal.relative_angle_yaw=-yaw_channel/660.0f*5.0f*0.6f;
 		
-		rc_deadband_limit(rc_ctrl->rc.ch[4], L_channel, RC_DEADBAND);//¸øchannelËÀÇøÏÞÖÆ£¬ÓÐÐ©Ò£¿ØÆ÷µÄchannelÄ¬ÈÏÖµ¿ÉÄÜ²»Îª0
+		rc_deadband_limit(rc_ctrl->rc.ch[4], L_channel, RC_DEADBAND);//ç»™channelæ­»åŒºé™åˆ¶ï¼Œæœ‰äº›é¥æŽ§å™¨çš„channelé»˜è®¤å€¼å¯èƒ½ä¸ä¸º0
 		if(L_channel>400)
 		{
 		TwoBoardControlGimbal.legL_mode=2;

@@ -4,7 +4,7 @@
 #include <string.h>
 
 #include "chassis_task.h"
-extern chassis_move_t chassis_move;//µ×ÅÌÔË¶¯Êı¾İ
+extern chassis_move_t chassis_move;//åº•ç›˜è¿åŠ¨æ•°æ®
 
 extern FDCAN_HandleTypeDef hfdcan1;
 extern FDCAN_HandleTypeDef hfdcan2;
@@ -20,7 +20,7 @@ SuperCap_t SuperCap;
 static void Calc_Motor_Angle(motor_measure_t *motor);
 static float DM_J8009_uint_to_float(int x,float x_min,float x_max,int bits);
 
-// hal¿âCAN»Øµ÷º¯Êı,½ÓÊÕµç»úÊı¾İ
+// halåº“CANå›è°ƒå‡½æ•°,æ¥æ”¶ç”µæœºæ•°æ®
 void HAL_FDCAN_RxFifo0Callback(FDCAN_HandleTypeDef *hfdcan, uint32_t RxFifo0ITs)
 {
 	FDCAN_RxHeaderTypeDef rx_header;
@@ -29,7 +29,7 @@ void HAL_FDCAN_RxFifo0Callback(FDCAN_HandleTypeDef *hfdcan, uint32_t RxFifo0ITs)
 	HAL_FDCAN_GetRxMessage(hfdcan, FDCAN_RX_FIFO0, &rx_header, rx_data);	
 	switch (rx_header.Identifier)
 	{
-		case 0x201: //×óÂÖ
+		case 0x201: //å·¦è½®
 		{
 			motor_chassis[0].last_ecd=motor_chassis[0].ecd;
 			motor_chassis[0].temperate=rx_data[6];
@@ -43,7 +43,7 @@ void HAL_FDCAN_RxFifo0Callback(FDCAN_HandleTypeDef *hfdcan, uint32_t RxFifo0ITs)
 			detect_hook(CHASSIS_MOTOR1_TOE);
 			break;
 		}
-		case 0x202: //ÓÒÂÖ
+		case 0x202: //å³è½®
 		{
 			motor_chassis[1].last_ecd=motor_chassis[1].ecd;
 			motor_chassis[1].temperate=rx_data[6];
@@ -57,7 +57,7 @@ void HAL_FDCAN_RxFifo0Callback(FDCAN_HandleTypeDef *hfdcan, uint32_t RxFifo0ITs)
 			detect_hook(CHASSIS_MOTOR2_TOE);
 			break;
 		}
-		case 0x001: //ÓÒºó¹Ø½Ú
+		case 0x001: //å³åå…³èŠ‚
 		{
 			uint16_t Position_int=(int16_t)((uint16_t)rx_data[1]<<8|rx_data[2]);
 			uint16_t Speed_int=(int16_t)((uint16_t)rx_data[3]<<4|rx_data[4]>>4);
@@ -70,7 +70,7 @@ void HAL_FDCAN_RxFifo0Callback(FDCAN_HandleTypeDef *hfdcan, uint32_t RxFifo0ITs)
 			detect_hook(CHASSIS_MOTOR3_TOE);
 			break;
 		}
-		case 0x002: //ÓÒÇ°¹Ø½Ú
+		case 0x002: //å³å‰å…³èŠ‚
 		{
 			uint16_t Position_int=(int16_t)((uint16_t)rx_data[1]<<8|rx_data[2]);
 			uint16_t Speed_int=(int16_t)((uint16_t)rx_data[3]<<4|rx_data[4]>>4);
@@ -83,7 +83,7 @@ void HAL_FDCAN_RxFifo0Callback(FDCAN_HandleTypeDef *hfdcan, uint32_t RxFifo0ITs)
 			detect_hook(CHASSIS_MOTOR4_TOE);
 			break;
 		}
-		case 0x003: //×óÇ°¹Ø½Ú
+		case 0x003: //å·¦å‰å…³èŠ‚
 		{
 			uint16_t Position_int=(int16_t)((uint16_t)rx_data[1]<<8|rx_data[2]);
 			uint16_t Speed_int=(int16_t)((uint16_t)rx_data[3]<<4|rx_data[4]>>4);
@@ -96,7 +96,7 @@ void HAL_FDCAN_RxFifo0Callback(FDCAN_HandleTypeDef *hfdcan, uint32_t RxFifo0ITs)
 			detect_hook(CHASSIS_MOTOR5_TOE);
 			break;
 		}
-		case 0x004: //×óºó¹Ø½Ú
+		case 0x004: //å·¦åå…³èŠ‚
 		{
 			uint16_t Position_int=(int16_t)((uint16_t)rx_data[1]<<8|rx_data[2]);
 			uint16_t Speed_int=(int16_t)((uint16_t)rx_data[3]<<4|rx_data[4]>>4);
@@ -109,18 +109,18 @@ void HAL_FDCAN_RxFifo0Callback(FDCAN_HandleTypeDef *hfdcan, uint32_t RxFifo0ITs)
 			detect_hook(CHASSIS_MOTOR6_TOE);
 			break;
 		}
-		case 0x081: //À´×ÔÔÆÌ¨°åµÄÏûÏ¢¿ØÖÆµ×ÅÌ
+		case 0x081: //æ¥è‡ªäº‘å°æ¿çš„æ¶ˆæ¯æ§åˆ¶åº•ç›˜
 		{
-			TwoBoardControlGimbal.vx_set=(((int8_t)rx_data[0])*0.1f);//8Î»·¶Î§ÊÇ-128~127£¬ËùÒÔ½«£¨Êµ¼ÊÖµ*10£©×÷ÎªĞ­Òé£¬ÊµÏÖÕı¸ºÖµºÍ±£ÁôÒ»Î»¾«¶È
+			TwoBoardControlGimbal.vx_set=(((int8_t)rx_data[0])*0.1f);//8ä½èŒƒå›´æ˜¯-128~127ï¼Œæ‰€ä»¥å°†ï¼ˆå®é™…å€¼*10ï¼‰ä½œä¸ºåè®®ï¼Œå®ç°æ­£è´Ÿå€¼å’Œä¿ç•™ä¸€ä½ç²¾åº¦
 			TwoBoardControlGimbal.vy_set=(((int8_t)rx_data[1])*0.1f);
 			TwoBoardControlGimbal.roll_set=((int8_t)(rx_data[2])*0.01f);
 			TwoBoardControlGimbal.legL_mode=rx_data[3];
 			TwoBoardControlGimbal.mode=rx_data[4];
-			TwoBoardControlGimbal.relative_angle_yaw=(int32_t)((rx_data[5]<<24)|(rx_data[6]<<16)|(rx_data[7]<<8))*0.000001f;//½«£¨Êµ¼ÊÖµ*1000000£©×÷ÎªĞ­Òé£¬ÊµÏÖÕı¸ºÖµºÍ±£Áô6Î»¾«¶È
+			TwoBoardControlGimbal.relative_angle_yaw=(int32_t)((rx_data[5]<<24)|(rx_data[6]<<16)|(rx_data[7]<<8))*0.000001f;//å°†ï¼ˆå®é™…å€¼*1000000ï¼‰ä½œä¸ºåè®®ï¼Œå®ç°æ­£è´Ÿå€¼å’Œä¿ç•™6ä½ç²¾åº¦
 			detect_hook(DBUS_TOE);
 			break;
 		}
-		case 0x082: //À´×ÔÔÆÌ¨°åµÄÏûÏ¢¿ØÖÆµ×ÅÌ
+		case 0x082: //æ¥è‡ªäº‘å°æ¿çš„æ¶ˆæ¯æ§åˆ¶åº•ç›˜
 		{
 			TwoBoardControlGimbal.chassis_power_limit=rx_data[0]>>8|rx_data[1];
 			TwoBoardControlGimbal.buffer_energy_chassis=rx_data[2]>>8|rx_data[3];
@@ -131,11 +131,11 @@ void HAL_FDCAN_RxFifo0Callback(FDCAN_HandleTypeDef *hfdcan, uint32_t RxFifo0ITs)
 			detect_hook(DBUS_TOE);
 			break;
 		}
-		case 0x051: //³¬¼¶µçÈİ¿ØÖÆ°åÏûÏ¢
+		case 0x051: //è¶…çº§ç”µå®¹æ§åˆ¶æ¿æ¶ˆæ¯
 		{
 			SuperCap.errorCode=rx_data[0];
 			uint8_t power_bytes[4] = {rx_data[1], rx_data[2], rx_data[3], rx_data[4]};
-      memcpy(&SuperCap.chassisPower, power_bytes, 4);//ĞèÒªµ÷ÓÃ<string.h>
+      memcpy(&SuperCap.chassisPower, power_bytes, 4);//éœ€è¦è°ƒç”¨<string.h>
 			SuperCap.chassisPowerLimit = (uint16_t)rx_data[5] | ((uint16_t)rx_data[6] << 8);
 			SuperCap.capEnergy=rx_data[7];
 			break;
@@ -148,7 +148,7 @@ void HAL_FDCAN_RxFifo0Callback(FDCAN_HandleTypeDef *hfdcan, uint32_t RxFifo0ITs)
 	}
 }
 
-//µ×ÅÌ¸øÔÆÌ¨·¢ÏûÏ¢
+//åº•ç›˜ç»™äº‘å°å‘æ¶ˆæ¯
 void chassisToGimbal(void)
 {
   Header.Identifier=0x031;
@@ -171,7 +171,7 @@ void chassisToGimbal(void)
   HAL_FDCAN_AddMessageToTxFifoQ(&hfdcan3,&Header,ChaToGim_can_send_data);
 }
 
-//Êı¾İÏŞ·ù
+//æ•°æ®é™å¹…
 float Data_Clipping(float Data,float Data_Min,float Data_Max)
 {
 	if(Data>Data_Max)return Data_Max;
@@ -179,7 +179,7 @@ float Data_Clipping(float Data,float Data_Min,float Data_Max)
 	return Data;
 }
 
-//¸ù¾İDM_J8009Í¨ĞÅĞ­Òé£¬½«ÕûĞÍuint×ª»»³É¸¡µãÊıfloat
+//æ ¹æ®DM_J8009é€šä¿¡åè®®ï¼Œå°†æ•´å‹uintè½¬æ¢æˆæµ®ç‚¹æ•°float
 static float DM_J8009_uint_to_float(int x,float x_min,float x_max,int bits)
 {
 	float span=x_max-x_min;
@@ -187,7 +187,7 @@ static float DM_J8009_uint_to_float(int x,float x_min,float x_max,int bits)
 	return (float)(((float)x)*span/((float)(1<<bits)-1)+offset);
 }
 
-//¸ù¾İDM_J8009Í¨ĞÅĞ­Òé£¬½«¸¡µãÊıfloat×ª»»³ÉÕûĞÍuint
+//æ ¹æ®DM_J8009é€šä¿¡åè®®ï¼Œå°†æµ®ç‚¹æ•°floatè½¬æ¢æˆæ•´å‹uint
 uint16_t DM_J8009_float_to_uint(float x,float x_min,float x_max,int bits)
 {
 	float span=x_max-x_min;
@@ -195,7 +195,7 @@ uint16_t DM_J8009_float_to_uint(float x,float x_min,float x_max,int bits)
 	return (uint16_t)((x-offset)/span*((float)((1<<bits)-1)));
 }
 
-//·¢ËÍ¹Ø½Úµç»úÅ¤¾Ø
+//å‘é€å…³èŠ‚ç”µæœºæ‰­çŸ©
 extern void CAN_cmd_joint1(float Tor) 
 {
   Header.Identifier=0x01;
@@ -222,7 +222,7 @@ extern void CAN_cmd_joint1(float Tor)
   HAL_FDCAN_AddMessageToTxFifoQ(&hfdcan2,&Header,chassis_can_send_data);
 }
 
-//·¢ËÍ¹Ø½Úµç»úÅ¤¾Ø
+//å‘é€å…³èŠ‚ç”µæœºæ‰­çŸ©
 extern void CAN_cmd_joint2(float Tor) 
 {
   Header.Identifier=0x02;
@@ -249,7 +249,7 @@ extern void CAN_cmd_joint2(float Tor)
   HAL_FDCAN_AddMessageToTxFifoQ(&hfdcan2,&Header,chassis_can_send_data);
 }
 
-//·¢ËÍ¹Ø½Úµç»úÅ¤¾Ø
+//å‘é€å…³èŠ‚ç”µæœºæ‰­çŸ©
 extern void CAN_cmd_joint3(float Tor) 
 {
   Header.Identifier=0x03;
@@ -276,7 +276,7 @@ extern void CAN_cmd_joint3(float Tor)
   HAL_FDCAN_AddMessageToTxFifoQ(&hfdcan1,&Header,chassis_can_send_data);
 }
 
-//·¢ËÍ¹Ø½Úµç»úÅ¤¾Ø
+//å‘é€å…³èŠ‚ç”µæœºæ‰­çŸ©
 extern void CAN_cmd_joint4(float Tor) 
 {
   Header.Identifier=0x04;
@@ -305,7 +305,7 @@ extern void CAN_cmd_joint4(float Tor)
 
 extern void CAN_cmd_wheel_right(int16_t current)
 {
-  Header.Identifier=0x200;//2ºÅ
+  Header.Identifier=0x200;//2å·
   Header.IdType = FDCAN_STANDARD_ID;
   Header.TxFrameType = FDCAN_DATA_FRAME;
   Header.DataLength = 8;
@@ -347,39 +347,39 @@ extern void CAN_cmd_wheel_left(int16_t current)
   HAL_FDCAN_AddMessageToTxFifoQ(&hfdcan1,&Header,chassis_can_send_data);
 }
 
-//»ñÈ¡ÂÖì±µç»úÖ¸Õë
+//è·å–è½®æ¯‚ç”µæœºæŒ‡é’ˆ
 const motor_measure_t *get_wheel_left_measure_point(void)
 {
   return &motor_chassis[0];
 }
 
-//»ñÈ¡ÂÖì±µç»úÖ¸Õë
+//è·å–è½®æ¯‚ç”µæœºæŒ‡é’ˆ
 const motor_measure_t *get_wheel_right_measure_point(void)
 {
   return &motor_chassis[1];
 }
-//»ñÈ¡¹Ø½Úµç»úÖ¸Õë
+//è·å–å…³èŠ‚ç”µæœºæŒ‡é’ˆ
 const Joint_Motor_t *get_joint_right_back_measure_point(void)
 {
   return &Joint_motor[0];
 }
-//»ñÈ¡¹Ø½Úµç»úÖ¸Õë
+//è·å–å…³èŠ‚ç”µæœºæŒ‡é’ˆ
 const Joint_Motor_t *get_joint_right_ahead_measure_point(void)
 {
   return &Joint_motor[1];
 }
-//»ñÈ¡¹Ø½Úµç»úÖ¸Õë
+//è·å–å…³èŠ‚ç”µæœºæŒ‡é’ˆ
 const Joint_Motor_t *get_joint_left_ahead_measure_point(void)
 {
   return &Joint_motor[2];
 }
-//»ñÈ¡¹Ø½Úµç»úÖ¸Õë
+//è·å–å…³èŠ‚ç”µæœºæŒ‡é’ˆ
 const Joint_Motor_t *get_joint_left_back_measure_point(void)
 {
   return &Joint_motor[3];
 }
 
-//¼ÆËãÂÖì±µç»úĞı×ªµÄ½Ç¶È
+//è®¡ç®—è½®æ¯‚ç”µæœºæ—‹è½¬çš„è§’åº¦
 void Calc_Motor_Angle(motor_measure_t *motor)
 {
 
@@ -395,7 +395,7 @@ void Calc_Motor_Angle(motor_measure_t *motor)
 	motor->angle = (float)(motor->round * ANGLE_T + motor->ecd)/ANGLE_T*3.1415926f*2/268*17;
 }
 
-//¹Ø½Úµç»ú1³õÊ¼»¯
+//å…³èŠ‚ç”µæœº1åˆå§‹åŒ–
 static void CAN_cmd_joint1_Init(void) 
 {
   Header.Identifier=0x01;
@@ -442,7 +442,7 @@ static void CAN_cmd_joint1_enable(void)
   HAL_FDCAN_AddMessageToTxFifoQ(&hfdcan2,&Header,chassis_can_send_data);
 }
 
-//¹Ø½Úµç»ú2³õÊ¼»¯
+//å…³èŠ‚ç”µæœº2åˆå§‹åŒ–
 static void CAN_cmd_joint2_Init(void) 
 {
   Header.Identifier=0x02;
@@ -489,7 +489,7 @@ static void CAN_cmd_joint2_enable(void)
   HAL_FDCAN_AddMessageToTxFifoQ(&hfdcan2,&Header,chassis_can_send_data);
 }
 
-//¹Ø½Úµç»ú3³õÊ¼»¯
+//å…³èŠ‚ç”µæœº3åˆå§‹åŒ–
 static void CAN_cmd_joint3_Init(void) 
 {
   Header.Identifier=0x03;
@@ -536,7 +536,7 @@ static void CAN_cmd_joint3_enable(void)
   HAL_FDCAN_AddMessageToTxFifoQ(&hfdcan1,&Header,chassis_can_send_data);
 }
 
-//¹Ø½Úµç»ú4³õÊ¼»¯
+//å…³èŠ‚ç”µæœº4åˆå§‹åŒ–
 static void CAN_cmd_joint4_Init(void) 
 {
   Header.Identifier=0x04;
@@ -583,19 +583,19 @@ static void CAN_cmd_joint4_enable(void)
   HAL_FDCAN_AddMessageToTxFifoQ(&hfdcan1,&Header,chassis_can_send_data);
 }
 
-//¹Ø½Úµç»ú³õÊ¼»¯
+//å…³èŠ‚ç”µæœºåˆå§‹åŒ–
 void Joint_motor_Init(void)
 {
-	//µç»úÊ¹ÄÜÆô¶¯
+	//ç”µæœºä½¿èƒ½å¯åŠ¨
 	if(Joint_motor[0].Status==0x00||Joint_motor[1].Status==0x00||Joint_motor[2].Status==0x00||Joint_motor[3].Status==0x00)
 	{
 	CAN_cmd_joint1_Init();
 	CAN_cmd_joint3_Init();
-	HAL_Delay(20);//µç»úÊÇ»Ø»·Ê½µÄ£¬Ò»·¢Ò»ÊÕ£¬ËùÒÔĞèÒªÒ»µãµãÑÓÊ±
+	HAL_Delay(20);//ç”µæœºæ˜¯å›ç¯å¼çš„ï¼Œä¸€å‘ä¸€æ”¶ï¼Œæ‰€ä»¥éœ€è¦ä¸€ç‚¹ç‚¹å»¶æ—¶
 	CAN_cmd_joint2_Init();
 	CAN_cmd_joint4_Init();
 	}
-	//µç»úCANTimeoutÊ±Ê¹ÄÜÆô¶¯
+	//ç”µæœºCANTimeoutæ—¶ä½¿èƒ½å¯åŠ¨
 	else if(Joint_motor[0].Status==0x0D||Joint_motor[1].Status==0x0D||Joint_motor[2].Status==0x0D||Joint_motor[3].Status==0x0D)
 	{
 	CAN_cmd_joint1_enable();

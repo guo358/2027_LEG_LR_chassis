@@ -166,6 +166,8 @@ SECTIONS
     *(.RamFunc*)       /* .RamFunc* sections */
 
     . = ALIGN(4);
+    _edata = .;
+    PROVIDE(__data_end = .);
   } >RAM_D1 AT> FLASH
 
  /* Initialized TLS data section */
@@ -173,8 +175,6 @@ SECTIONS
   {
     *(.tdata .tdata.* .gnu.linkonce.td.*)
     . = ALIGN(4);
-    _edata = .;        /* define a global symbol at data end */
-    PROVIDE(__data_end = .);
     PROVIDE(__tdata_end = .);
   } >DTCMRAM AT> FLASH
 
@@ -189,14 +189,11 @@ SECTIONS
   PROVIDE( __tdata_source_size = __tdata_source_end - __tdata_source );
 
   PROVIDE( __data_source = LOADADDR(.data) );
-  PROVIDE( __data_source_end = __tdata_source_end );
+  PROVIDE( __data_source_end = LOADADDR(.data) + SIZEOF(.data) );
   PROVIDE( __data_source_size = __data_source_end - __data_source );
   /* Uninitialized data section */
   .tbss (NOLOAD) : ALIGN(4)
   {
-     /* This is used by the startup in order to initialize the .bss secion */
-    _sbss = .;         /* define a global symbol at bss start */
-    __bss_start__ = _sbss;
     *(.tbss .tbss.*)
     . = ALIGN(4);
     PROVIDE( __tbss_end = . );
@@ -216,6 +213,8 @@ SECTIONS
 
   .bss (NOLOAD) : ALIGN(4)
   {
+    _sbss = .;
+    __bss_start__ = _sbss;
     *(.bss)
     *(.bss*)
     *(COMMON)
@@ -227,7 +226,7 @@ SECTIONS
   } >RAM_D1
   PROVIDE( __non_tls_bss_start = ADDR(.bss) );
 
-  PROVIDE( __bss_start = __tbss_start );
+  PROVIDE( __bss_start = _sbss );
   PROVIDE( __bss_size = __bss_end - __bss_start );
 
   /* User_heap_stack section, used to check that there is enough RAM left */

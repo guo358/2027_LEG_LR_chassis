@@ -97,10 +97,10 @@ typedef struct
 
 typedef struct
 {
-  const Joint_Motor_t *chassis_motor_measure;
+  const Joint_Motor_t *chassis_motor_measure;  // 关节电机测量值指针
   float set_Tp; 		//发送电流
-  gimbal_PID_t JointAngle;
-  pid_type_def JointSpeed;
+  gimbal_PID_t JointAngle;   // 关节角度 PID
+  pid_type_def JointSpeed;   // 关节速度 PID
 } joint_motor_t;
 
 typedef struct
@@ -108,60 +108,60 @@ typedef struct
   /* Raw encoder coordinates in CAN order: q1=back/0x001, q2=ahead/0x002.
    * The解析模型 receives them in geometric order (OE/OB); CAD absolute
    * input angles are stored in model_pose.input_angle[]. */
-  double hip_q1;
-  double hip_q2;
-  double leg_L;
-  double leg_phi0;
+  double hip_q1;      // 髋关节1实际角度(后腿/0x001)
+  double hip_q2;      // 髋关节2实际角度(前腿/0x002)
+  double leg_L;       // 实际腿长
+  double leg_phi0;    // 实际腿摆角
 	
-  float hip_q1_set;
-  float hip_q2_set;
-  float leg_L_set;
-  float leg_phi0_set;
+  float hip_q1_set;    // 髋关节1目标角度
+  float hip_q2_set;    // 髋关节2目标角度
+  float leg_L_set;     // 目标腿长
+  float leg_phi0_set;  // 目标腿摆角
 	
-  double hip_d_q1;
-  double hip_d_q2;
-  double leg_d_L;
-  double leg_d_phi0;
+  double hip_d_q1;    // 髋关节1角速度
+  double hip_d_q2;    // 髋关节2角速度
+  double leg_d_L;     // 腿长速度
+  double leg_d_phi0;  // 腿摆角速度
 
-  rm26_leg_model_t model;
-  rm26_leg_pose_t model_pose;
-  uint8_t model_valid;
-  uint8_t inverse_valid;
+  rm26_leg_model_t model;      // 腿几何/动力学模型
+  rm26_leg_pose_t model_pose;  // 模型位姿(输入/输出角度)
+  uint8_t model_valid;         // 模型解算有效标志
+  uint8_t inverse_valid;       // 逆解有效标志
 	
-  double K[12];
-  double Tp;
+  double K[12];   // LQR 增益矩阵(按腿长调度)
+  double Tp;      // 腿部目标力矩
 	
-  double F,T[2];
-  double leg_dd_L;
-  double leg_d_L_last;
-  double Fn;
-  uint8_t Fn_flag;
-  pid_type_def L_PID;
+  double F,T[2];          // 腿部轴向力 F 与两个关节电机目标力矩 T[2]
+  double leg_dd_L;        // 腿长加速度(低通滤波)
+  double leg_d_L_last;    // 上一周期腿长速度(差分求加速度)
+  double Fn;              // 地面对轮子的支持力(离地检测)
+  uint8_t Fn_flag;        // 离地/起跳支撑标志
+  pid_type_def L_PID;     // 腿长 PID
 } Leg_state_t;
 
 typedef struct
 {
-  double left_theta;
-  double left_d_theta;
-  double right_theta;
-  double right_d_theta;
+  double left_theta;      // 左腿摆角
+  double left_d_theta;    // 左腿角速度
+  double right_theta;     // 右腿摆角
+  double right_d_theta;   // 右腿角速度
 	
-  double theta;	
-  double d_theta;
-  double d_x_raw;
-	double wheel_dx;
-  double kf_x;
-  double kf_dx;
-  double dd_x;
-  double phi;
-  double d_phi;
+  double theta;           // 车体俯仰角
+  double d_theta;         // 车体俯仰角速度
+  double d_x_raw;         // 原始水平线速度
+  double wheel_dx;        // 轮速换算的水平运动量
+  double kf_x;            // 滤波后的水平位置
+  double kf_dx;           // 滤波后的水平速度
+  double dd_x;            // 水平线加速度
+  double phi;             // 轮腿相对运动状态
+  double d_phi;           // 轮腿相对运动速度
 	
-  double right_dd_theta;
-  double left_dd_theta;
-  double right_d_theta_last;
-  double left_d_theta_last;
+  double right_dd_theta;      // 右腿角加速度(低通滤波)
+  double left_dd_theta;       // 左腿角加速度(低通滤波)
+  double right_d_theta_last;  // 上一周期右腿角速度(差分用)
+  double left_d_theta_last;   // 上一周期左腿角速度(差分用)
 	
-	double wheel_dx_Gap;
+  double wheel_dx_Gap;     // 左右轮速差
 } state_t;
 
 typedef struct

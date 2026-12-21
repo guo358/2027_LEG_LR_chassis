@@ -10,7 +10,7 @@
  * 0: 正常运行底盘控制
  */
 #ifndef ONE_LEG_TEST_ENABLE
-#define ONE_LEG_TEST_ENABLE 0
+#define ONE_LEG_TEST_ENABLE 1
 #endif
 
 /* 1: select left-leg zero-torque geometry/encoder calibration in test mode.
@@ -49,7 +49,7 @@
  * 0: keep the wheel-position test disabled
  */
 #ifndef WHEEL_POSITION_TEST_ENABLE
-#define WHEEL_POSITION_TEST_ENABLE 1
+#define WHEEL_POSITION_TEST_ENABLE 0
 #endif
 
 /*
@@ -58,7 +58,7 @@
  * 0: do not run the sweep test.
  */
 #ifndef WHEEL_X_SWEEP_TEST_ENABLE
-#define WHEEL_X_SWEEP_TEST_ENABLE 1
+#define WHEEL_X_SWEEP_TEST_ENABLE 0
 #endif
 
 /* Right-leg wheel target in control coordinates, metres. */

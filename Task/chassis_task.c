@@ -27,6 +27,16 @@ static void chassis_init(void);
 static void chassis_feedback_update(void);
 static void chassis_set_mode(void);
 static void chassis_set_contorl(void);
+/**
+ * @brief  底盘主控制循环：按当前模式与状态调度不同控制分支
+ * @note   每周期调用：先做腿部模型有效性保护，再计算支撑力 F、LQR 增益 K
+ *         与转向力矩，最后依据 chassis_state 分派到对应控制函数
+ */
+/**
+ * @brief  底盘主控制循环：按当前模式与状态调度不同控制分支
+ * @note   每周期调用：先做腿部模型有效性保护，再计算支撑力 F、LQR 增益 K
+ *         与转向力矩，最后依据 chassis_state 分派到对应控制函数
+ */
 static void chassis_control_loop(void);
 static void chassis_Fn_calc(void);
 
@@ -440,6 +450,8 @@ static uint8_t chassis_prepare_leg_position_control(void)
 
 static void chassis_control_loop(void)
 {	
+	// 腿部模型无效时清空输出并直接返回，避免用无效数据驱动电机
+	// 腿部模型无效时清空输出并直接返回，避免用无效数据驱动电机
 	if (!chassis_move.Left_Leg.model_valid
 		|| !chassis_move.Right_Leg.model_valid) {
 		chassis_clear_leg_outputs();
@@ -473,6 +485,8 @@ static void chassis_control_loop(void)
 		{
 			case STANDING:
 			{
+				// 组装 LQR 控制上下文(目标值/限幅/状态)，并执行一次 LQR 解算
+				// 组装 LQR 控制上下文(目标值/限幅/状态)，并执行一次 LQR 解算
 				chassis_lqr_context_t lqr_ctx = {
                     .gimbal = &TwoBoardControlGimbal, .supercap = &SuperCap,
                     .x_set = x_set, .dx_set = dx_set,
@@ -497,6 +511,8 @@ static void chassis_control_loop(void)
 					chassis_move.chassis_state=ZERO_FORCE;
 				}		
 				
+				// 冲击/打滑检测：用滤波速度与轮速之差判断是否撞台阶，输出碰撞置信度
+				// 冲击/打滑检测：用滤波速度与轮速之差判断是否撞台阶，输出碰撞置信度
 				impact_detector_update(chassis_move.Leg_State.kf_dx,chassis_move.Leg_State.wheel_dx,(chassis_move.Leg_State.kf_dx-chassis_move.Leg_State.wheel_dx),chassis_move.Leg_State.wheel_dx_Gap);
 				chassis_move.ClimbFlag=impact_get_confidence();
 
@@ -507,6 +523,8 @@ static void chassis_control_loop(void)
 //所以自己用上了KNN检测，但是实际效果也并非特别好，也容易误判，自己连夜打补丁勉强实现效果（真是绕了好大一圈）
 //我这个KNN判断适用于进距离伸腿进入该模式然后上台阶，远一点就容易误判（也是受限于时间，也许多采集远距离上台阶的数据就好）
 //但是我近距离是考虑到远距离可能中间有小弹丸，但是新规则小弹丸少了，而且官方场地会自己清理小弹丸了，也许直接速度差就够用了QAQ
+				// 腿长足够(已伸腿)时累计计数，作为进入上台阶状态的延时门槛
+				// 腿长足够(已伸腿)时累计计数，作为进入上台阶状态的延时门槛
 				if(Leg_L>=0.29f)
 				{
 				chassis_move.ClimbTime++;
@@ -645,6 +663,7 @@ static void chassis_control_loop(void)
 	}
 	else
 	{
+		// 非跟随云台/陀螺模式时，仅按位置控制维持倒地(FAILING)状态
 		chassis_control_set_owner(CHASSIS_OWNER_POSITION);
 		chassis_stay_FAILING();
 	}

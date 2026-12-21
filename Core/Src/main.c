@@ -128,12 +128,12 @@ int main(void)
   MX_USART1_UART_Init();
   MX_FDCAN3_Init();
   /* USER CODE BEGIN 2 */
-  remote_control_init();
-  can_filter_init();
-  USART7_receive_init();
-  SEGGER_SYSVIEW_Conf();
-  referee_usart_init();
-  ImageTransReceive_Init();
+  remote_control_init();          /* 遥控器接收初始化 */
+  can_filter_init();              /* CAN 过滤器初始化 */
+  USART7_receive_init();          /* USART7 串口接收初始化 */
+  SEGGER_SYSVIEW_Conf();          /* SEGGER SystemView 调试配置 */
+  referee_usart_init();           /* 裁判系统串口初始化 */
+  ImageTransReceive_Init();       /* 图像传输接收初始化 */
   /* USER CODE END 2 */
 
   /* Init scheduler */

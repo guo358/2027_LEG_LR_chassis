@@ -12,6 +12,8 @@
 #include "motor_test.h"
 #include "test_task.h"
 #include "left_leg_calibration.h"
+#include "CAN_receive.h"
+#include "detect_task.h"
 #include "usb_device.h"
 #include "usbd_cdc_if.h"
 
@@ -37,7 +39,9 @@ extern USBD_HandleTypeDef hUsbDeviceHS;
  *        online_0x001,online_0x002,
  *        active_0x001_OB,active_0x002_OE,
  *        wheel_x,wheel_y,L,theta,
- *        model_status,torque_0x001,torque_0x002
+ *        model_status,L,theta,torque_0x001,torque_0x002,
+ *        status_0x001,status_0x002,offline_0x001,offline_0x002
+ *        Model fields use the existing calibration and may be invalid or stale.
  *
  */
 void usb_debug_send_data(void)
@@ -113,16 +117,18 @@ void usb_debug_send_data(void)
 #elif MANUAL_WHEEL_CCW_TEST_ENABLE || ENCODER_DIRECTION_TEST_ENABLE \
       || CAN_TORQUE_SIGN_TEST_ENABLE
     const angle_test_t *angle_test_measure = angle_test_get_measure_point();
+    const Joint_Motor_t *back = get_joint_right_back_measure_point();
+    const Joint_Motor_t *ahead = get_joint_right_ahead_measure_point();
 
     len = snprintf(tx_buf,
                    sizeof(tx_buf),
                    "%lu,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%d,%d,"
-                   "%.0f,%.0f,%.6f,%.6f,%.6f,%.6f,%.0f,%.6f,%.6f,%.6f,%.6f\r\n",
+                   "%.0f,%.0f,%.6f,%.6f,%.6f,%.6f,%.0f,%.6f,%.6f,%.6f,%.6f,%u,%u,%u,%u\r\n",
                    (unsigned long)angle_test_measure->timestamp_ms,
-                   angle_test_measure->raw_pos_back,
-                   angle_test_measure->raw_speed_back,
-                   angle_test_measure->raw_pos_ahead,
-                   angle_test_measure->raw_speed_ahead,
+                   back->Position,
+                   back->Speed,
+                   ahead->Position,
+                   ahead->Speed,
                    angle_test_measure->raw_delta_back,
                    angle_test_measure->raw_delta_ahead,
                    (int)angle_test_measure->raw_motion_sign_back,
@@ -137,7 +143,10 @@ void usb_debug_send_data(void)
                    (float)angle_test_measure->L,
                    (float)angle_test_measure->phi0,
                    angle_test_measure->cmd_tor_back,
-                   angle_test_measure->cmd_tor_ahead);
+                   angle_test_measure->cmd_tor_ahead,
+                   (unsigned)back->Status, (unsigned)ahead->Status,
+                   (unsigned)toe_is_error(CHASSIS_MOTOR3_TOE),
+                   (unsigned)toe_is_error(CHASSIS_MOTOR4_TOE));
 #else
     const motor_test_t *motor_test_measure = motor_test_get_measure_point();
 

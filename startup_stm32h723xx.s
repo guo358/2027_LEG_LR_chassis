@@ -81,6 +81,33 @@ LoopCopyDataInit:
   adds r4, r0, r3
   cmp r4, r1
   bcc CopyDataInit
+
+/* TLS data is in a separate RAM region and has its own flash image. */
+  ldr r0, =__tdata_start
+  ldr r1, =__tdata_end
+  ldr r2, =__tdata_source
+  movs r3, #0
+  b LoopCopyTlsDataInit
+CopyTlsDataInit:
+  ldr r4, [r2, r3]
+  str r4, [r0, r3]
+  adds r3, r3, #4
+LoopCopyTlsDataInit:
+  adds r4, r0, r3
+  cmp r4, r1
+  bcc CopyTlsDataInit
+
+/* Zero TLS BSS separately; it is not contiguous with ordinary BSS. */
+  ldr r2, =__tbss_start
+  ldr r4, =__tbss_end
+  movs r3, #0
+  b LoopFillZeroTlsBss
+FillZeroTlsBss:
+  str r3, [r2]
+  adds r2, r2, #4
+LoopFillZeroTlsBss:
+  cmp r2, r4
+  bcc FillZeroTlsBss
 /* Zero fill the bss segment. */
   ldr r2, =_sbss
   ldr r4, =_ebss

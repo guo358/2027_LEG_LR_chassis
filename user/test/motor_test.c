@@ -7,8 +7,8 @@
 #include "rm26_leg_parameters.h"
 
 /* This file contains the right-leg observation and wheel-position test modes. */
-#define MOTOR_TEST_REFERENCE_Q1_RAD  (-0.580796f)
-#define MOTOR_TEST_REFERENCE_Q2_RAD  (1.685168f)
+#define MOTOR_TEST_REFERENCE_Q1_RAD  (-0.453002f)
+#define MOTOR_TEST_REFERENCE_Q2_RAD  (1.701571f)
 
 /* Conservative test-only joint position loop.  Torque is in model/output
  * joint coordinates before rm26_leg_torque_command() applies the CAN sign. */

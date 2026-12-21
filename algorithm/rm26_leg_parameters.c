@@ -8,7 +8,8 @@
  * This is a geometric mechanism, with no sampled q->position fitting.
  *
  * Confirmed from the CAD reference-pose observation:
- * 0x001 raw encoder = -0.580796 rad, 0x002 raw encoder = 1.685168 rad.
+ * 0x001 raw encoder = -0.453002 rad, 0x002 raw encoder = 1.701571 rad
+ * (user-confirmed CAD reference pose, zero-torque observation).
  * The confirmed physical positive rotation is counter-clockwise when viewed
  * from the mechanical/CAD side, corresponding to the positive CAD +Z angle.
  * Therefore both encoder-to-CAD-geometry directions are +1.0.  The chain
@@ -53,7 +54,7 @@ const rm26_leg_robot_parameters_t g_rm26_leg_robot_parameters = {
     .right = {
         .input = {
             {
-                .offset_rad = -4.78702044118f, /* OE: thigh, ahead 0x002 */
+                .offset_rad = -4.80342344118f, /* OE: thigh, ahead 0x002 */
                 .direction = 1.0f,
                 .transmission_ratio = 1.0f,
                 .torque_command_sign = -1.0f,
@@ -63,7 +64,7 @@ const rm26_leg_robot_parameters_t g_rm26_leg_robot_parameters = {
                 .configured = 1U,
             },
             {
-                .offset_rad = -0.03751981334f, /* OB-side input, back 0x001 */
+                .offset_rad = -0.16531381334f, /* OB-side input, back 0x001 */
                 .direction = 1.0f,
                 .transmission_ratio = 1.0f,
                 .torque_command_sign = -1.0f,
