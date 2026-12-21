@@ -124,7 +124,7 @@ void test_task(void *argument)
     for (;;)
     {
 #if LEFT_LEG_CALIBRATION_ENABLE
-        left_leg_calibration_step();
+        motor_test_left_zero_torque_step();
 #else
 #if WHEEL_X_SWEEP_TEST_ENABLE
         /* 平滑扫掠：y=+0.15 m，x=-0.10 -> +0.10 -> -0.10 m，周期约15 s。 */

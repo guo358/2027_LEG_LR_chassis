@@ -3,6 +3,7 @@
 #include <math.h>
 
 #include "CAN_receive.h"
+#include "detect_task.h"
 #include "rm26_leg_model.h"
 #include "rm26_leg_parameters.h"
 
@@ -460,4 +461,60 @@ void motor_test_step(void)
 const motor_test_t *motor_test_get_measure_point(void)
 {
     return &motor_test;
+}
+
+/* Left-leg commissioning: +Z points out of the left side. Rotate each
+ * joint manually about +Z and compare raw position before/after. A positive
+ * raw delta identifies the encoder sign; it does not establish CAN torque
+ * sign. No active torque pulse or persistent motor-zero command is sent.
+ * Run exclusively from the test task, with the mechanism supported. */
+volatile motor_test_left_t motor_test_left;
+
+void motor_test_left_zero_torque_step(void)
+{
+    const Joint_Motor_t *ahead = get_joint_left_ahead_measure_point();
+    const Joint_Motor_t *back = get_joint_left_back_measure_point();
+    uint8_t valid_ahead, valid_back;
+
+    /* Command only the two left joints; task mode must exclude other writers. */
+    CAN_cmd_joint3(0.0f);
+    CAN_cmd_joint4(0.0f);
+    motor_test_left.timestamp_ms = HAL_GetTick();
+    valid_ahead = (uint8_t)(ahead != NULL && ahead->Status == 1U
+                             && !toe_is_error(CHASSIS_MOTOR5_TOE));
+    valid_back = (uint8_t)(back != NULL && back->Status == 1U
+                            && !toe_is_error(CHASSIS_MOTOR6_TOE));
+    motor_test_left.online_ahead = valid_ahead;
+    motor_test_left.online_back = valid_back;
+    if (ahead != NULL) {
+        motor_test_left.status_ahead = ahead->Status;
+        motor_test_left.position_ahead = ahead->Position;
+        motor_test_left.speed_ahead = ahead->Speed;
+        motor_test_left.feedback_torque_ahead = ahead->Torque;
+    }
+    if (back != NULL) {
+        motor_test_left.status_back = back->Status;
+        motor_test_left.position_back = back->Position;
+        motor_test_left.speed_back = back->Speed;
+        motor_test_left.feedback_torque_back = back->Torque;
+    }
+    if (motor_test_left.capture_request != 0U) {
+        motor_test_left.capture_request = 0U;
+        if (valid_ahead && valid_back
+            && isfinite(ahead->Position) && isfinite(back->Position)
+            && isfinite(ahead->Speed) && isfinite(back->Speed)
+            && fabsf(ahead->Speed) < 0.05f && fabsf(back->Speed) < 0.05f) {
+            motor_test_left.zero_ahead = ahead->Position;
+            motor_test_left.zero_back = back->Position;
+            motor_test_left.zero_valid = 1U;
+            motor_test_left.capture_result = 1U;
+        } else {
+            motor_test_left.capture_result = 2U;
+        }
+    }
+    if (motor_test_left.zero_valid && ahead != NULL && back != NULL) {
+        /* Unwrapped subtraction: do not cross the encoder range boundary. */
+        motor_test_left.delta_ahead = ahead->Position - motor_test_left.zero_ahead;
+        motor_test_left.delta_back = back->Position - motor_test_left.zero_back;
+    }
 }

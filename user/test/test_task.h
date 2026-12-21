@@ -13,10 +13,10 @@
 #define ONE_LEG_TEST_ENABLE 1
 #endif
 
-/* 1: select left-leg zero-torque geometry/encoder calibration in test mode.
+/* 1: select left-leg zero-torque encoder/reference observation in test mode.
  * 0: retain the existing right-leg test selection below. */
 #ifndef LEFT_LEG_CALIBRATION_ENABLE
-#define LEFT_LEG_CALIBRATION_ENABLE 0
+#define LEFT_LEG_CALIBRATION_ENABLE 1
 #endif
 
 /*

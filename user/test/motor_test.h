@@ -65,4 +65,25 @@ void motor_test_virtual_leg_length_step(void);
 void motor_test_step(void);
 const motor_test_t *motor_test_get_measure_point(void);
 
+
+/* Left-leg zero-torque commissioning. Angles and speeds are raw motor
+ * feedback (rad, rad/s); no encoder or torque sign is assumed. */
+typedef struct {
+    uint32_t timestamp_ms;
+    float position_ahead, position_back;
+    float speed_ahead, speed_back;
+    float feedback_torque_ahead, feedback_torque_back;
+    float zero_ahead, zero_back;
+    float delta_ahead, delta_back;
+    uint8_t status_ahead, status_back;
+    uint8_t online_ahead, online_back;
+    uint8_t zero_valid;
+    /* Set to 1 in debugger at the desired reference pose; consumed once.
+     * Result: 1 = captured, 2 = rejected (offline or moving). */
+    uint8_t capture_request, capture_result;
+} motor_test_left_t;
+
+extern volatile motor_test_left_t motor_test_left;
+void motor_test_left_zero_torque_step(void);
+
 #endif //BALANCED_INFANTRY_MOTOR_TEST_H
