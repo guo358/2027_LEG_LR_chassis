@@ -26,16 +26,16 @@
  */
 const rm26_leg_robot_parameters_t g_rm26_leg_robot_parameters = {
     /* 10mm left CAD: q1=OE/back 0x004, q2=OB/ahead 0x003.
-     * Reference offsets and positive encoder directions are provisional;
-     * keep formal control disabled until geometry and torque signs are verified. */
+     * Reference offsets and positive encoder directions are configured;
+     * validate the geometry and full chassis control on the physical mechanism. */
     .left = {
         .input = {
             { .offset_rad = 0.37709124955f, .direction = 1.0f,
-              .transmission_ratio = 1.0f, .torque_command_sign = 0.0f,
-              .configured = 0U }, /* OE: raw reference -0.433166 */
+              .transmission_ratio = 1.0f, .torque_command_sign = 1.0f,
+              .configured = 1U }, /* OE: raw reference -0.433166 */
             { .offset_rad = -1.0611171701f, .direction = 1.0f,
-              .transmission_ratio = 1.0f, .torque_command_sign = 0.0f,
-              .configured = 0U }, /* OB: raw reference -1.482224 */
+              .transmission_ratio = 1.0f, .torque_command_sign = 1.0f,
+              .configured = 1U }, /* OB: raw reference -1.482224 */
         },
         .linkage = {
             .hip_to_thigh_pivot_m = 0.085f,

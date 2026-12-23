@@ -115,8 +115,6 @@ int main(void)
   /* Initialize all configured peripherals */
   MX_GPIO_Init();
   MX_DMA_Init();
-  MX_USART2_UART_Init();
-  MX_USART3_UART_Init();
   MX_FDCAN1_Init();
   MX_FDCAN2_Init();
   MX_UART7_Init();
@@ -226,8 +224,7 @@ void PeriphCommonClock_Config(void)
   /** Initializes the peripherals clock
   */
   PeriphClkInitStruct.PeriphClockSelection = RCC_PERIPHCLK_SPI2|RCC_PERIPHCLK_UART5
-                              |RCC_PERIPHCLK_FDCAN|RCC_PERIPHCLK_UART7
-                              |RCC_PERIPHCLK_USART2|RCC_PERIPHCLK_USART3;
+                              |RCC_PERIPHCLK_FDCAN|RCC_PERIPHCLK_UART7;
   PeriphClkInitStruct.PLL2.PLL2M = 3;
   PeriphClkInitStruct.PLL2.PLL2N = 24;
   PeriphClkInitStruct.PLL2.PLL2P = 1;

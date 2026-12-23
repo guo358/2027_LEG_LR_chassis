@@ -106,7 +106,7 @@ const osThreadAttr_t USB_Task_attributes = {
 osThreadId_t test_TASKHandle;
 const osThreadAttr_t test_TASK_attributes = {
   .name = "test_TASK",
-  .stack_size = 1024 * 4,
+  .stack_size = 256 * 4,
   .priority = (osPriority_t) osPriorityLow1,
 };
 
@@ -161,9 +161,7 @@ void MX_FREERTOS_Init(void) {
   detectTaskHandle = osThreadNew(detect_task, NULL, &detectTask_attributes);
 
   /* creation of chassisTask */
-#if !ONE_LEG_TEST_ENABLE
   chassisTaskHandle = osThreadNew(chassis_task, NULL, &chassisTask_attributes);
-#endif
 
   /* creation of imuTask */
   imuTaskHandle = osThreadNew(INS_task, NULL, &imuTask_attributes);
@@ -178,9 +176,7 @@ void MX_FREERTOS_Init(void) {
   USB_TaskHandle = osThreadNew(usbsend_task, NULL, &USB_Task_attributes);
 
   /* creation of test_TASK */
-#if ONE_LEG_TEST_ENABLE
   test_TASKHandle = osThreadNew(test_task, NULL, &test_TASK_attributes);
-#endif
 
   /* USER CODE BEGIN RTOS_THREADS */
   /* add threads, ... */
@@ -201,6 +197,8 @@ void MX_FREERTOS_Init(void) {
 /* USER CODE END Header_StartDefaultTask */
 __weak void StartDefaultTask(void *argument)
 {
+  /* init code for USB_DEVICE */
+  MX_USB_DEVICE_Init();
   /* USER CODE BEGIN StartDefaultTask */
   /* Infinite loop */
   for(;;)
