@@ -80,5 +80,6 @@ D:/bianceng_project/RM_project_H7/middle_chassis/LEG_chassis_LR/Middlewares/Thir
 D:/bianceng_project/RM_project_H7/middle_chassis/LEG_chassis_LR/Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS_V2/cmsis_os2.c:2833:14:CreateBlock	24	static
 D:/bianceng_project/RM_project_H7/middle_chassis/LEG_chassis_LR/Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS_V2/cmsis_os2.c:2850:14:AllocBlock	24	static
 D:/bianceng_project/RM_project_H7/middle_chassis/LEG_chassis_LR/Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS_V2/cmsis_os2.c:2867:13:FreeBlock	24	static
+D:/bianceng_project/RM_project_H7/middle_chassis/LEG_chassis_LR/Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS_V2/cmsis_os2.c:2919:13:vApplicationStackOverflowHook	24	static,ignoring_inline_asm
 D:/bianceng_project/RM_project_H7/middle_chassis/LEG_chassis_LR/Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS_V2/cmsis_os2.c:2934:13:vApplicationGetIdleTaskMemory	24	static
 D:/bianceng_project/RM_project_H7/middle_chassis/LEG_chassis_LR/Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS_V2/cmsis_os2.c:2948:13:vApplicationGetTimerTaskMemory	24	static

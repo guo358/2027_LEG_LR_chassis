@@ -5,8 +5,8 @@
 
 typedef struct
 {
-    /* Right model order: input[0] = OE/thigh from ahead 0x002;
-     * input[1] = OB-side input from back 0x001. */
+    /* Model order: input[0] = OE/thigh, input[1] = OB.
+     * Left: back 0x004 / ahead 0x003; right: ahead 0x002 / back 0x001. */
     rm26_leg_input_mapping_t input[2];
     rm26_leg_geometry_t linkage;
 } rm26_leg_side_parameters_t;

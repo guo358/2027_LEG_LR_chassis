@@ -54,7 +54,7 @@
 
 /*
  * 1: smooth right-wheel sweep: y=+0.15 m, x=-0.10 -> +0.10 -> -0.10 m,
- *    with one complete cycle taking about 15 s.
+ *    with one complete cycle taking about 10 s.
  * 0: do not run the sweep test.
  */
 #ifndef WHEEL_X_SWEEP_TEST_ENABLE

@@ -1,0 +1,5 @@
+D:/bianceng_project/RM_project_H7/middle_chassis/LEG_chassis_LR/application/chassis_control/chassis_rl_shadow.c:19:14:clamp	24	static
+D:/bianceng_project/RM_project_H7/middle_chassis/LEG_chassis_LR/application/chassis_control/chassis_rl_shadow.c:20:12:run	32	static
+D:/bianceng_project/RM_project_H7/middle_chassis/LEG_chassis_LR/application/chassis_control/chassis_rl_shadow.c:31:12:observe	48	static
+D:/bianceng_project/RM_project_H7/middle_chassis/LEG_chassis_LR/application/chassis_control/chassis_rl_shadow.c:52:13:shadow_task	400	static
+D:/bianceng_project/RM_project_H7/middle_chassis/LEG_chassis_LR/application/chassis_control/chassis_rl_shadow.c:113:6:chassis_rl_shadow_start	24	static

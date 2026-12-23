@@ -25,12 +25,18 @@
  * independently of the assumed positive ENCODER angle direction.
  */
 const rm26_leg_robot_parameters_t g_rm26_leg_robot_parameters = {
-    /* 10mm左 CAD: same rigid parts and lengths as the right leg.  The left
-     * assembly pose gives positive cross products for BOTH closed loops;
-     * the directed rigid angles retain their signs in assembly XY.  Encoder
-     * offsets, directions and CAN torque signs remain uncalibrated. */
+    /* 10mm left CAD: q1=OE/back 0x004, q2=OB/ahead 0x003.
+     * Reference offsets and positive encoder directions are provisional;
+     * keep formal control disabled until geometry and torque signs are verified. */
     .left = {
-        .input = {{0}, {0}},
+        .input = {
+            { .offset_rad = 0.37709124955f, .direction = 1.0f,
+              .transmission_ratio = 1.0f, .torque_command_sign = 0.0f,
+              .configured = 0U }, /* OE: raw reference -0.433166 */
+            { .offset_rad = -1.0611171701f, .direction = 1.0f,
+              .transmission_ratio = 1.0f, .torque_command_sign = 0.0f,
+              .configured = 0U }, /* OB: raw reference -1.482224 */
+        },
         .linkage = {
             .hip_to_thigh_pivot_m = 0.085f,
             .hip_to_knee_m = 0.185f,
@@ -42,8 +48,8 @@ const rm26_leg_robot_parameters_t g_rm26_leg_robot_parameters = {
             .upper_link_length_m = 0.100f,
             .knee_to_upper_m = 0.050f,
             .knee_to_wheel_m = 0.225f,
-            .long_link_upper_offset_rad = 2.70526034059f,
-            .shank_wheel_offset_rad = -2.70526034059f,
+            .long_link_upper_offset_rad = -2.70526034059f,
+            .shank_wheel_offset_rad = 2.70526034059f,
             .cad_to_control_x_sign = 1.0f,
             .cad_to_control_y_sign = 1.0f,
             .closure_branch = 1,

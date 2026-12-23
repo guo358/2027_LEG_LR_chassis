@@ -13,7 +13,7 @@
 
 /* Conservative test-only joint position loop.  Torque is in model/output
  * joint coordinates before rm26_leg_torque_command() applies the CAN sign. */
-#define MOTOR_TEST_WHEEL_POSITION_KP         1.5f
+#define MOTOR_TEST_WHEEL_POSITION_KP         3.5f
 #define MOTOR_TEST_WHEEL_POSITION_KD         0.08f
 #define MOTOR_TEST_WHEEL_POSITION_TORQUE_MAX 1.2f
 #define MOTOR_TEST_WHEEL_POSITION_Q_TOL      0.05f
@@ -23,7 +23,7 @@
 /* Smooth wheel-centre sweep test: one -10 cm -> +10 cm -> -10 cm cycle. */
 #define MOTOR_TEST_WHEEL_X_SWEEP_HALF_RANGE_M 0.10f
 #define MOTOR_TEST_WHEEL_X_SWEEP_Y_M          0.15f
-#define MOTOR_TEST_WHEEL_X_SWEEP_PERIOD_MS    15000UL
+#define MOTOR_TEST_WHEEL_X_SWEEP_PERIOD_MS    10000UL
 #define MOTOR_TEST_TWO_PI                     6.28318530718f
 
 motor_test_t motor_test;
@@ -409,8 +409,8 @@ void motor_test_wheel_position_step(float target_x_m, float target_y_m)
  * Smoothly move the right wheel centre on the line y=+0.15 m:
  *
  *   t=0       : x=-0.10 m
- *   t=7.5 s   : x=+0.10 m
- *   t=15 s    : x=-0.10 m, then repeat forever
+ *   t=5 s     : x=+0.10 m
+ *   t=10 s    : x=-0.10 m, then repeat forever
  *
  * x=-A*cos(2*pi*t/T) gives zero velocity at both endpoints and avoids a
  * sudden target reversal.  The position loop, torque limit and all safety

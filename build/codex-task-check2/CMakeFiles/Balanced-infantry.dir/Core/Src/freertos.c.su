@@ -7,3 +7,4 @@ D:/bianceng_project/RM_project_H7/middle_chassis/LEG_chassis_LR/Core/Src/freerto
 D:/bianceng_project/RM_project_H7/middle_chassis/LEG_chassis_LR/Core/Src/freertos.c:292:13:referee_usart_task	16	static
 D:/bianceng_project/RM_project_H7/middle_chassis/LEG_chassis_LR/Core/Src/freertos.c:310:13:usbsend_task	16	static
 D:/bianceng_project/RM_project_H7/middle_chassis/LEG_chassis_LR/Core/Src/freertos.c:328:13:test_task	16	static
+D:/bianceng_project/RM_project_H7/middle_chassis/LEG_chassis_LR/Core/Src/freertos.c:345:6:vApplicationStackOverflowHook	24	static,ignoring_inline_asm

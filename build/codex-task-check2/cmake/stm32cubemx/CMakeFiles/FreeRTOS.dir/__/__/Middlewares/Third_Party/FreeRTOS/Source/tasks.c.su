@@ -25,7 +25,7 @@ D:/bianceng_project/RM_project_H7/middle_chassis/LEG_chassis_LR/Middlewares/Thir
 D:/bianceng_project/RM_project_H7/middle_chassis/LEG_chassis_LR/Middlewares/Third_Party/FreeRTOS/Source/tasks.c:2550:17:uxTaskGetSystemState	32	static
 D:/bianceng_project/RM_project_H7/middle_chassis/LEG_chassis_LR/Middlewares/Third_Party/FreeRTOS/Source/tasks.c:2677:12:xTaskCatchUpTicks	24	static,ignoring_inline_asm
 D:/bianceng_project/RM_project_H7/middle_chassis/LEG_chassis_LR/Middlewares/Third_Party/FreeRTOS/Source/tasks.c:2781:12:xTaskIncrementTick	48	static,ignoring_inline_asm
-D:/bianceng_project/RM_project_H7/middle_chassis/LEG_chassis_LR/Middlewares/Third_Party/FreeRTOS/Source/tasks.c:3070:6:vTaskSwitchContext	24	static,ignoring_inline_asm
+D:/bianceng_project/RM_project_H7/middle_chassis/LEG_chassis_LR/Middlewares/Third_Party/FreeRTOS/Source/tasks.c:3070:6:vTaskSwitchContext	32	static,ignoring_inline_asm
 D:/bianceng_project/RM_project_H7/middle_chassis/LEG_chassis_LR/Middlewares/Third_Party/FreeRTOS/Source/tasks.c:3144:6:vTaskPlaceOnEventList	24	static,ignoring_inline_asm
 D:/bianceng_project/RM_project_H7/middle_chassis/LEG_chassis_LR/Middlewares/Third_Party/FreeRTOS/Source/tasks.c:3169:6:vTaskPlaceOnUnorderedEventList	40	static,ignoring_inline_asm
 D:/bianceng_project/RM_project_H7/middle_chassis/LEG_chassis_LR/Middlewares/Third_Party/FreeRTOS/Source/tasks.c:3197:10:vTaskPlaceOnEventListRestricted	32	static,ignoring_inline_asm

@@ -239,8 +239,7 @@ static void chassis_feedback_update(void)
 	//底盘腿长状态
 	/*
 	 * hip_q1/hip_q2 保留原始编码器的 CAN 顺序：后电机/前电机。
-	 * 送入解析模型时交换为模型几何输入顺序：OE/大腿、OB侧输入。
-	 * 右腿对应 0x002->OE/大腿，0x001->OB侧输入。
+	 * 左腿模型顺序为后/前（OE/OB），右腿模型顺序为前/后。
 	 */
 	chassis_move.Left_Leg.hip_q1 =
 		chassis_move.Joint_Left_Back.chassis_motor_measure->Position;
@@ -252,10 +251,10 @@ static void chassis_feedback_update(void)
 		chassis_move.Joint_Left_Ahead.chassis_motor_measure->Speed;
 	left_model_status = rm26_leg_solve(
 		&chassis_move.Left_Leg.model,
-		(float)chassis_move.Left_Leg.hip_q2,
 		(float)chassis_move.Left_Leg.hip_q1,
-		(float)chassis_move.Left_Leg.hip_d_q2,
+		(float)chassis_move.Left_Leg.hip_q2,
 		(float)chassis_move.Left_Leg.hip_d_q1,
+		(float)chassis_move.Left_Leg.hip_d_q2,
 		&chassis_move.Left_Leg.model_pose,
 		&left_d_L,
 		&left_d_theta);
@@ -412,8 +411,8 @@ static uint8_t chassis_leg_inverse_to_joint(Leg_state_t *leg)
 		&leg->model,
 		(float)leg->leg_L_set,
 		(float)leg->leg_phi0_set,
-		(float)leg->hip_q2,
-		(float)leg->hip_q1,
+		(float)(leg == &chassis_move.Left_Leg ? leg->hip_q1 : leg->hip_q2),
+		(float)(leg == &chassis_move.Left_Leg ? leg->hip_q2 : leg->hip_q1),
 		&q1_set,
 		&q2_set);
 	if (status != RM26_LEG_OK) {
@@ -422,10 +421,9 @@ static uint8_t chassis_leg_inverse_to_joint(Leg_state_t *leg)
 		return 0U;
 	}
 
-	/* Inverse output is model order (ahead/OE first, back/OB second),
-	 * while hip_q1/hip_q2 remain raw CAN order (back, ahead). */
-	leg->hip_q1_set = q2_set;
-	leg->hip_q2_set = q1_set;
+	/* Left OE/OB is back/ahead; right OE/OB is ahead/back. */
+	leg->hip_q1_set = (leg == &chassis_move.Left_Leg) ? q1_set : q2_set;
+	leg->hip_q2_set = (leg == &chassis_move.Left_Leg) ? q2_set : q1_set;
 	leg->inverse_valid = 1U;
 	return 1U;
 }
@@ -768,11 +766,11 @@ static void chassis_stay_PID_CONTROL_LEG_AND_WHEEL(void)
 
 			gimbal_PID_calc(&chassis_move.Joint_Left_Ahead.JointAngle,chassis_move.Left_Leg.hip_q2,chassis_move.Left_Leg.hip_q2_set);
 			PID_calc(&chassis_move.Joint_Left_Ahead.JointSpeed,chassis_move.Joint_Left_Ahead.chassis_motor_measure->Speed,chassis_move.Joint_Left_Ahead.JointAngle.out);
-			chassis_move.Joint_Left_Ahead.set_Tp=rm26_leg_torque_command(&chassis_move.Left_Leg.model, 0U, chassis_move.Joint_Left_Ahead.JointSpeed.out);
+			chassis_move.Joint_Left_Ahead.set_Tp=rm26_leg_torque_command(&chassis_move.Left_Leg.model, 1U, chassis_move.Joint_Left_Ahead.JointSpeed.out);
 			
 			gimbal_PID_calc(&chassis_move.Joint_Left_Back.JointAngle,chassis_move.Left_Leg.hip_q1,chassis_move.Left_Leg.hip_q1_set);
 			PID_calc(&chassis_move.Joint_Left_Back.JointSpeed,chassis_move.Joint_Left_Back.chassis_motor_measure->Speed,chassis_move.Joint_Left_Back.JointAngle.out);
-			chassis_move.Joint_Left_Back.set_Tp=rm26_leg_torque_command(&chassis_move.Left_Leg.model, 1U, chassis_move.Joint_Left_Back.JointSpeed.out);
+			chassis_move.Joint_Left_Back.set_Tp=rm26_leg_torque_command(&chassis_move.Left_Leg.model, 0U, chassis_move.Joint_Left_Back.JointSpeed.out);
 
 }
 
@@ -796,10 +794,10 @@ static void chassis_stay_FAILING(void)
 	
 		gimbal_PID_calc(&chassis_move.Joint_Left_Ahead.JointAngle,chassis_move.Left_Leg.hip_q2,chassis_move.Left_Leg.hip_q2_set);
 		PID_calc(&chassis_move.Joint_Left_Ahead.JointSpeed,chassis_move.Joint_Left_Ahead.chassis_motor_measure->Speed,chassis_move.Joint_Left_Ahead.JointAngle.out);
-		chassis_move.Joint_Left_Ahead.set_Tp=rm26_leg_torque_command(&chassis_move.Left_Leg.model, 0U, chassis_move.Joint_Left_Ahead.JointSpeed.out);
+		chassis_move.Joint_Left_Ahead.set_Tp=rm26_leg_torque_command(&chassis_move.Left_Leg.model, 1U, chassis_move.Joint_Left_Ahead.JointSpeed.out);
 		gimbal_PID_calc(&chassis_move.Joint_Left_Back.JointAngle,chassis_move.Left_Leg.hip_q1,chassis_move.Left_Leg.hip_q1_set);
 		PID_calc(&chassis_move.Joint_Left_Back.JointSpeed,chassis_move.Joint_Left_Back.chassis_motor_measure->Speed,chassis_move.Joint_Left_Back.JointAngle.out);
-		chassis_move.Joint_Left_Back.set_Tp=rm26_leg_torque_command(&chassis_move.Left_Leg.model, 1U, chassis_move.Joint_Left_Back.JointSpeed.out);
+		chassis_move.Joint_Left_Back.set_Tp=rm26_leg_torque_command(&chassis_move.Left_Leg.model, 0U, chassis_move.Joint_Left_Back.JointSpeed.out);
 }
 
 static void chassis_stay_ZERO_FORCE(void)
@@ -1033,9 +1031,9 @@ static void chassis_stay_CLIMB_THE_STAIRS(void)
 
 			gimbal_PID_calc(&chassis_move.Joint_Left_Ahead.JointAngle,chassis_move.Left_Leg.hip_q2,chassis_move.Left_Leg.hip_q2_set);
 			PID_calc(&chassis_move.Joint_Left_Ahead.JointSpeed,chassis_move.Joint_Left_Ahead.chassis_motor_measure->Speed,chassis_move.Joint_Left_Ahead.JointAngle.out);
-			chassis_move.Joint_Left_Ahead.set_Tp=rm26_leg_torque_command(&chassis_move.Left_Leg.model, 0U, chassis_move.Joint_Left_Ahead.JointSpeed.out);
+			chassis_move.Joint_Left_Ahead.set_Tp=rm26_leg_torque_command(&chassis_move.Left_Leg.model, 1U, chassis_move.Joint_Left_Ahead.JointSpeed.out);
 			
 			gimbal_PID_calc(&chassis_move.Joint_Left_Back.JointAngle,chassis_move.Left_Leg.hip_q1,chassis_move.Left_Leg.hip_q1_set);
 			PID_calc(&chassis_move.Joint_Left_Back.JointSpeed,chassis_move.Joint_Left_Back.chassis_motor_measure->Speed,chassis_move.Joint_Left_Back.JointAngle.out);
-			chassis_move.Joint_Left_Back.set_Tp=rm26_leg_torque_command(&chassis_move.Left_Leg.model, 1U, chassis_move.Joint_Left_Back.JointSpeed.out);
+			chassis_move.Joint_Left_Back.set_Tp=rm26_leg_torque_command(&chassis_move.Left_Leg.model, 0U, chassis_move.Joint_Left_Back.JointSpeed.out);
 }

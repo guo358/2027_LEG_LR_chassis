@@ -5,8 +5,8 @@
 
 typedef struct {
     uint32_t timestamp_ms;
-    float raw_ahead_rad;   /* CAN 0x003, model OE/q1 */
-    float raw_back_rad;    /* CAN 0x004, model OB/q2 */
+    float raw_ahead_rad;   /* CAN 0x003, model OB/q2 */
+    float raw_back_rad;    /* CAN 0x004, model OE/q1 */
     float speed_ahead_rad_s;
     float speed_back_rad_s;
     float reference_ahead_rad;
@@ -29,10 +29,6 @@ extern left_leg_calibration_t left_leg_calibration;
 
 void left_leg_calibration_init(void);
 void left_leg_calibration_step(void);
-/* Call only while the mechanism is physically at the documented CAD pose.
- * Set the observed encoder directions first; no motor torque is applied. */
-uint8_t left_leg_calibration_set_directions(int8_t ahead, int8_t back);
-uint8_t left_leg_calibration_capture_reference(void);
 void left_leg_calibration_send_init(uint16_t motor_id);
 void left_leg_calibration_send_enable(uint16_t motor_id);
 

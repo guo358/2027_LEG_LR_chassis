@@ -13,6 +13,8 @@
 #include "right_joint_enable.h"
 #include "left_leg_calibration.h"
 
+volatile UBaseType_t test_task_stack_remaining_words;
+
 #define ONE_LEG_TEST_MOTOR_RECOVERY_MAX_ATTEMPTS  5U
 #define ONE_LEG_TEST_MOTOR_COMMAND_GAP_MS        20U
 #define ONE_LEG_TEST_MOTOR_RECOVERY_WAIT_MS       50U
@@ -101,8 +103,8 @@ static uint8_t test_task_recover_left_motors(void)
 void test_task(void *argument)
 {
     (void)argument;
-
 #if ONE_LEG_TEST_ENABLE
+    TickType_t last_stack_check = xTaskGetTickCount();
     /* 等待电机、CAN 和 USB 初始化完成 */
     vTaskDelay(pdMS_TO_TICKS(ONE_LEG_TEST_START_DELAY_MS));
     /* 8009P startup recovery: FC -> feedback wait -> FB, with finite retries. */
@@ -124,10 +126,10 @@ void test_task(void *argument)
     for (;;)
     {
 #if LEFT_LEG_CALIBRATION_ENABLE
-        motor_test_left_zero_torque_step();
+        left_leg_calibration_step();
 #else
 #if WHEEL_X_SWEEP_TEST_ENABLE
-        /* 平滑扫掠：y=+0.15 m，x=-0.10 -> +0.10 -> -0.10 m，周期约15 s。 */
+        /* 平滑扫掠：y=+0.15 m，x=-0.10 -> +0.10 -> -0.10 m，周期约10 s。 */
         motor_test_wheel_x_sweep_step();
 #elif WHEEL_POSITION_TEST_ENABLE
         /* 解析逆解 + 保守关节PD：右轮目标控制坐标 x=0.10 m, y=0.15 m。 */
@@ -148,6 +150,10 @@ void test_task(void *argument)
         motor_test_zero_torque_step();
 #endif
 #endif
+        if ((xTaskGetTickCount() - last_stack_check) >= pdMS_TO_TICKS(1000U)) {
+            test_task_stack_remaining_words = uxTaskGetStackHighWaterMark(NULL);
+            last_stack_check = xTaskGetTickCount();
+        }
         vTaskDelay(pdMS_TO_TICKS(ONE_LEG_TEST_TASK_PERIOD_MS));
     }
 #else

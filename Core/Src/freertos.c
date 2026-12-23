@@ -106,7 +106,7 @@ const osThreadAttr_t USB_Task_attributes = {
 osThreadId_t test_TASKHandle;
 const osThreadAttr_t test_TASK_attributes = {
   .name = "test_TASK",
-  .stack_size = 256 * 4,
+  .stack_size = 1024 * 4,
   .priority = (osPriority_t) osPriorityLow1,
 };
 
@@ -338,6 +338,17 @@ __weak void test_task(void *argument)
 
 /* Private application code --------------------------------------------------*/
 /* USER CODE BEGIN Application */
+/* Debugger-visible context for a FreeRTOS stack overflow. */
+volatile TaskHandle_t stack_overflow_task;
+const char * volatile stack_overflow_task_name;
+
+void vApplicationStackOverflowHook(TaskHandle_t task, char *task_name)
+{
+  stack_overflow_task = task;
+  stack_overflow_task_name = task_name;
+  taskDISABLE_INTERRUPTS();
+  for (;;) { }
+}
 
 /* USER CODE END Application */
 

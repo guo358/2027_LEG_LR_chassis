@@ -184,11 +184,11 @@ void chassis_lqr_step(chassis_move_t *move, chassis_lqr_context_t *ctx)
 			move->Left_Leg.T[0] = motor_torque_left[0];
 			move->Left_Leg.T[1] = motor_torque_left[1];
 			move->Joint_Left_Ahead.set_Tp =
-				rm26_leg_torque_command(&move->Left_Leg.model, 0U,
-					(float)move->Left_Leg.T[0]);
-			move->Joint_Left_Back.set_Tp =
 				rm26_leg_torque_command(&move->Left_Leg.model, 1U,
 					(float)move->Left_Leg.T[1]);
+			move->Joint_Left_Back.set_Tp =
+				rm26_leg_torque_command(&move->Left_Leg.model, 0U,
+					(float)move->Left_Leg.T[0]);
 		} else {
 			move->Joint_Left_Back.set_Tp = 0.0f;
 			move->Joint_Left_Ahead.set_Tp = 0.0f;

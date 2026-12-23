@@ -6,10 +6,6 @@
 #include "rm26_leg_model.h"
 #include "rm26_leg_parameters.h"
 
-/* Derived from the 10mm左 component transforms, in assembly XY. */
-#define LEFT_CAD_ALPHA_RAD (-0.89376881272f)
-#define LEFT_CAD_BETA_RAD  (-2.25550239714f)
-
 left_leg_calibration_t left_leg_calibration;
 static const Joint_Motor_t *left_ahead;
 static const Joint_Motor_t *left_back;
@@ -60,48 +56,20 @@ static uint8_t left_online(void)
 
 void left_leg_calibration_init(void)
 {
+    rm26_leg_input_mapping_t q1 = g_rm26_leg_robot_parameters.left.input[0];
+    rm26_leg_input_mapping_t q2 = g_rm26_leg_robot_parameters.left.input[1];
+    rm26_leg_status_e status;
+
     left_ahead = get_joint_left_ahead_measure_point();
     left_back = get_joint_left_back_measure_point();
-    left_leg_calibration.reference_captured = 0U;
-    left_leg_calibration.direction_ahead = 0;
-    left_leg_calibration.direction_back = 0;
-    left_leg_calibration.model_status = RM26_LEG_ERR_UNCONFIGURED;
-    observation_model.valid = 0U;
-    left_zero_torque();
-}
-
-uint8_t left_leg_calibration_set_directions(int8_t ahead, int8_t back)
-{
-    if ((ahead != 1 && ahead != -1) || (back != 1 && back != -1)) return 0U;
-    left_leg_calibration.direction_ahead = ahead;
-    left_leg_calibration.direction_back = back;
-    left_leg_calibration.reference_captured = 0U;
-    observation_model.valid = 0U;
-    return 1U;
-}
-
-uint8_t left_leg_calibration_capture_reference(void)
-{
-    rm26_leg_input_mapping_t q1 = {0};
-    rm26_leg_input_mapping_t q2 = {0};
-    rm26_leg_status_e status;
-    if (!left_online() || !((left_leg_calibration.direction_ahead == 1)
-                            || (left_leg_calibration.direction_ahead == -1))
-        || !((left_leg_calibration.direction_back == 1)
-             || (left_leg_calibration.direction_back == -1))) return 0U;
-
-    left_leg_calibration.reference_ahead_rad = left_ahead->Position;
-    left_leg_calibration.reference_back_rad = left_back->Position;
-    q1.direction = (float)left_leg_calibration.direction_ahead;
-    q2.direction = (float)left_leg_calibration.direction_back;
-    q1.transmission_ratio = 1.0f;
-    q2.transmission_ratio = 1.0f;
-    q1.offset_rad = LEFT_CAD_ALPHA_RAD - q1.direction * q1.transmission_ratio
-                    * left_leg_calibration.reference_ahead_rad;
-    q2.offset_rad = LEFT_CAD_BETA_RAD - q2.direction * q2.transmission_ratio
-                    * left_leg_calibration.reference_back_rad;
-    /* Observer only: the CAN command sign is unused; this mapping is never
-     * copied to the formal robot parameter table automatically. */
+    left_leg_calibration.reference_ahead_rad = -1.482224f;
+    left_leg_calibration.reference_back_rad = -0.433166f;
+    left_leg_calibration.offset_ahead_rad = q2.offset_rad;
+    left_leg_calibration.offset_back_rad = q1.offset_rad;
+    left_leg_calibration.direction_ahead = (int8_t)q2.direction;
+    left_leg_calibration.direction_back = (int8_t)q1.direction;
+    /* Observation-only copies: do not enable formal control or claim that
+     * either CAN torque sign has been validated. */
     q1.torque_command_sign = 1.0f;
     q2.torque_command_sign = 1.0f;
     q1.configured = 1U;
@@ -110,9 +78,7 @@ uint8_t left_leg_calibration_capture_reference(void)
         &g_rm26_leg_robot_parameters.left.linkage, &q1, &q2);
     left_leg_calibration.model_status = status;
     left_leg_calibration.reference_captured = (uint8_t)(status == RM26_LEG_OK);
-    left_leg_calibration.offset_ahead_rad = q1.offset_rad;
-    left_leg_calibration.offset_back_rad = q2.offset_rad;
-    return left_leg_calibration.reference_captured;
+    left_zero_torque();
 }
 
 void left_leg_calibration_step(void)
@@ -137,8 +103,8 @@ void left_leg_calibration_step(void)
     left_leg_calibration.model_status = RM26_LEG_ERR_UNCONFIGURED;
     if (left_online() && left_leg_calibration.reference_captured) {
         left_leg_calibration.model_status = rm26_leg_solve(&observation_model,
-            left_ahead->Position, left_back->Position,
-            left_ahead->Speed, left_back->Speed,
+            left_back->Position, left_ahead->Position,
+            left_back->Speed, left_ahead->Speed,
             &pose, &d_length, &d_theta);
         if (left_leg_calibration.model_status == RM26_LEG_OK) {
             left_leg_calibration.wheel_x_m = pose.wheel_x;
