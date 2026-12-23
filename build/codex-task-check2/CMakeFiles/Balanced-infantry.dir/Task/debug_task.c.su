@@ -1,2 +1,2 @@
-D:/bianceng_project/RM_project_H7/middle_chassis/LEG_chassis_LR/Task/debug_task.c:47:6:usb_debug_send_data	224	static
+D:/bianceng_project/RM_project_H7/middle_chassis/LEG_chassis_LR/Task/debug_task.c:47:6:usb_debug_send_data	16	static
 D:/bianceng_project/RM_project_H7/middle_chassis/LEG_chassis_LR/Task/debug_task.c:191:6:usbsend_task	16	static

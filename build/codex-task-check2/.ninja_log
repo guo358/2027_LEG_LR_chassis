@@ -217,3 +217,8 @@
 4388	4938	8197159471012287	Balanced-infantry.elf	5d63cfe259a985a7
 9	371	8197159771134738	CMakeFiles/Balanced-infantry.dir/user/test/test_task.c.obj	c7eda57f76a73f13
 372	1076	8197159778018431	Balanced-infantry.elf	5d63cfe259a985a7
+18	589	8197162511188714	CMakeFiles/Balanced-infantry.dir/user/test/test_task.c.obj	c7eda57f76a73f13
+16	641	8197162511704546	CMakeFiles/Balanced-infantry.dir/Task/send_task.c.obj	128dc3487fd8c803
+13	649	8197162511790961	CMakeFiles/Balanced-infantry.dir/Core/Src/freertos.c.obj	101c94d89d8b9181
+11	666	8197162511958049	CMakeFiles/Balanced-infantry.dir/Task/debug_task.c.obj	cec2f850a5b537a6
+666	1458	8197162519696571	Balanced-infantry.elf	5d63cfe259a985a7

@@ -10,7 +10,7 @@
  * 0: 正常运行底盘控制
  */
 #ifndef ONE_LEG_TEST_ENABLE
-#define ONE_LEG_TEST_ENABLE 1
+#define ONE_LEG_TEST_ENABLE 0
 #endif
 
 /* 1: select left-leg zero-torque encoder/reference observation in test mode.
