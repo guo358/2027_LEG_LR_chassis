@@ -110,7 +110,7 @@ static void control_step(void) {
 }
 int main(int argc, char **argv) {
     INS_Init();
-    for(int i=0;i<1000;i++) sample(0,0,0,0,0,-9.81f);
+    for(int i=0;i<1000;i++) sample(0,0,0,0,0,9.81f);
     assert(ins_sample_valid);
     NEAR(INS_data.ax,0,1e-5f); NEAR(INS_data.ay,0,1e-5f); NEAR(INS_data.az,0,1e-5f);
     NEAR(INS_projected_gravity[2],-1,1e-6f);
@@ -124,7 +124,7 @@ int main(int argc, char **argv) {
     set_leg(&chassis_move.Right_Leg,&g_rm26_leg_robot_parameters.right,1.570796327f);
     small_stool_reset();
     for (int i=0;i<1250;i++) {
-        sample(0,0,0,0,0,-9.81f);
+        sample(0,0,0,0,0,9.81f);
         control_step();
     }
     assert(small_stool_phase()==STOOL_BALANCE);
@@ -134,9 +134,9 @@ int main(int argc, char **argv) {
         /* Positive physical FLU rotation: left up, nose down, turn left. */
         float angle=dir*i*.001f;
         float gravity=9.81f;
-        sample(axis==1?dir:0,axis==0?dir:0,axis==2?-dir:0,
-               axis==0?gravity*sinf(angle):0,axis==1?-gravity*sinf(angle):0,
-               axis==2?-gravity:-gravity*cosf(angle));
+        sample(axis==1?dir:0,axis==0?-dir:0,axis==2?dir:0,
+               axis==0?gravity*sinf(angle):0,axis==1?gravity*sinf(angle):0,
+               axis==2?gravity:gravity*cosf(angle));
         control_step();
     }
     assert(small_stool_phase()==STOOL_BALANCE);
@@ -161,13 +161,13 @@ int main(int argc, char **argv) {
     const float *q=INS.q;
     NEAR(q[0]*q[0]+q[1]*q[1]+q[2]*q[2]+q[3]*q[3],1,1e-6f);
     if(axis==2) {
-        for(int i=0;i<55;i++) sample(0,0,0,0,dir*1.0f,-9.81f);
+        for(int i=0;i<55;i++) sample(0,0,0,0,-dir*1.0f,9.81f);
         /* Raw mapping must be exact. During a 55 ms pulse, the gravity
            observer absorbs a small fraction of sustained acceleration. */
         NEAR(INS.Accel[0],dir,1e-6f); NEAR(INS.Accel[1],0,1e-6f);
         NEAR(INS_data.ax,dir,.06f); NEAR(INS_data.ay,0,.01f);
         NEAR(INS.MotionAccel_n[1],1,.06f); /* sideways in N but forward in B */
-        for(int i=0;i<55;i++) sample(0,0,0,dir,0,-9.81f-dir*.7f);
+        for(int i=0;i<55;i++) sample(0,0,0,dir,0,9.81f+dir*.7f);
         NEAR(INS.Accel[1],dir,1e-6f); NEAR(INS_data.ay,dir,.06f); NEAR(INS_data.az,dir*.7f,.03f);
     }
 

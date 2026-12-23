@@ -1,4 +1,5 @@
 #include "chassis_rl_shadow.h"
+#include "chassis_rl_controller.h"
 #include "chassis_control.h"
 #include "rl_reference_vectors.h"
 #include "network.h"
@@ -8,14 +9,12 @@
 #include <math.h>
 #include <string.h>
 
-/* Provisional identity maps, NOT calibration. Must never be used for control. */
-static const float joint_sign[4] = {1,1,1,1};
-static const float joint_offset[4] = {0,0,0,0};
-static const float wheel_sign[2] = {1,1};
 static uint32_t activation[(AI_NETWORK_DATA_ACTIVATIONS_SIZE + 3U)/4U];
 static ai_handle network = AI_HANDLE_NULL;
 volatile chassis_rl_shadow_telemetry_t g_chassis_rl_shadow;
 static float previous_action[6];
+static chassis_rl_action_t latest_action;
+static uint32_t action_sequence;
 static float clamp(float v, float lo, float hi) { if (!isfinite(v)) return NAN; return v < lo ? lo : (v > hi ? hi : v); }
 static int run(const float input[35], float output[6])
 {
@@ -35,15 +34,17 @@ static int observe(const chassis_state_snapshot_t *s, float o[35])
     o[2]=clamp(s->wz_command,-100,100);
     /* L_set is leg length, not yet validated as the policy height command. */
     o[3]=5.0f*clamp(s->height_command,0,1);
-    o[4]=0.5f*clamp(s->imu.wx,-100,100);
-    o[5]=0.5f*clamp(s->imu.wy,-100,100);
-    o[6]=0.5f*clamp(s->imu.wz,-100,100);
+    /* INS_data.wx/wy/wz reverses right-hand body frame signs for LR control.
+     * Negate back to match INS_projected_gravity and the policy contract. */
+    o[4]=0.5f*clamp(-s->imu.wx,-100,100);
+    o[5]=0.5f*clamp(-s->imu.wy,-100,100);
+    o[6]=0.5f*clamp(-s->imu.wz,-100,100);
     for (unsigned i=0;i<3;i++) o[7+i]=clamp(s->gravity[i],-100,100);
     for (unsigned i=0;i<4;i++) {
-        o[10+i]=clamp(joint_sign[i]*s->q[i]+joint_offset[i]+0.32033f,-100,100);
-        o[16+i]=0.1f*clamp(joint_sign[i]*s->dq[i],-200,200);
+        o[10+i]=clamp(g_rl_joint_sign[i]*s->q[i]+g_rl_joint_offset[i]+0.32033f,-100,100);
+        o[16+i]=0.1f*clamp(g_rl_joint_sign[i]*s->dq[i],-200,200);
     }
-    for (unsigned i=0;i<2;i++) o[20+i]=0.1f*clamp(wheel_sign[i]*s->dq[4+i],-200,200);
+    for (unsigned i=0;i<2;i++) o[20+i]=0.1f*clamp(g_rl_wheel_sign[i]*s->dq[4+i],-200,200);
     for (unsigned i=0;i<6;i++) o[22+i]=clamp(previous_action[i],-100,100);
     o[28]=1;
     for (unsigned i=0;i<35;i++) if (!isfinite(o[i])) return 0;
@@ -105,6 +106,15 @@ static void shadow_task(void *arg)
         g_chassis_rl_shadow.last_state_sequence=s.sequence;
         g_chassis_rl_shadow.state_age_ticks=(uint32_t)(now-s.tick);
         g_chassis_rl_shadow.sample_count++;
+        latest_action.sequence=++action_sequence;
+        latest_action.tick=(uint32_t)now;
+        latest_action.obs_tick=s.tick;
+        latest_action.init_ok=(uint8_t)g_chassis_rl_shadow.init_ok;
+        latest_action.reference_ok=(uint8_t)(g_chassis_rl_shadow.reference_done &&
+                                             g_chassis_rl_shadow.reference_cases==RL_REFERENCE_COUNT &&
+                                             g_chassis_rl_shadow.reference_failed==0U);
+        latest_action.valid=1U;
+        memcpy(latest_action.raw_action,out,sizeof(out));
         taskEXIT_CRITICAL();
         g_chassis_rl_shadow.stack_high_water_words=(uint32_t)uxTaskGetStackHighWaterMark(NULL);
         g_chassis_rl_shadow.heap_free_bytes=(uint32_t)xPortGetFreeHeapSize();
@@ -114,4 +124,21 @@ void chassis_rl_shadow_start(void)
 {
     BaseType_t ok=xTaskCreate(shadow_task,"rl_shadow",1024,NULL,tskIDLE_PRIORITY+1,NULL);
     g_chassis_rl_shadow.task_created=(ok==pdPASS);
+}
+
+uint8_t chassis_rl_shadow_get_action(chassis_rl_action_t *out)
+{
+    if (!out) return 0U;
+    taskENTER_CRITICAL();
+    *out = latest_action;
+    taskEXIT_CRITICAL();
+    return out->valid;
+}
+
+void chassis_rl_shadow_reset_history(void)
+{
+    taskENTER_CRITICAL();
+    memset(previous_action, 0, sizeof(previous_action));
+    latest_action.valid = 0U;
+    taskEXIT_CRITICAL();
 }

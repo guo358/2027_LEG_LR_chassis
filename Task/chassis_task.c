@@ -1,6 +1,7 @@
 #include "chassis_control.h"
 #include "Small_Stool_test/small_stool.h"
 #include "chassis_lqr_controller.h"
+#include "chassis_rl_controller.h"
 #include "chassis_rl_shadow.h"
 #include "chassis_task.h"
 #include "remote_control.h"
@@ -391,6 +392,11 @@ static void chassis_set_mode(void)
             chassis_move.Leg_State.kf_x = chassis_move.Leg_State.kf_dx = 0.0;
             BodyMotionEstimation.xhat_data[0] = BodyMotionEstimation.xhat_data[1] = 0.0f;
         }
+        if (previous == CHASSIS_INPUT_LOCAL || chassis_selected_source == CHASSIS_INPUT_LOCAL ||
+            previous == CHASSIS_INPUT_CAN   || chassis_selected_source == CHASSIS_INPUT_CAN   ||
+            chassis_selected_source == CHASSIS_INPUT_OFF) {
+            chassis_rl_controller_reset();
+        }
         /* Discard latched actions and the previous owner's speed before feedback. */
         chassis_move.vx_set = chassis_move.wz_set = 0.0f;
         stab_roll_F = Forward_F_Right = Forward_F_Left = 0.0f;
@@ -484,8 +490,18 @@ static void chassis_control_loop(void)
             small_stool_balance(&chassis_move);
         return;
     }
-	if (chassis_move.chassis_mode == CHASSIS_ZERO_FORCE ||
-        !chassis_move.Left_Leg.model_valid || !chassis_move.Right_Leg.model_valid) {
+    if (chassis_move.chassis_mode == CHASSIS_ZERO_FORCE) {
+        chassis_clear_leg_outputs();
+        chassis_rl_controller_reset();
+        return;
+    }
+    if (chassis_move.chassis_mode == CHASSIS_RL_CONTROL) {
+        chassis_clear_leg_outputs();
+        if (chassis_move.last_chassis_mode == CHASSIS_RL_CONTROL)
+            chassis_rl_controller_step(&chassis_move);
+        return;
+    }
+	if (!chassis_move.Left_Leg.model_valid || !chassis_move.Right_Leg.model_valid) {
 		chassis_clear_leg_outputs();
 		return;
 	}

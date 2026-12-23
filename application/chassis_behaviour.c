@@ -1,4 +1,5 @@
 #include "chassis_behaviour.h"
+#include "chassis_rl_controller.h"
 #include "remote_control.h"
 #include "chassis_input.h"
 #include "INS_task.h"
@@ -43,7 +44,16 @@ void chassis_behaviour_mode_set(chassis_move_t *chassis_move)
         chassis_move->Left_Leg.leg_L_set = chassis_selected_height_m;
         chassis_move->Right_Leg.leg_L_set = chassis_selected_height_m;
         chassis_move->vx_set = chassis_move->wz_set = 0.0f;
-    } else if ((TwoBoardControlGimbal.mode)==2) // 左上
+    }
+#if CHASSIS_RL_CONTROL_ENABLE
+    else if (chassis_selected_source == CHASSIS_INPUT_LOCAL ||
+             (chassis_selected_source == CHASSIS_INPUT_CAN &&
+              (TwoBoardControlGimbal.mode == 1 || TwoBoardControlGimbal.mode == 2 ||
+               TwoBoardControlGimbal.mode == 5 || TwoBoardControlGimbal.mode == 8))) {
+        chassis_move->chassis_mode = CHASSIS_RL_CONTROL;
+    }
+#endif
+    else if ((TwoBoardControlGimbal.mode)==2) // 左上
 	{
 		chassis_move->chassis_mode = CHASSIS_FOLLOW_GIMBAL;
 		//跳跃flag
@@ -120,6 +130,15 @@ void chassis_behaviour_control_set(chassis_move_t *chassis_move_rc_to_vector)
   else if(chassis_move_rc_to_vector->chassis_mode == CHASSIS_SELF_SAVING)
   {
 		chassis_mode_CHASSIS_SELF_SAVING(chassis_move_rc_to_vector);
+  }
+  else if(chassis_move_rc_to_vector->chassis_mode == CHASSIS_RL_CONTROL)
+  {
+		chassis_move_rc_to_vector->L_set = RL_DEFAULT_HEIGHT_M;
+		chassis_move_rc_to_vector->Left_Leg.leg_L_set = RL_DEFAULT_HEIGHT_M;
+		chassis_move_rc_to_vector->Right_Leg.leg_L_set = RL_DEFAULT_HEIGHT_M;
+		chassis_move_rc_to_vector->vx_set = limit_symmetric(TwoBoardControlGimbal.vx_set, 2.0f);
+		chassis_move_rc_to_vector->wz_set = (chassis_selected_source == CHASSIS_INPUT_LOCAL)
+			? limit_symmetric(TwoBoardControlGimbal.relative_angle_yaw, 2.0f) : 0.0f;
   }
 }
 

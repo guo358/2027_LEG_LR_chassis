@@ -3,6 +3,7 @@
 #include "wheel_drive.h"
 #include "main.h"
 #include "detect_task.h"
+#include "user_lib.h"
 #include <string.h>
 
 #include "chassis_task.h"
@@ -11,9 +12,6 @@ extern chassis_move_t chassis_move;//底盘运动数据
 extern FDCAN_HandleTypeDef hfdcan1;
 extern FDCAN_HandleTypeDef hfdcan2;
 extern FDCAN_HandleTypeDef hfdcan3;
-FDCAN_TxHeaderTypeDef Header;
-uint8_t chassis_can_send_data[8];
-uint8_t ChaToGim_can_send_data[8];
 
 motor_measure_t motor_chassis[2];
 Joint_Motor_t Joint_motor[4];
@@ -21,6 +19,21 @@ TwoBoardControlGimbal_t TwoBoardControlGimbal;
 SuperCap_t SuperCap;
 static void Calc_Motor_Angle(motor_measure_t *motor, int polarity);
 static float DM_J8009_uint_to_float(int x,float x_min,float x_max,int bits);
+
+static void can_send_std8(FDCAN_HandleTypeDef *hfdcan, uint32_t id, const uint8_t data[8])
+{
+  FDCAN_TxHeaderTypeDef header = {0};
+  header.Identifier = id;
+  header.IdType = FDCAN_STANDARD_ID;
+  header.TxFrameType = FDCAN_DATA_FRAME;
+  header.DataLength = FDCAN_DLC_BYTES_8;
+  header.ErrorStateIndicator = FDCAN_ESI_ACTIVE;
+  header.BitRateSwitch = FDCAN_BRS_OFF;
+  header.FDFormat = FDCAN_CLASSIC_CAN;
+  header.TxEventFifoControl = FDCAN_NO_TX_EVENTS;
+  header.MessageMarker = 0;
+  (void)HAL_FDCAN_AddMessageToTxFifoQ(hfdcan, &header, (uint8_t *)data);
+}
 
 // hal库CAN回调函数,接收电机数据
 void HAL_FDCAN_RxFifo0Callback(FDCAN_HandleTypeDef *hfdcan, uint32_t RxFifo0ITs)
@@ -131,24 +144,16 @@ void HAL_FDCAN_RxFifo0Callback(FDCAN_HandleTypeDef *hfdcan, uint32_t RxFifo0ITs)
 //底盘给云台发消息
 void chassisToGimbal(void)
 {
-  Header.Identifier=0x031;
-  Header.IdType = FDCAN_STANDARD_ID;
-  Header.TxFrameType = FDCAN_DATA_FRAME;
-  Header.DataLength = 8;
-  Header.ErrorStateIndicator =  FDCAN_ESI_ACTIVE;
-  Header.BitRateSwitch = FDCAN_BRS_OFF;
-  Header.FDFormat =  FDCAN_CLASSIC_CAN;           
-  Header.TxEventFifoControl =  FDCAN_NO_TX_EVENTS;
-  Header.MessageMarker = 0;
-  ChaToGim_can_send_data[0] = (int8_t)(chassis_move.Left_Leg.leg_phi0*10);
-  ChaToGim_can_send_data[1] = (int8_t)(chassis_move.Left_Leg.leg_L*100);
-  ChaToGim_can_send_data[2] = (int8_t)(chassis_move.Right_Leg.leg_phi0*10);
-  ChaToGim_can_send_data[3] = (int8_t)(chassis_move.Right_Leg.leg_L*100);
-  ChaToGim_can_send_data[4] = chassis_move.chassis_state;
-  ChaToGim_can_send_data[5] = 0x00;
-  ChaToGim_can_send_data[6] = 0x00;
-  ChaToGim_can_send_data[7] = 0x00;
-  HAL_FDCAN_AddMessageToTxFifoQ(&hfdcan3,&Header,ChaToGim_can_send_data);
+  uint8_t tx_data[8];
+  tx_data[0] = (int8_t)(chassis_move.Left_Leg.leg_phi0*10);
+  tx_data[1] = (int8_t)(chassis_move.Left_Leg.leg_L*100);
+  tx_data[2] = (int8_t)(chassis_move.Right_Leg.leg_phi0*10);
+  tx_data[3] = (int8_t)(chassis_move.Right_Leg.leg_L*100);
+  tx_data[4] = chassis_move.chassis_state;
+  tx_data[5] = 0x00;
+  tx_data[6] = 0x00;
+  tx_data[7] = 0x00;
+  can_send_std8(&hfdcan3, 0x031U, tx_data);
 }
 
 //数据限幅
@@ -178,153 +183,55 @@ uint16_t DM_J8009_float_to_uint(float x,float x_min,float x_max,int bits)
 //发送关节电机扭矩
 extern void CAN_cmd_joint1(float Tor) 
 {
-  Header.Identifier=0x01;
-  Header.IdType = FDCAN_STANDARD_ID;
-  Header.TxFrameType = FDCAN_DATA_FRAME;
-  Header.DataLength = 8;
-  Header.ErrorStateIndicator =  FDCAN_ESI_ACTIVE;
-  Header.BitRateSwitch = FDCAN_BRS_OFF;
-  Header.FDFormat =  FDCAN_CLASSIC_CAN;           
-  Header.TxEventFifoControl =  FDCAN_NO_TX_EVENTS;
-  Header.MessageMarker = 0;
-  
   Tor=Data_Clipping(Tor,DM_J8009_TMIN,DM_J8009_TMAX);
   uint16_t Torque=DM_J8009_float_to_uint(Tor,DM_J8009_TMIN,DM_J8009_TMAX,12);
-	
-  chassis_can_send_data[0] = 0x00;
-  chassis_can_send_data[1] = 0x00;
-  chassis_can_send_data[2] = 0x00;
-  chassis_can_send_data[3] = 0x00;
-  chassis_can_send_data[4] = 0x00;
-  chassis_can_send_data[5] = 0x00;
-  chassis_can_send_data[6] = Torque >> 8;
-  chassis_can_send_data[7] = Torque & 0x00FF;
-  HAL_FDCAN_AddMessageToTxFifoQ(&hfdcan2,&Header,chassis_can_send_data);
+  uint8_t tx_data[8] = {0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+                        (uint8_t)(Torque >> 8), (uint8_t)(Torque & 0x00FFU)};
+  can_send_std8(&hfdcan2, 0x01U, tx_data);
 }
 
 //发送关节电机扭矩
 extern void CAN_cmd_joint2(float Tor) 
 {
-  Header.Identifier=0x02;
-  Header.IdType = FDCAN_STANDARD_ID;
-  Header.TxFrameType = FDCAN_DATA_FRAME;
-  Header.DataLength = 8;
-  Header.ErrorStateIndicator =  FDCAN_ESI_ACTIVE;
-  Header.BitRateSwitch = FDCAN_BRS_OFF;
-  Header.FDFormat =  FDCAN_CLASSIC_CAN;           
-  Header.TxEventFifoControl =  FDCAN_NO_TX_EVENTS;
-  Header.MessageMarker = 0;
-  
   Tor=Data_Clipping(Tor,DM_J8009_TMIN,DM_J8009_TMAX);
   uint16_t Torque=DM_J8009_float_to_uint(Tor,DM_J8009_TMIN,DM_J8009_TMAX,12);
-	
-  chassis_can_send_data[0] = 0x00;
-  chassis_can_send_data[1] = 0x00;
-  chassis_can_send_data[2] = 0x00;
-  chassis_can_send_data[3] = 0x00;
-  chassis_can_send_data[4] = 0x00;
-  chassis_can_send_data[5] = 0x00;
-  chassis_can_send_data[6] = Torque >> 8;
-  chassis_can_send_data[7] = Torque;
-  HAL_FDCAN_AddMessageToTxFifoQ(&hfdcan2,&Header,chassis_can_send_data);
+  uint8_t tx_data[8] = {0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+                        (uint8_t)(Torque >> 8), (uint8_t)(Torque & 0x00FFU)};
+  can_send_std8(&hfdcan2, 0x02U, tx_data);
 }
 
 //发送关节电机扭矩
 extern void CAN_cmd_joint3(float Tor) 
 {
-  Header.Identifier=0x03;
-  Header.IdType = FDCAN_STANDARD_ID;
-  Header.TxFrameType = FDCAN_DATA_FRAME;
-  Header.DataLength = 8;
-  Header.ErrorStateIndicator =  FDCAN_ESI_ACTIVE;
-  Header.BitRateSwitch = FDCAN_BRS_OFF;
-  Header.FDFormat =  FDCAN_CLASSIC_CAN;           
-  Header.TxEventFifoControl =  FDCAN_NO_TX_EVENTS;
-  Header.MessageMarker = 0;
-	
   Tor=Data_Clipping(Tor,DM_J8009_TMIN,DM_J8009_TMAX);
   uint16_t Torque=DM_J8009_float_to_uint(Tor,DM_J8009_TMIN,DM_J8009_TMAX,12);
-
-  chassis_can_send_data[0] = 0x00;
-  chassis_can_send_data[1] = 0x00;
-  chassis_can_send_data[2] = 0x00;
-  chassis_can_send_data[3] = 0x00;
-  chassis_can_send_data[4] = 0x00;
-  chassis_can_send_data[5] = 0x00;
-  chassis_can_send_data[6] = Torque >> 8;
-  chassis_can_send_data[7] = Torque;
-  HAL_FDCAN_AddMessageToTxFifoQ(&hfdcan1,&Header,chassis_can_send_data);
+  uint8_t tx_data[8] = {0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+                        (uint8_t)(Torque >> 8), (uint8_t)(Torque & 0x00FFU)};
+  can_send_std8(&hfdcan1, 0x03U, tx_data);
 }
 
 //发送关节电机扭矩
 extern void CAN_cmd_joint4(float Tor) 
 {
-  Header.Identifier=0x04;
-  Header.IdType = FDCAN_STANDARD_ID;
-  Header.TxFrameType = FDCAN_DATA_FRAME;
-  Header.DataLength = 8;
-  Header.ErrorStateIndicator =  FDCAN_ESI_ACTIVE;
-  Header.BitRateSwitch = FDCAN_BRS_OFF;
-  Header.FDFormat =  FDCAN_CLASSIC_CAN;           
-  Header.TxEventFifoControl =  FDCAN_NO_TX_EVENTS;
-  Header.MessageMarker = 0;
-	
   Tor=Data_Clipping(Tor,DM_J8009_TMIN,DM_J8009_TMAX);
   uint16_t Torque=DM_J8009_float_to_uint(Tor,DM_J8009_TMIN,DM_J8009_TMAX,12);
-	
-  chassis_can_send_data[0] = 0x00;
-  chassis_can_send_data[1] = 0x00;
-  chassis_can_send_data[2] = 0x00;
-  chassis_can_send_data[3] = 0x00;
-  chassis_can_send_data[4] = 0x00;
-  chassis_can_send_data[5] = 0x00;
-  chassis_can_send_data[6] = Torque >> 8;
-  chassis_can_send_data[7] = Torque;
-  HAL_FDCAN_AddMessageToTxFifoQ(&hfdcan1,&Header,chassis_can_send_data);
+  uint8_t tx_data[8] = {0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+                        (uint8_t)(Torque >> 8), (uint8_t)(Torque & 0x00FFU)};
+  can_send_std8(&hfdcan1, 0x04U, tx_data);
 }
 
 extern void CAN_cmd_wheel_right(int16_t current)
 {
-  Header.Identifier=0x200;//2号
-  Header.IdType = FDCAN_STANDARD_ID;
-  Header.TxFrameType = FDCAN_DATA_FRAME;
-  Header.DataLength = 8;
-  Header.ErrorStateIndicator =  FDCAN_ESI_ACTIVE;
-  Header.BitRateSwitch = FDCAN_BRS_OFF;
-  Header.FDFormat =  FDCAN_CLASSIC_CAN;           
-  Header.TxEventFifoControl =  FDCAN_NO_TX_EVENTS;
-  Header.MessageMarker = 0;
-  chassis_can_send_data[0] = 0x00;
-  chassis_can_send_data[1] = 0x00;
-  chassis_can_send_data[2] = current >> 8;
-  chassis_can_send_data[3] = current;
-  chassis_can_send_data[4] = 0x00;
-  chassis_can_send_data[5] = 0x00;
-  chassis_can_send_data[6] = 0x00;
-  chassis_can_send_data[7] = 0x00;
-  HAL_FDCAN_AddMessageToTxFifoQ(&hfdcan2,&Header,chassis_can_send_data);
+  uint8_t tx_data[8] = {0x00, 0x00, (uint8_t)(current >> 8), (uint8_t)current,
+                        0x00, 0x00, 0x00, 0x00};
+  can_send_std8(&hfdcan2, 0x200U, tx_data);
 }
 
 extern void CAN_cmd_wheel_left(int16_t current)
 {
-  Header.Identifier=0x200;
-  Header.IdType = FDCAN_STANDARD_ID;
-  Header.TxFrameType = FDCAN_DATA_FRAME;
-  Header.DataLength = 8;
-  Header.ErrorStateIndicator =  FDCAN_ESI_ACTIVE;
-  Header.BitRateSwitch = FDCAN_BRS_OFF;
-  Header.FDFormat =  FDCAN_CLASSIC_CAN;           
-  Header.TxEventFifoControl =  FDCAN_NO_TX_EVENTS;
-  Header.MessageMarker = 0;
-  chassis_can_send_data[0] = current >> 8;
-  chassis_can_send_data[1] = current;
-  chassis_can_send_data[2] = 0x00;
-  chassis_can_send_data[3] = 0x00;
-  chassis_can_send_data[4] = 0x00;
-  chassis_can_send_data[5] = 0x00;
-  chassis_can_send_data[6] = 0x00;
-  chassis_can_send_data[7] = 0x00;
-  HAL_FDCAN_AddMessageToTxFifoQ(&hfdcan1,&Header,chassis_can_send_data);
+  uint8_t tx_data[8] = {(uint8_t)(current >> 8), (uint8_t)current, 0x00, 0x00,
+                        0x00, 0x00, 0x00, 0x00};
+  can_send_std8(&hfdcan1, 0x200U, tx_data);
 }
 
 //获取轮毂电机指针
@@ -378,218 +285,95 @@ void Calc_Motor_Angle(motor_measure_t *motor, int polarity)
 //关节电机1初始化
 static void CAN_cmd_joint1_Init(void) 
 {
-  Header.Identifier=0x01;
-  Header.IdType = FDCAN_STANDARD_ID;
-  Header.TxFrameType = FDCAN_DATA_FRAME;
-  Header.DataLength = 8;
-  Header.ErrorStateIndicator =  FDCAN_ESI_ACTIVE;
-  Header.BitRateSwitch = FDCAN_BRS_OFF;
-  Header.FDFormat =  FDCAN_CLASSIC_CAN;           
-  Header.TxEventFifoControl =  FDCAN_NO_TX_EVENTS;
-  Header.MessageMarker = 0;
-  
-  chassis_can_send_data[0] = 0xFF;
-  chassis_can_send_data[1] = 0xFF;
-  chassis_can_send_data[2] = 0xFF;
-  chassis_can_send_data[3] = 0xFF;
-  chassis_can_send_data[4] = 0xFF;
-  chassis_can_send_data[5] = 0xFF;
-  chassis_can_send_data[6] = 0xFF;
-  chassis_can_send_data[7] = 0xFC;
-  HAL_FDCAN_AddMessageToTxFifoQ(&hfdcan2,&Header,chassis_can_send_data);
+  const uint8_t tx_data[8] = {0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFC};
+  can_send_std8(&hfdcan2, 0x01U, tx_data);
 }
 
 static void CAN_cmd_joint1_enable(void) 
 {
-  Header.Identifier=0x01;
-  Header.IdType = FDCAN_STANDARD_ID;
-  Header.TxFrameType = FDCAN_DATA_FRAME;
-  Header.DataLength = 8;
-  Header.ErrorStateIndicator =  FDCAN_ESI_ACTIVE;
-  Header.BitRateSwitch = FDCAN_BRS_OFF;
-  Header.FDFormat =  FDCAN_CLASSIC_CAN;           
-  Header.TxEventFifoControl =  FDCAN_NO_TX_EVENTS;
-  Header.MessageMarker = 0;
-  
-  chassis_can_send_data[0] = 0xFF;
-  chassis_can_send_data[1] = 0xFF;
-  chassis_can_send_data[2] = 0xFF;
-  chassis_can_send_data[3] = 0xFF;
-  chassis_can_send_data[4] = 0xFF;
-  chassis_can_send_data[5] = 0xFF;
-  chassis_can_send_data[6] = 0xFF;
-  chassis_can_send_data[7] = 0xFB;
-  HAL_FDCAN_AddMessageToTxFifoQ(&hfdcan2,&Header,chassis_can_send_data);
+  const uint8_t tx_data[8] = {0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFB};
+  can_send_std8(&hfdcan2, 0x01U, tx_data);
 }
 
 //关节电机2初始化
 static void CAN_cmd_joint2_Init(void) 
 {
-  Header.Identifier=0x02;
-  Header.IdType = FDCAN_STANDARD_ID;
-  Header.TxFrameType = FDCAN_DATA_FRAME;
-  Header.DataLength = 8;
-  Header.ErrorStateIndicator =  FDCAN_ESI_ACTIVE;
-  Header.BitRateSwitch = FDCAN_BRS_OFF;
-  Header.FDFormat =  FDCAN_CLASSIC_CAN;           
-  Header.TxEventFifoControl =  FDCAN_NO_TX_EVENTS;
-  Header.MessageMarker = 0;
-  
-  chassis_can_send_data[0] = 0xFF;
-  chassis_can_send_data[1] = 0xFF;
-  chassis_can_send_data[2] = 0xFF;
-  chassis_can_send_data[3] = 0xFF;
-  chassis_can_send_data[4] = 0xFF;
-  chassis_can_send_data[5] = 0xFF;
-  chassis_can_send_data[6] = 0xFF;
-  chassis_can_send_data[7] = 0xFC;
-  HAL_FDCAN_AddMessageToTxFifoQ(&hfdcan2,&Header,chassis_can_send_data);
+  const uint8_t tx_data[8] = {0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFC};
+  can_send_std8(&hfdcan2, 0x02U, tx_data);
 }
 
 static void CAN_cmd_joint2_enable(void) 
 {
-  Header.Identifier=0x02;
-  Header.IdType = FDCAN_STANDARD_ID;
-  Header.TxFrameType = FDCAN_DATA_FRAME;
-  Header.DataLength = 8;
-  Header.ErrorStateIndicator =  FDCAN_ESI_ACTIVE;
-  Header.BitRateSwitch = FDCAN_BRS_OFF;
-  Header.FDFormat =  FDCAN_CLASSIC_CAN;           
-  Header.TxEventFifoControl =  FDCAN_NO_TX_EVENTS;
-  Header.MessageMarker = 0;
-  
-  chassis_can_send_data[0] = 0xFF;
-  chassis_can_send_data[1] = 0xFF;
-  chassis_can_send_data[2] = 0xFF;
-  chassis_can_send_data[3] = 0xFF;
-  chassis_can_send_data[4] = 0xFF;
-  chassis_can_send_data[5] = 0xFF;
-  chassis_can_send_data[6] = 0xFF;
-  chassis_can_send_data[7] = 0xFB;
-  HAL_FDCAN_AddMessageToTxFifoQ(&hfdcan2,&Header,chassis_can_send_data);
+  const uint8_t tx_data[8] = {0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFB};
+  can_send_std8(&hfdcan2, 0x02U, tx_data);
 }
 
 //关节电机3初始化
 static void CAN_cmd_joint3_Init(void) 
 {
-  Header.Identifier=0x03;
-  Header.IdType = FDCAN_STANDARD_ID;
-  Header.TxFrameType = FDCAN_DATA_FRAME;
-  Header.DataLength = 8;
-  Header.ErrorStateIndicator =  FDCAN_ESI_ACTIVE;
-  Header.BitRateSwitch = FDCAN_BRS_OFF;
-  Header.FDFormat =  FDCAN_CLASSIC_CAN;           
-  Header.TxEventFifoControl =  FDCAN_NO_TX_EVENTS;
-  Header.MessageMarker = 0;
-  
-  chassis_can_send_data[0] = 0xFF;
-  chassis_can_send_data[1] = 0xFF;
-  chassis_can_send_data[2] = 0xFF;
-  chassis_can_send_data[3] = 0xFF;
-  chassis_can_send_data[4] = 0xFF;
-  chassis_can_send_data[5] = 0xFF;
-  chassis_can_send_data[6] = 0xFF;
-  chassis_can_send_data[7] = 0xFC;
-  HAL_FDCAN_AddMessageToTxFifoQ(&hfdcan1,&Header,chassis_can_send_data);
+  const uint8_t tx_data[8] = {0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFC};
+  can_send_std8(&hfdcan1, 0x03U, tx_data);
 }
 
 static void CAN_cmd_joint3_enable(void) 
 {
-  Header.Identifier=0x03;
-  Header.IdType = FDCAN_STANDARD_ID;
-  Header.TxFrameType = FDCAN_DATA_FRAME;
-  Header.DataLength = 8;
-  Header.ErrorStateIndicator =  FDCAN_ESI_ACTIVE;
-  Header.BitRateSwitch = FDCAN_BRS_OFF;
-  Header.FDFormat =  FDCAN_CLASSIC_CAN;           
-  Header.TxEventFifoControl =  FDCAN_NO_TX_EVENTS;
-  Header.MessageMarker = 0;
-  
-  chassis_can_send_data[0] = 0xFF;
-  chassis_can_send_data[1] = 0xFF;
-  chassis_can_send_data[2] = 0xFF;
-  chassis_can_send_data[3] = 0xFF;
-  chassis_can_send_data[4] = 0xFF;
-  chassis_can_send_data[5] = 0xFF;
-  chassis_can_send_data[6] = 0xFF;
-  chassis_can_send_data[7] = 0xFB;
-  HAL_FDCAN_AddMessageToTxFifoQ(&hfdcan1,&Header,chassis_can_send_data);
+  const uint8_t tx_data[8] = {0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFB};
+  can_send_std8(&hfdcan1, 0x03U, tx_data);
 }
 
 //关节电机4初始化
 static void CAN_cmd_joint4_Init(void) 
 {
-  Header.Identifier=0x04;
-  Header.IdType = FDCAN_STANDARD_ID;
-  Header.TxFrameType = FDCAN_DATA_FRAME;
-  Header.DataLength = 8;
-  Header.ErrorStateIndicator =  FDCAN_ESI_ACTIVE;
-  Header.BitRateSwitch = FDCAN_BRS_OFF;
-  Header.FDFormat =  FDCAN_CLASSIC_CAN;           
-  Header.TxEventFifoControl =  FDCAN_NO_TX_EVENTS;
-  Header.MessageMarker = 0;
-  
-  chassis_can_send_data[0] = 0xFF;
-  chassis_can_send_data[1] = 0xFF;
-  chassis_can_send_data[2] = 0xFF;
-  chassis_can_send_data[3] = 0xFF;
-  chassis_can_send_data[4] = 0xFF;
-  chassis_can_send_data[5] = 0xFF;
-  chassis_can_send_data[6] = 0xFF;
-  chassis_can_send_data[7] = 0xFC;
-  HAL_FDCAN_AddMessageToTxFifoQ(&hfdcan1,&Header,chassis_can_send_data);
+  const uint8_t tx_data[8] = {0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFC};
+  can_send_std8(&hfdcan1, 0x04U, tx_data);
 }
 
 static void CAN_cmd_joint4_enable(void) 
 {
-  Header.Identifier=0x04;
-  Header.IdType = FDCAN_STANDARD_ID;
-  Header.TxFrameType = FDCAN_DATA_FRAME;
-  Header.DataLength = 8;
-  Header.ErrorStateIndicator =  FDCAN_ESI_ACTIVE;
-  Header.BitRateSwitch = FDCAN_BRS_OFF;
-  Header.FDFormat =  FDCAN_CLASSIC_CAN;           
-  Header.TxEventFifoControl =  FDCAN_NO_TX_EVENTS;
-  Header.MessageMarker = 0;
-  
-  chassis_can_send_data[0] = 0xFF;
-  chassis_can_send_data[1] = 0xFF;
-  chassis_can_send_data[2] = 0xFF;
-  chassis_can_send_data[3] = 0xFF;
-  chassis_can_send_data[4] = 0xFF;
-  chassis_can_send_data[5] = 0xFF;
-  chassis_can_send_data[6] = 0xFF;
-  chassis_can_send_data[7] = 0xFB;
-  HAL_FDCAN_AddMessageToTxFifoQ(&hfdcan1,&Header,chassis_can_send_data);
+  const uint8_t tx_data[8] = {0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFB};
+  can_send_std8(&hfdcan1, 0x04U, tx_data);
 }
 
-//关节电机初始化
+//关节电机初始化（非阻塞 20 ms 节流，逐电机独立处理）
 void Joint_motor_Init(void)
 {
-	//电机使能启动
-	if(Joint_motor[0].Status==0x00||Joint_motor[1].Status==0x00||Joint_motor[2].Status==0x00||Joint_motor[3].Status==0x00)
-	{
-	CAN_cmd_joint1_Init();
-	CAN_cmd_joint3_Init();
-	HAL_Delay(20);//电机是回环式的，一发一收，所以需要一点点延时
-	CAN_cmd_joint2_Init();
-	CAN_cmd_joint4_Init();
-	}
-	//电机CANTimeout时使能启动
-	else if(Joint_motor[0].Status==0x0D||Joint_motor[1].Status==0x0D||Joint_motor[2].Status==0x0D||Joint_motor[3].Status==0x0D)
-	{
-	CAN_cmd_joint1_enable();
-	CAN_cmd_joint3_enable();
-	HAL_Delay(20);
-	CAN_cmd_joint2_enable();
-	CAN_cmd_joint4_enable();
-	}
-	else
-	{
-	CAN_cmd_joint1(0);
-	CAN_cmd_joint3(0);
-	HAL_Delay(20);
-	CAN_cmd_joint2(0);
-	CAN_cmd_joint4(0);
-	}
+  static uint32_t last_ms = 0U;
+  uint32_t now = HAL_GetTick();
+  if (last_ms != 0U && (uint32_t)(now - last_ms) < 20U) {
+    return;
+  }
+  last_ms = now;
+
+  uint8_t sent_pair1 = 0U;
+  if (Joint_motor[0].Status == 0x00U) {
+    CAN_cmd_joint1_Init();
+    sent_pair1 = 1U;
+  } else if (Joint_motor[0].Status != 0x01U) {
+    CAN_cmd_joint1_enable();
+    sent_pair1 = 1U;
+  }
+
+  if (Joint_motor[2].Status == 0x00U) {
+    CAN_cmd_joint3_Init();
+    sent_pair1 = 1U;
+  } else if (Joint_motor[2].Status != 0x01U) {
+    CAN_cmd_joint3_enable();
+    sent_pair1 = 1U;
+  }
+
+  if (sent_pair1) {
+    My_delay_us(200);
+  }
+
+  if (Joint_motor[1].Status == 0x00U) {
+    CAN_cmd_joint2_Init();
+  } else if (Joint_motor[1].Status != 0x01U) {
+    CAN_cmd_joint2_enable();
+  }
+
+  if (Joint_motor[3].Status == 0x00U) {
+    CAN_cmd_joint4_Init();
+  } else if (Joint_motor[3].Status != 0x01U) {
+    CAN_cmd_joint4_enable();
+  }
 }

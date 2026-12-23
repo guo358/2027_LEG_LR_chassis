@@ -4,21 +4,20 @@
 extern FDCAN_HandleTypeDef hfdcan1;
 extern FDCAN_HandleTypeDef hfdcan2;
 extern FDCAN_HandleTypeDef hfdcan3;
-extern FDCAN_TxHeaderTypeDef Header;
 
 void can_filter_init(void)
 {
   FDCAN_FilterTypeDef FDCAN1_FilterConfig;
-  FDCAN1_FilterConfig.IdType = FDCAN_STANDARD_ID; 				// ¹ıÂËIDÀàĞÍÑ¡Ôñ ±ê×¼ID
-  FDCAN1_FilterConfig.FilterIndex = 0;          			  	//µ±Ç°FDCAN¹ıÂËÆ÷±àºÅ£¬¿ÉÒÔÉèÖÃ¶à¸ö¹ıÂËÆ÷¹ıÂË²»Í¬µÄID ÒÀ´ÎÀàÍÆ0¡¢1¡¢2....
-  FDCAN1_FilterConfig.FilterType = FDCAN_FILTER_MASK; 			//¹ıÂËÆ÷MaskÄ£Ê½ ¹Øºõµ½ÏÂÃæID1¡¢ID2µÄÅäÖÃ
-  FDCAN1_FilterConfig.FilterConfig = FDCAN_FILTER_TO_RXFIFO0;	//Ñ¡ÔñÄÄ¸öFIFOÇø½ÓÊÕ£¬¸ù¾İCubeMXµÄÅäÖÃÀ´£¬FIFO1¾Í¸Ä³ÉFDCAN_FILTER_TO_RXFIFO1
-  FDCAN1_FilterConfig.FilterID1 = 0x00000000; 					// Õâ¸ö¶¼ĞĞ£¬Ö»ÒªID2ÅäÖÃ0x00000000¾Í²»»á¹ıÂËµ÷ÈÎºÎID
-  FDCAN1_FilterConfig.FilterID2 = 0x00000000; 					//ÀíÓÉÈçÉÏ
-  HAL_FDCAN_ConfigFilter(&hfdcan1, &FDCAN1_FilterConfig); 		//½«ÉÏÊöÅäÖÃµ½CAN1
-  HAL_FDCAN_ConfigGlobalFilter(&hfdcan1, FDCAN_REJECT, FDCAN_REJECT, FDCAN_FILTER_REMOTE, FDCAN_FILTER_REMOTE); //¿ªÆôCAN1µÄÈ«¾Ö¹ıÂË£¬¾ÍÊÇ¿ªÆô¹ıÂËÆ÷
-  HAL_FDCAN_ActivateNotification(&hfdcan1, FDCAN_IT_RX_FIFO0_NEW_MESSAGE, 0);//´ò¿ªFIFO0ÇøµÄĞÂÊı¾İ½ÓÊÕÖĞ¶Ï
-  HAL_FDCAN_Start(&hfdcan1);									//Ê¹ÄÜCAN1
+  FDCAN1_FilterConfig.IdType = FDCAN_STANDARD_ID; 				// è¿‡æ»¤IDç±»å‹é€‰æ‹© æ ‡å‡†ID
+  FDCAN1_FilterConfig.FilterIndex = 0;          			  	//å½“å‰FDCANè¿‡æ»¤å™¨ç¼–å·ï¼Œå¯ä»¥è®¾ç½®å¤šä¸ªè¿‡æ»¤å™¨è¿‡æ»¤ä¸åŒçš„ID ä¾æ¬¡ç±»æ¨0ã€1ã€2....
+  FDCAN1_FilterConfig.FilterType = FDCAN_FILTER_MASK; 			//è¿‡æ»¤å™¨Maskæ¨¡å¼ å…³ä¹åˆ°ä¸‹é¢ID1ã€ID2çš„é…ç½®
+  FDCAN1_FilterConfig.FilterConfig = FDCAN_FILTER_TO_RXFIFO0;	//é€‰æ‹©å“ªä¸ªFIFOåŒºæ¥æ”¶ï¼Œæ ¹æ®CubeMXçš„é…ç½®æ¥ï¼ŒFIFO1å°±æ”¹æˆFDCAN_FILTER_TO_RXFIFO1
+  FDCAN1_FilterConfig.FilterID1 = 0x00000000; 					// è¿™ä¸ªéƒ½è¡Œï¼Œåªè¦ID2é…ç½®0x00000000å°±ä¸ä¼šè¿‡æ»¤è°ƒä»»ä½•ID
+  FDCAN1_FilterConfig.FilterID2 = 0x00000000; 					//ç†ç”±å¦‚ä¸Š
+  HAL_FDCAN_ConfigFilter(&hfdcan1, &FDCAN1_FilterConfig); 		//å°†ä¸Šè¿°é…ç½®åˆ°CAN1
+  HAL_FDCAN_ConfigGlobalFilter(&hfdcan1, FDCAN_REJECT, FDCAN_REJECT, FDCAN_FILTER_REMOTE, FDCAN_FILTER_REMOTE); //å¼€å¯CAN1çš„å…¨å±€è¿‡æ»¤ï¼Œå°±æ˜¯å¼€å¯è¿‡æ»¤å™¨
+  HAL_FDCAN_ActivateNotification(&hfdcan1, FDCAN_IT_RX_FIFO0_NEW_MESSAGE, 0);//æ‰“å¼€FIFO0åŒºçš„æ–°æ•°æ®æ¥æ”¶ä¸­æ–­
+  HAL_FDCAN_Start(&hfdcan1);									//ä½¿èƒ½CAN1
  	
   FDCAN_FilterTypeDef FDCAN2_FilterConfig;
   FDCAN2_FilterConfig.IdType = FDCAN_STANDARD_ID;

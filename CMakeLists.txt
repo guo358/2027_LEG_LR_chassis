@@ -59,6 +59,7 @@ target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     application/chassis_control/chassis_output_gate.c
     application/chassis_control/chassis_motor_output.c
     application/chassis_control/chassis_control.c
+    application/chassis_control/chassis_rl_controller.c
     application/chassis_control/chassis_rl_shadow.c
     Task/send_task.c
     Task/INS_task.c

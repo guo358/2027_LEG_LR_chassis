@@ -1,4 +1,5 @@
 #include "chassis_rtt.h"
+#include "chassis_rl_controller.h"
 #include "Small_Stool_test/small_stool.h"
 #include "BMI088driver.h"
 #include "chassis_motor_output.h"
@@ -66,8 +67,9 @@ void chassis_rtt_poll(void)
 {
     imu_rtt_poll();
     static const char *const src[] = {"OFF", "LOCAL", "BAL200", "CAN", "HEIGHT"};
-    static const char *const modes[] = {"ZERO", "FOLLOW", "TOP", "RESCUE", "VMC", "BAL200", "HEIGHT"};
+    static const char *const modes[] = {"ZERO", "FOLLOW", "TOP", "RESCUE", "VMC", "BAL200", "HEIGHT", "RL"};
     static const char *const phases[] = {"WAIT", "LOAD", "RUN", "TRIP"};
+    static const char *const rl_phases[] = {"WAIT", "RUN", "TRIP"};
     static const char *const gates[] = {"OK", "WAIT", "STALE", "OFFLINE", "DISABLED", "INVALID"};
     static chassis_input_status_t prev;
     static uint32_t printed, drops, loss_age;
@@ -105,7 +107,13 @@ void chassis_rtt_poll(void)
     float v_l = -wl->speed_rads * WheelRadius, v_r = wr->speed_rads * WheelRadius;
     taskEXIT_CRITICAL();
     int balancing = now - sent.tick <= CHASSIS_OUTPUT_MAX_AGE_TICKS &&
-                    gate == CHASSIS_OUTPUT_OK && sent.owner == CHASSIS_OWNER_BALANCE;
+                    gate == CHASSIS_OUTPUT_OK &&
+                    (sent.owner == CHASSIS_OWNER_BALANCE || sent.owner == CHASSIS_OWNER_RL);
+    const char *phase_str = "-";
+    if (rc.source == CHASSIS_INPUT_HOLD)
+        phase_str = phases[small_stool_phase()];
+    else if (fresh && s.mode == CHASSIS_RL_CONTROL)
+        phase_str = rl_phases[chassis_rl_controller_phase()];
     int n = snprintf(line, sizeof(line),
         "LR t=%lu n=%lu age=%lu rc=%u L=%u R=%u can=%u src=%s mode=%s motors=%02x "
         "CH1=%d Hset_mm=%ld Lmm=%s Rmm=%s gate=%s W=%d,%d JmNm=%ld,%ld,%ld,%ld drops=%lu lastAge=%lu "
@@ -118,7 +126,7 @@ void chassis_rtt_poll(void)
         sent.wheel_left, sent.wheel_right, lroundf(sent.joint[0]*1000),
         lroundf(sent.joint[1]*1000), lroundf(sent.joint[2]*1000), lroundf(sent.joint[3]*1000),
         (unsigned long)drops, (unsigned long)loss_age,
-        rc.source == CHASSIS_INPUT_HOLD ? phases[small_stool_phase()] : "-", balancing, rpm_l, rpm_r,
+        phase_str, balancing, rpm_l, rpm_r,
         lroundf(v_l * 1000), lroundf(v_r * 1000));
     if (n > 0 && n < (int)sizeof(line)) SEGGER_RTT_Write(0, line, (unsigned)n);
     if (!QEKF_INS.UpdateCount || rc.ms < 3000U) {

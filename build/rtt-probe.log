@@ -1,0 +1,132 @@
+DEBUG:pyocd.core.session:Project directory: D:\bianceng_project\RM_project_H7\middle_chassis\LEG_chassis_LR
+DEBUG:pyocd.core.session:Project directory: D:\bianceng_project\RM_project_H7\middle_chassis\LEG_chassis_LR
+DEBUG:pyocd.probe.pydapaccess.dap_access_cmsis_dap:Error parsing CMSIS-DAP protocol version 'Horco v0.1'
+DEBUG:pyocd.probe.pydapaccess.dap_access_cmsis_dap:CMSIS-DAP v2 probe 132004251063: protocol version 2.0.0
+INFO:pyocd.board.board:Target type is stm32h723xx
+DEBUG:pyocd.utility.sequencer:Running task load_svd
+DEBUG:pyocd.utility.sequencer:Running task pre_connect
+DEBUG:pyocd.utility.sequencer:Running task dp_init
+DEBUG:pyocd.utility.sequencer:Running task lock_probe
+DEBUG:pyocd.utility.sequencer:Running task get_probe_capabilities
+DEBUG:pyocd.utility.sequencer:Running task connect
+DEBUG:pyocd.coresight.dap:Default wire protocol selected; using SWD
+DEBUG:pyocd.probe.swj:Sending deprecated SWJ sequence to select SWD
+INFO:pyocd.coresight.dap:DP IDR = 0x6ba02477 (v2 rev6)
+DEBUG:pyocd.utility.sequencer:Running task clear_sticky_err
+DEBUG:pyocd.utility.sequencer:Running task power_up_debug
+DEBUG:pyocd.utility.sequencer:Running task check_version
+DEBUG:pyocd.utility.sequencer:Running task unlock_probe
+DEBUG:pyocd.utility.sequencer:Running task unlock_device
+DEBUG:pyocd.utility.sequencer:Running task create_discoverer
+DEBUG:pyocd.utility.sequencer:Running task discovery
+DEBUG:pyocd.utility.sequencer:Running task find_aps
+DEBUG:pyocd.utility.sequencer:Running task create_aps
+DEBUG:pyocd.utility.sequencer:Running task create_ap.0
+DEBUG:pyocd.coresight.ap:AHB-AP#0 default HPROT=3 HNONSEC=1
+DEBUG:pyocd.coresight.ap:AHB-AP#0 implemented HPROT=f HNONSEC=1
+INFO:pyocd.coresight.discovery:AHB-AP#0 IDR = 0x84770001 (AHB-AP var0 rev8)
+DEBUG:pyocd.utility.sequencer:Running task create_ap.1
+DEBUG:pyocd.coresight.ap:AHB-AP#1 default HPROT=3 HNONSEC=1
+DEBUG:pyocd.coresight.ap:AHB-AP#1 implemented HPROT=f HNONSEC=1
+INFO:pyocd.coresight.discovery:AHB-AP#1 IDR = 0x84770001 (AHB-AP var0 rev8)
+DEBUG:pyocd.utility.sequencer:Running task create_ap.2
+DEBUG:pyocd.coresight.ap:APB-AP#2 default HPROT=0 HNONSEC=0
+DEBUG:pyocd.coresight.ap:APB-AP#2 implemented HPROT=0 HNONSEC=0
+INFO:pyocd.coresight.discovery:APB-AP#2 IDR = 0x54770002 (APB-AP var0 rev5)
+DEBUG:pyocd.utility.sequencer:Running task find_components
+DEBUG:pyocd.utility.sequencer:Running task init_ap.0
+INFO:pyocd.coresight.rom_table:AHB-AP#0 Class 0x1 ROM table #0 @ 0xe00fe000 (designer=020:ST part=483)
+INFO:pyocd.coresight.rom_table:[0]<e00ff000:ROM class=1 designer=43b:Arm part=4c7>
+INFO:pyocd.coresight.rom_table:  AHB-AP#0 Class 0x1 ROM table #1 @ 0xe00ff000 (designer=43b:Arm part=4c7)
+INFO:pyocd.coresight.rom_table:  [0]<e000e000:SCS v7-M class=14 designer=43b:Arm part=00c>
+INFO:pyocd.coresight.rom_table:  [1]<e0001000:DWT v7-M class=14 designer=43b:Arm part=002>
+INFO:pyocd.coresight.rom_table:  [2]<e0002000:FPB v7-M class=14 designer=43b:Arm part=00e>
+INFO:pyocd.coresight.rom_table:  [3]<e0000000:ITM v7-M class=14 designer=43b:Arm part=001>
+DEBUG:pyocd.coresight.rom_table:  [4]<fff41002 not present>
+DEBUG:pyocd.coresight.rom_table:  [5]<fff42002 not present>
+INFO:pyocd.coresight.rom_table:[1]<e0041000:ETM M7 class=9 designer=43b:Arm part=975 devtype=13 archid=4a13 devid=0:0:0>
+INFO:pyocd.coresight.rom_table:[2]<e0043000:CTI CS-400 class=9 designer=43b:Arm part=906 devtype=14 archid=0000 devid=40800:0:0>
+DEBUG:pyocd.coresight.rom_table:[3]<1ff02002 not present>
+DEBUG:pyocd.utility.sequencer:Running task init_ap.2
+INFO:pyocd.coresight.rom_table:APB-AP#2 Class 0x1 ROM table #0 @ 0xe00e0000 (designer=020:ST part=483)
+INFO:pyocd.coresight.rom_table:[0]<e00e1000:DBGMCU class=15 designer=020:ST part=000>
+DEBUG:pyocd.coresight.rom_table:[1]<00002002 not present>
+WARNING:pyocd.coresight.rom_table:Invalid coresight component, cidr=0x0
+INFO:pyocd.coresight.rom_table:[2]e00e3000: cidr=0, pidr=0, component invalid>
+DEBUG:pyocd.coresight.rom_table:[3]<00004002 not present>
+DEBUG:pyocd.coresight.rom_table:[4]<00005002 not present>
+ERROR:pyocd.coresight.rom_table:Error attempting to probe CoreSight component referenced by ROM table entry #5: Memory transfer fault (SWD/JTAG communication failure (FAULT ACK)) @ 0xe00f0fd0-0xe00f0fff
+DEBUG:pyocd.utility.sequencer:Running task create_cores
+DEBUG:pyocd.coresight.discovery:Creating SCS component
+DEBUG:pyocd.core.soc_target:selected core #0
+INFO:pyocd.coresight.cortex_m:CPU core #0: Cortex-M7 r1p2, v7.0-M architecture
+INFO:pyocd.coresight.cortex_m:  Extensions: [DSP, FPU, FPU_DP, FPU_V5, MPU]
+INFO:pyocd.coresight.cortex_m:  FPU present: FPv5-D16-M
+DEBUG:pyocd.utility.sequencer:Running task create_components
+DEBUG:pyocd.coresight.discovery:Creating DWT component
+INFO:pyocd.coresight.dwt:4 hardware watchpoints
+DEBUG:pyocd.coresight.discovery:Creating FPB component
+INFO:pyocd.coresight.fpb:8 hardware breakpoints, 0 literal comparators
+DEBUG:pyocd.coresight.fpb:fpb has been disabled
+DEBUG:pyocd.coresight.discovery:Creating ITM component
+DEBUG:pyocd.utility.sequencer:Running task check_for_cores
+DEBUG:pyocd.utility.sequencer:Running task halt_on_connect
+DEBUG:pyocd.utility.sequencer:Running task post_connect
+DEBUG:pyocd.utility.sequencer:Running task post_connect_hook
+DEBUG:pyocd.utility.sequencer:Running task create_flash
+DEBUG:pyocd.utility.sequencer:Running task notify
+LR t=200 n=0 age=200 rc=0 L=0 R=0 can=0 src=OFF mode=WAIT motors=00 CH1=0 Hset_mm=-1 Lmm=NA Rmm=NA gate=NO_TX W=0,0 JmNm=0,0,0,0 drops=0 lastAge=0 phase=- bal=0 rpm=0,0 vmmps=0,0
+IMU t=200 attempts=1 IDs=1e,00 errors=00,00 spi_errors=0
+LR t=252 n=1 age=0 rc=0 L=2 R=1 can=0 src=OFF mode=WAIT motors=00 CH1=0 Hset_mm=-1 Lmm=NA Rmm=NA gate=NO_TX W=0,0 JmNm=0,0,0,0 drops=0 lastAge=0 phase=- bal=0 rpm=0,0 vmmps=0,0
+IMU t=252 attempts=1 IDs=1e,00 errors=00,00 spi_errors=0
+LR t=257 n=1 age=5 rc=1 L=2 R=1 can=0 src=OFF mode=WAIT motors=00 CH1=0 Hset_mm=-1 Lmm=NA Rmm=NA gate=NO_TX W=0,0 JmNm=0,0,0,0 drops=0 lastAge=0 phase=- bal=0 rpm=0,0 vmmps=0,0
+IMU t=257 attempts=1 IDs=1e,00 errors=00,00 spi_errors=0
+LR t=457 n=15 age=9 rc=1 L=2 R=1 can=0 src=OFF mode=WAIT motors=00 CH1=0 Hset_mm=-1 Lmm=NA Rmm=NA gate=NO_TX W=0,0 JmNm=0,0,0,0 drops=0 lastAge=0 phase=- bal=0 rpm=0,0 vmmps=0,0
+IMU t=457 attempts=1 IDs=1e,00 errors=00,00 spi_errors=0
+LR t=657 n=29 age=13 rc=1 L=2 R=1 can=0 src=OFF mode=WAIT motors=00 CH1=0 Hset_mm=-1 Lmm=NA Rmm=NA gate=WAIT W=0,0 JmNm=0,0,0,0 drops=0 lastAge=0 phase=- bal=0 rpm=0,0 vmmps=0,0
+IMU t=657 attempts=1 IDs=1e,00 errors=00,00 spi_errors=0
+LR t=857 n=44 age=3 rc=1 L=2 R=1 can=0 src=OFF mode=WAIT motors=3c CH1=0 Hset_mm=-1 Lmm=NA Rmm=NA gate=WAIT W=0,0 JmNm=0,0,0,0 drops=0 lastAge=0 phase=- bal=0 rpm=0,0 vmmps=0,0
+IMU t=857 attempts=1 IDs=1e,00 errors=00,00 spi_errors=0
+LR t=1057 n=58 age=7 rc=1 L=2 R=1 can=0 src=OFF mode=WAIT motors=3c CH1=0 Hset_mm=-1 Lmm=NA Rmm=NA gate=WAIT W=0,0 JmNm=0,0,0,0 drops=0 lastAge=0 phase=- bal=0 rpm=0,0 vmmps=0,0
+IMU t=1057 attempts=1 IDs=1e,00 errors=00,00 spi_errors=0
+LR t=1257 n=72 age=11 rc=1 L=2 R=1 can=0 src=OFF mode=WAIT motors=3c CH1=0 Hset_mm=-1 Lmm=NA Rmm=NA gate=WAIT W=0,0 JmNm=0,0,0,0 drops=0 lastAge=0 phase=- bal=0 rpm=0,0 vmmps=0,0
+IMU t=1257 attempts=1 IDs=1e,0f errors=00,00 spi_errors=0
+LR t=1457 n=87 age=1 rc=1 L=2 R=1 can=0 src=OFF mode=WAIT motors=3c CH1=0 Hset_mm=-1 Lmm=NA Rmm=NA gate=WAIT W=0,0 JmNm=0,0,0,0 drops=0 lastAge=0 phase=- bal=0 rpm=0,0 vmmps=0,0
+IMU t=1457 attempts=1 IDs=1e,0f errors=00,00 spi_errors=0
+LR t=1657 n=101 age=5 rc=1 L=2 R=1 can=0 src=OFF mode=WAIT motors=3c CH1=0 Hset_mm=-1 Lmm=NA Rmm=NA gate=WAIT W=0,0 JmNm=0,0,0,0 drops=0 lastAge=0 phase=- bal=0 rpm=0,0 vmmps=0,0
+IMU t=1657 attempts=1 IDs=1e,0f errors=00,00 spi_errors=0
+LR t=1857 n=115 age=9 rc=1 L=2 R=1 can=0 src=OFF mode=ZERO motors=3f CH1=0 Hset_mm=-1 Lmm=-79,-267 Rmm=107,-214 gate=OFFLINE W=0,0 JmNm=0,0,0,0 drops=0 lastAge=0 phase=- bal=0 rpm=0,4 vmmps=0,2
+IMU t=1857 attempts=1 IDs=1e,0f errors=00,00 spi_errors=0
+LR t=2057 n=129 age=13 rc=1 L=2 R=1 can=0 src=OFF mode=ZERO motors=3f CH1=0 Hset_mm=-1 Lmm=-78,-266 Rmm=107,-214 gate=OFFLINE W=0,0 JmNm=0,0,0,0 drops=0 lastAge=0 phase=- bal=0 rpm=-24,0 vmmps=10,0
+IMU t=2057 attempts=1 IDs=1e,0f errors=00,00 spi_errors=0
+LR t=2257 n=144 age=3 rc=1 L=2 R=1 can=0 src=OFF mode=ZERO motors=3f CH1=0 Hset_mm=-1 Lmm=-78,-266 Rmm=107,-214 gate=OFFLINE W=0,0 JmNm=0,0,0,0 drops=0 lastAge=0 phase=- bal=0 rpm=0,0 vmmps=0,0
+IMU t=2257 attempts=1 IDs=1e,0f errors=00,00 spi_errors=0
+LR t=2457 n=158 age=7 rc=1 L=2 R=1 can=0 src=OFF mode=ZERO motors=3f CH1=0 Hset_mm=-1 Lmm=-78,-266 Rmm=107,-214 gate=OFFLINE W=0,0 JmNm=0,0,0,0 drops=0 lastAge=0 phase=- bal=0 rpm=0,-3 vmmps=0,-1
+IMU t=2457 attempts=1 IDs=1e,0f errors=00,00 spi_errors=0
+LR t=2657 n=172 age=11 rc=1 L=2 R=1 can=0 src=OFF mode=ZERO motors=3f CH1=0 Hset_mm=-1 Lmm=-78,-266 Rmm=107,-214 gate=OFFLINE W=0,0 JmNm=0,0,0,0 drops=0 lastAge=0 phase=- bal=0 rpm=0,0 vmmps=0,0
+IMU t=2657 attempts=1 IDs=1e,0f errors=00,00 spi_errors=0
+LR t=2857 n=187 age=1 rc=1 L=2 R=1 can=0 src=OFF mode=ZERO motors=3f CH1=0 Hset_mm=-1 Lmm=-78,-266 Rmm=107,-214 gate=OFFLINE W=0,0 JmNm=0,0,0,0 drops=0 lastAge=0 phase=- bal=0 rpm=0,-7 vmmps=0,-3
+IMU t=2857 attempts=1 IDs=1e,0f errors=00,00 spi_errors=0
+LR t=3057 n=201 age=5 rc=1 L=2 R=1 can=0 src=OFF mode=ZERO motors=3f CH1=0 Hset_mm=-1 Lmm=-74,-264 Rmm=107,-214 gate=OFFLINE W=0,0 JmNm=0,0,0,0 drops=0 lastAge=0 phase=- bal=0 rpm=0,6 vmmps=0,3
+LR t=42257 n=3001 age=7 rc=1 L=2 R=1 can=0 src=OFF mode=ZERO motors=3f CH1=0 Hset_mm=-1 Lmm=-46,-101 Rmm=47,-103 gate=OFFLINE W=0,0 JmNm=0,0,0,0 drops=0 lastAge=0 phase=- bal=0 rpm=0,0 vmmps=0,0
+LR t=42457 n=3015 age=11 rc=1 L=2 R=1 can=0 src=OFF mode=ZERO motors=3f CH1=0 Hset_mm=-1 Lmm=-46,-101 Rmm=47,-103 gate=OFFLINE W=0,0 JmNm=0,0,0,0 drops=0 lastAge=0 phase=- bal=0 rpm=0,0 vmmps=0,0
+LR t=42657 n=3030 age=1 rc=1 L=2 R=1 can=0 src=OFF mode=ZERO motors=3f CH1=0 Hset_mm=-1 Lmm=-46,-101 Rmm=47,-103 gate=OFFLINE W=0,0 JmNm=0,0,0,0 drops=0 lastAge=0 phase=- bal=0 rpm=0,0 vmmps=0,0
+LR t=42857 n=3044 age=5 rc=1 L=2 R=1 can=0 src=OFF mode=ZERO motors=3f CH1=0 Hset_mm=-1 Lmm=-46,-101 Rmm=47,-103 gate=OFFLINE W=0,0 JmNm=0,0,0,0 drops=0 lastAge=0 phase=- bal=0 rpm=0,0 vmmps=0,0
+LR t=43057 n=3058 age=9 rc=1 L=2 R=1 can=0 src=OFF mode=ZERO motors=3f CH1=0 Hset_mm=-1 Lmm=-46,-101 Rmm=47,-103 gate=OFFLINE W=0,0 JmNm=0,0,0,0 drops=0 lastAge=0 phase=- bal=0 rpm=0,0 vmmps=0,0
+LR t=43257 n=3072 age=13 rc=1 L=2 R=1 can=0 src=OFF mode=ZERO motors=3f CH1=0 Hset_mm=-1 Lmm=-46,-101 Rmm=47,-103 gate=OFFLINE W=0,0 JmNm=0,0,0,0 drops=0 lastAge=0 phase=- bal=0 rpm=0,0 vmmps=0,0
+LR t=43457 n=3087 age=3 rc=1 L=2 R=1 can=0 src=OFF mode=ZERO motors=3f CH1=0 Hset_mm=-1 Lmm=-46,-101 Rmm=47,-103 gate=OFFLINE W=0,0 JmNm=0,0,0,0 drops=0 lastAge=0 phase=- bal=0 rpm=0,0 vmmps=0,0
+LR t=43657 n=3101 age=7 rc=1 L=2 R=1 can=0 src=OFF mode=ZERO motors=3f CH1=0 Hset_mm=-1 Lmm=-46,-101 Rmm=47,-103 gate=OFFLINE W=0,0 JmNm=0,0,0,0 drops=0 lastAge=0 phase=- bal=0 rpm=0,0 vmmps=0,0
+LR t=43857 n=3115 age=11 rc=1 L=2 R=1 can=0 src=OFF mode=ZERO motors=3f CH1=0 Hset_mm=-1 Lmm=-46,-101 Rmm=47,-103 gate=OFFLINE W=0,0 JmNm=0,0,0,0 drops=0 lastAge=0 phase=- bal=0 rpm=0,0 vmmps=0,0
+LR t=44057 n=3130 age=1 rc=1 L=2 R=1 can=0 src=OFF mode=ZERO motors=3f CH1=0 Hset_mm=-1 Lmm=-46,-101 Rmm=47,-103 gate=OFFLINE W=0,0 JmNm=0,0,0,0 drops=0 lastAge=0 phase=- bal=0 rpm=0,0 vmmps=0,0
+LR t=44257 n=3144 age=5 rc=1 L=2 R=1 can=0 src=OFF mode=ZERO motors=3f CH1=0 Hset_mm=-1 Lmm=-46,-101 Rmm=47,-103 gate=OFFLINE W=0,0 JmNm=0,0,0,0 drops=0 lastAge=0 phase=- bal=0 rpm=0,0 vmmps=0,0
+LR t=44457 n=3158 age=9 rc=1 L=2 R=1 can=0 src=OFF mode=ZERO motors=3f CH1=0 Hset_mm=-1 Lmm=-46,-101 Rmm=47,-103 gate=OFFLINE W=0,0 JmNm=0,0,0,0 drops=0 lastAge=0 phase=- bal=0 rpm=0,0 vmmps=0,0
+LR t=44657 n=3172 age=13 rc=1 L=2 R=1 can=0 src=OFF mode=ZERO motors=3f CH1=0 Hset_mm=-1 Lmm=-46,-101 Rmm=47,-103 gate=OFFLINE W=0,0 JmNm=0,0,0,0 drops=0 lastAge=0 phase=- bal=0 rpm=0,0 vmmps=0,0
+LR t=44857 n=3187 age=3 rc=1 L=2 R=1 can=0 src=OFF mode=ZERO motors=3f CH1=0 Hset_mm=-1 Lmm=-46,-101 Rmm=47,-103 gate=OFFLINE W=0,0 JmNm=0,0,0,0 drops=0 lastAge=0 phase=- bal=0 rpm=0,0 vmmps=0,0
+LR t=45057 n=3201 age=7 rc=1 L=2 R=1 can=0 src=OFF mode=ZERO motors=3f CH1=0 Hset_mm=-1 Lmm=-46,-101 Rmm=47,-103 gate=OFFLINE W=0,0 JmNm=0,0,0,0 drops=0 lastAge=0 phase=- bal=0 rpm=0,0 vmmps=0,0
+LR t=45257 n=3215 age=11 rc=1 L=2 R=1 can=0 src=OFF mode=ZERO motors=3f CH1=0 Hset_mm=-1 Lmm=-46,-101 Rmm=47,-103 gate=OFFLINE W=0,0 JmNm=0,0,0,0 drops=0 lastAge=0 phase=- bal=0 rpm=0,0 vmmps=0,0
+LR t=45457 n=3230 age=1 rc=1 L=2 R=1 can=0 src=OFF mode=ZERO motors=3f CH1=0 Hset_mm=-1 Lmm=-46,-101 Rmm=47,-103 gate=OFFLINE W=0,0 JmNm=0,0,0,0 drops=0 lastAge=0 phase=- bal=0 rpm=0,0 vmmps=0,0
+LR t=45657 n=3244 age=5 rc=1 L=2 R=1 can=0 src=OFF mode=ZERO motors=3f CH1=0 Hset_mm=-1 Lmm=-46,-101 Rmm=47,-103 gate=OFFLINE W=0,0 JmNm=0,0,0,0 drops=0 lastAge=0 phase=- bal=0 rpm=0,0 vmmps=0,0
+LR t=45857 n=3258 age=9 rc=1 L=2 R=1 can=0 src=OFF mode=ZERO motors=3f CH1=0 Hset_mm=-1 Lmm=-46,-101 Rmm=47,-103 gate=OFFLINE W=0,0 JmNm=0,0,0,0 drops=0 lastAge=0 phase=- bal=0 rpm=0,0 vmmps=0,0
+LR t=46057 n=3272 age=13 rc=1 L=2 R=1 can=0 src=OFF mode=ZERO motors=3f CH1=0 Hset_mm=-1 Lmm=-46,-101 Rmm=47,-103 gate=OFFLINE W=0,0 JmNm=0,0,0,0 drops=0 lastAge=0 phase=- bal=0 rpm=0,0 vmmps=0,0
+DEBUG:pyocd.core.session:uninit session <pyocd.core.session.Session object at 0x0000027174847B10>
+DEBUG:pyocd.board.board:uninit board <pyocd.board.board.Board object at 0x00000271748AABA0>

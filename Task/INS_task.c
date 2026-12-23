@@ -73,13 +73,13 @@ static void IMU_QuaternionEKF_Update(float gx, float gy, float gz, float ax, flo
 static void BodyFrameToEarthFrame(const float *vecBF, float *vecEF, float *q);
 static void EarthFrameToBodyFrame(const float *vecEF, float *vecBF, float *q);
 								
-/* BMI088 S: X left, Y forward, Z down. This proper rotation applies to
- * both specific force and right-hand angular velocity, before the EKF. */
+/* BMI088 S: +X left, +Y backward, +Z up -> Body B (FLU): +X forward, +Y left, +Z up.
+ * Proper rotation (+90 deg about +Z): B = (-Sy, Sx, Sz), applies to both accel and gyro. */
 static void sensor_to_body(const float sensor[3], float body[3])
 {
-    body[0] = sensor[1];
-    body[1] = sensor[0];
-    body[2] = -sensor[2];
+    body[0] = -sensor[1];
+    body[1] =  sensor[0];
+    body[2] =  sensor[2];
 }
 
 static void ins_process_sample(const float gyro[3], const float accel[3], uint8_t sample_ok)

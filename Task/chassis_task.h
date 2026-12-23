@@ -84,6 +84,7 @@ typedef enum
   CHASSIS_VMC_TEXT,				//底盘测试VMC
   CHASSIS_FOOT_HOLD,             // 200 mm fixed feet with wheel balance
   CHASSIS_HEIGHT_TEST,           // Variable foot height, zero wheel current
+  CHASSIS_RL_CONTROL,            // Real-robot RL policy control
 } chassis_mode_e;
 
 typedef struct

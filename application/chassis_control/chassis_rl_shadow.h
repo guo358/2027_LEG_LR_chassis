@@ -1,7 +1,18 @@
 #ifndef CHASSIS_RL_SHADOW_H
 #define CHASSIS_RL_SHADOW_H
 #include <stdint.h>
-/* Read using a debugger. RL has no path to chassis motor commands. */
+
+typedef struct {
+    uint32_t sequence;
+    uint32_t tick;
+    uint32_t obs_tick;
+    uint8_t init_ok;
+    uint8_t reference_ok;
+    uint8_t valid;
+    float raw_action[6];
+} chassis_rl_action_t;
+
+/* Read using a debugger. Raw telemetry and latest policy output. */
 typedef struct {
     uint32_t task_created, init_ok, init_error_type, init_error_code;
     uint32_t reference_done, reference_failed, reference_cases;
@@ -17,4 +28,6 @@ typedef struct {
 } chassis_rl_shadow_telemetry_t;
 extern volatile chassis_rl_shadow_telemetry_t g_chassis_rl_shadow;
 void chassis_rl_shadow_start(void);
+uint8_t chassis_rl_shadow_get_action(chassis_rl_action_t *out);
+void chassis_rl_shadow_reset_history(void);
 #endif

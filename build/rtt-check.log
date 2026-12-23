@@ -1,0 +1,32 @@
+Verified 424385 bytes of ELF flash data
+DM statuses: [1, 1, 1, 1]
+LR t=46257 n=3287 age=3 rc=1 L=2 R=1 can=0 src=OFF mode=ZERO motors=3f CH1=0 Hset_mm=-1 Lmm=-46,-101 Rmm=47,-103 gate=OFFLINE W=0,0 JmNm=0,0,0,0 drops=0 lastAge=0 phase=- bal=0 rpm=0,0 vmmps=0,0
+LR t=46457 n=3301 age=7 rc=1 L=2 R=1 can=0 src=OFF mode=ZERO motors=3f CH1=0 Hset_mm=-1 Lmm=-46,-101 Rmm=47,-103 gate=OFFLINE W=0,0 JmNm=0,0,0,0 drops=0 lastAge=0 phase=- bal=0 rpm=0,0 vmmps=0,0
+LR t=46657 n=3315 age=11 rc=1 L=2 R=1 can=0 src=OFF mode=ZERO motors=3f CH1=0 Hset_mm=-1 Lmm=-46,-101 Rmm=47,-103 gate=OFFLINE W=0,0 JmNm=0,0,0,0 drops=0 lastAge=0 phase=- bal=0 rpm=0,0 vmmps=0,0
+LR t=46857 n=3330 age=1 rc=1 L=2 R=1 can=0 src=OFF mode=ZERO motors=3f CH1=0 Hset_mm=-1 Lmm=-46,-101 Rmm=47,-103 gate=OFFLINE W=0,0 JmNm=0,0,0,0 drops=0 lastAge=0 phase=- bal=0 rpm=0,0 vmmps=0,0
+LR t=47057 n=3344 age=5 rc=1 L=2 R=1 can=0 src=OFF mode=ZERO motors=3f CH1=0 Hset_mm=-1 Lmm=-46,-101 Rmm=47,-103 gate=OFFLINE W=0,0 JmNm=0,0,0,0 drops=0 lastAge=0 phase=- bal=0 rpm=0,0 vmmps=0,0
+LR t=47257 n=3358 age=9 rc=1 L=2 R=1 can=0 src=OFF mode=ZERO motors=3f CH1=0 Hset_mm=-1 Lmm=-46,-101 Rmm=47,-103 gate=OFFLINE W=0,0 JmNm=0,0,0,0 drops=0 lastAge=0 phase=- bal=0 rpm=0,0 vmmps=0,0
+LR t=47457 n=3372 age=13 rc=1 L=2 R=1 can=0 src=OFF mode=ZERO motors=3f CH1=0 Hset_mm=-1 Lmm=-46,-101 Rmm=47,-103 gate=OFFLINE W=0,0 JmNm=0,0,0,0 drops=0 lastAge=0 phase=- bal=0 rpm=0,0 vmmps=0,0
+LR t=47657 n=3387 age=3 rc=1 L=2 R=1 can=0 src=OFF mode=ZERO motors=3f CH1=0 Hset_mm=-1 Lmm=-46,-101 Rmm=47,-103 gate=OFFLINE W=0,0 JmNm=0,0,0,0 drops=0 lastAge=0 phase=- bal=0 rpm=0,0 vmmps=0,0
+LR t=47857 n=3401 age=7 rc=1 L=2 R=1 can=0 src=OFF mode=ZERO motors=3f CH1=0 Hset_mm=-1 Lmm=-46,-101 Rmm=47,-103 gate=OFFLINE W=0,0 JmNm=0,0,0,0 drops=0 lastAge=0 phase=- bal=0 rpm=0,0 vmmps=0,0
+LR t=48057 n=3415 age=11 rc=1 L=2 R=1 can=0 src=OFF mode=ZERO motors=3f CH1=0 Hset_mm=-1 Lmm=-46,-101 Rmm=47,-103 gate=OFFLINE W=0,0 JmNm=0,0,0,0 drops=0 lastAge=0 phase=- bal=0 rpm=0,0 vmmps=0,0
+LR t=48257 n=3430 age=1 rc=1 L=2 R=1 can=0 src=OFF mode=ZERO motors=3f CH1=0 Hset_mm=-1 Lmm=-46,-101 Rmm=47,-103 gate=OFFLINE W=0,0 JmNm=0,0,0,0 drops=0 lastAge=0 phase=- bal=0 rpm=0,0 vmmps=0,0
+LR t=48457 n=3444 age=5 rc=1 L=2 R=1 can=0 src=OFF mode=ZERO motors=3f CH1=0 Hset_mm=-1 Lmm=-46,-101 Rmm=47,-103 gate=OFFLINE W=0,0 JmNm=0,0,0,0 drops=0 lastAge=0 phase=- bal=0 rpm=0,0 vmmps=0,0
+LR t=48657 n=3458 age=9 rc=1 L=2 R=1 can=0 src=OFF mode=ZERO motors=3f CH1=0 Hset_mm=-1 Lmm=-46,-101 Rmm=47,-103 gate=OFFLINE W=0,0 JmNm=0,0,0,0 drops=0 lastAge=0 phase=- bal=0 rpm=0,0 vmmps=0,0
+LR t=48857 n=3472 age=13 rc=1 L=2 R=1 can=0 src=OFF mode=ZERO motors=3f CH1=0 Hset_mm=-1 Lmm=-46,-101 Rmm=47,-103 gate=OFFLINE W=0,0 JmNm=0,0,0,0 drops=0 lastAge=0 phase=- bal=0 rpm=0,0 vmmps=0,0
+LR t=49057 n=3487 age=3 rc=1 L=2 R=1 can=0 src=OFF mode=ZERO motors=3f CH1=0 Hset_mm=-1 Lmm=-46,-101 Rmm=47,-103 gate=OFFLINE W=0,0 JmNm=0,0,0,0 drops=0 lastAge=0 phase=- bal=0 rpm=0,0 vmmps=0,0
+LR t=49257 n=3501 age=7 rc=1 L=2 R=1 can=0 src=OFF mode=ZERO motors=3f CH1=0 Hset_mm=-1 Lmm=-46,-101 Rmm=47,-103 gate=OFFLINE W=0,0 JmNm=0,0,0,0 drops=0 lastAge=0 phase=- bal=0 rpm=0,0 vmmps=0,0
+LR t=49457 n=3515 age=11 rc=1 L=2 R=1 can=0 src=OFF mode=ZERO motors=3f CH1=0 Hset_mm=-1 Lmm=-46,-101 Rmm=47,-103 gate=OFFLINE W=0,0 JmNm=0,0,0,0 drops=0 lastAge=0 phase=- bal=0 rpm=0,0 vmmps=0,0
+LR t=49657 n=3530 age=1 rc=1 L=2 R=1 can=0 src=OFF mode=ZERO motors=3f CH1=0 Hset_mm=-1 Lmm=-46,-101 Rmm=47,-103 gate=OFFLINE W=0,0 JmNm=0,0,0,0 drops=0 lastAge=0 phase=- bal=0 rpm=0,0 vmmps=0,0
+LR t=49857 n=3544 age=5 rc=1 L=2 R=1 can=0 src=OFF mode=ZERO motors=3f CH1=0 Hset_mm=-1 Lmm=-46,-101 Rmm=47,-103 gate=OFFLINE W=0,0 JmNm=0,0,0,0 drops=0 lastAge=0 phase=- bal=0 rpm=0,0 vmmps=0,0
+LR t=50057 n=3558 age=9 rc=1 L=2 R=1 can=0 src=OFF mode=ZERO motors=3f CH1=0 Hset_mm=-1 Lmm=-46,-101 Rmm=47,-103 gate=OFFLINE W=0,0 JmNm=0,0,0,0 drops=0 lastAge=0 phase=- bal=0 rpm=0,0 vmmps=0,0
+LR t=77657 n=5530 age=2 rc=1 L=2 R=1 can=0 src=OFF mode=ZERO motors=3f CH1=0 Hset_mm=-1 Lmm=-110,-214 Rmm=189,-250 gate=OFFLINE W=0,0 JmNm=0,0,0,0 drops=0 lastAge=0 phase=- bal=0 rpm=2,-11 vmmps=-1,-5
+LR t=77857 n=5544 age=6 rc=1 L=2 R=1 can=0 src=OFF mode=ZERO motors=3f CH1=0 Hset_mm=-1 Lmm=-119,-215 Rmm=189,-249 gate=OFFLINE W=0,0 JmNm=0,0,0,0 drops=0 lastAge=0 phase=- bal=0 rpm=0,87 vmmps=0,38
+LR t=78057 n=5558 age=10 rc=1 L=2 R=1 can=0 src=OFF mode=ZERO motors=3f CH1=0 Hset_mm=-1 Lmm=-122,-215 Rmm=190,-246 gate=OFFLINE W=0,0 JmNm=0,0,0,0 drops=0 lastAge=0 phase=- bal=0 rpm=0,184 vmmps=0,79
+LR t=78257 n=5573 age=0 rc=1 L=2 R=1 can=0 src=OFF mode=ZERO motors=3f CH1=0 Hset_mm=-1 Lmm=-122,-215 Rmm=195,-227 gate=OFFLINE W=0,0 JmNm=0,0,0,0 drops=0 lastAge=0 phase=- bal=0 rpm=0,140 vmmps=0,60
+LR t=78457 n=5587 age=4 rc=1 L=2 R=1 can=0 src=OFF mode=ZERO motors=3f CH1=0 Hset_mm=-1 Lmm=-122,-215 Rmm=198,-201 gate=OFFLINE W=0,0 JmNm=0,0,0,0 drops=0 lastAge=0 phase=- bal=0 rpm=-3,2 vmmps=1,1
+LR t=78657 n=5601 age=8 rc=1 L=2 R=1 can=0 src=OFF mode=ZERO motors=3f CH1=0 Hset_mm=-1 Lmm=-122,-215 Rmm=199,-197 gate=OFFLINE W=0,0 JmNm=0,0,0,0 drops=0 lastAge=0 phase=- bal=0 rpm=25,20 vmmps=-11,9
+LR t=78857 n=5615 age=12 rc=1 L=2 R=1 can=0 src=OFF mode=ZERO motors=3f CH1=0 Hset_mm=-1 Lmm=-122,-215 Rmm=199,-190 gate=OFFLINE W=0,0 JmNm=0,0,0,0 drops=0 lastAge=0 phase=- bal=0 rpm=0,0 vmmps=0,0
+LR t=79057 n=5630 age=2 rc=1 L=2 R=1 can=0 src=OFF mode=ZERO motors=3f CH1=0 Hset_mm=-1 Lmm=-123,-212 Rmm=199,-190 gate=OFFLINE W=0,0 JmNm=0,0,0,0 drops=0 lastAge=0 phase=- bal=0 rpm=2,0 vmmps=-1,0
+LR t=79257 n=5644 age=6 rc=1 L=2 R=1 can=0 src=OFF mode=ZERO motors=3f CH1=0 Hset_mm=-1 Lmm=-126,-195 Rmm=199,-190 gate=OFFLINE W=0,0 JmNm=0,0,0,0 drops=0 lastAge=0 phase=- bal=0 rpm=0,0 vmmps=0,0
+LR t=79457 n=5658 age=10 rc=1 L=2 R=1 can=0 src=OFF mode=ZERO motors=3f CH1=0 Hset_mm=-1 Lmm=-128,-187 Rmm=199,-189 gate=OFFLINE W=0,0 JmNm=0,0,0,0 drops=0 lastAge=0 phase=- bal=0 rpm=4,46 vmmps=-2,20

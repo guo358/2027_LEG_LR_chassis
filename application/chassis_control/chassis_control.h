@@ -5,7 +5,7 @@
 #include "chassis_task.h"
 #include "INS_task.h"
 
-typedef enum { CHASSIS_OWNER_SAFE, CHASSIS_OWNER_LQR, CHASSIS_OWNER_POSITION, CHASSIS_OWNER_BALANCE } chassis_owner_t;
+typedef enum { CHASSIS_OWNER_SAFE, CHASSIS_OWNER_LQR, CHASSIS_OWNER_POSITION, CHASSIS_OWNER_BALANCE, CHASSIS_OWNER_RL } chassis_owner_t;
 typedef struct {
     uint32_t sequence, tick;
     chassis_mode_e mode;
