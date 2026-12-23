@@ -30,4 +30,7 @@ extern volatile chassis_rl_shadow_telemetry_t g_chassis_rl_shadow;
 void chassis_rl_shadow_start(void);
 uint8_t chassis_rl_shadow_get_action(chassis_rl_action_t *out);
 void chassis_rl_shadow_reset_history(void);
+void chassis_rl_jump_reset(void);
+void chassis_rl_jump_trigger(float peak_height_m);
+uint8_t chassis_rl_shadow_is_jumping(void);
 #endif

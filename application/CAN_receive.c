@@ -4,6 +4,8 @@
 #include "main.h"
 #include "detect_task.h"
 #include "user_lib.h"
+#include "FreeRTOS.h"
+#include "task.h"
 #include <string.h>
 
 #include "chassis_task.h"
@@ -32,7 +34,9 @@ static void can_send_std8(FDCAN_HandleTypeDef *hfdcan, uint32_t id, const uint8_
   header.FDFormat = FDCAN_CLASSIC_CAN;
   header.TxEventFifoControl = FDCAN_NO_TX_EVENTS;
   header.MessageMarker = 0;
+  taskENTER_CRITICAL();
   (void)HAL_FDCAN_AddMessageToTxFifoQ(hfdcan, &header, (uint8_t *)data);
+  taskEXIT_CRITICAL();
 }
 
 // hal库CAN回调函数,接收电机数据

@@ -30,6 +30,7 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
+#include "bsp_delay.h"
 #include "remote_control.h"
 #include "bsp_can.h"
 #include "BMI088driver.h"
@@ -108,6 +109,7 @@ int main(void)
   PeriphCommonClock_Config();
 
   /* USER CODE BEGIN SysInit */
+  delay_init();
   /* Start USB CDC before RTOS scheduler using main stack */
   MX_USB_DEVICE_Init();
   /* USER CODE END SysInit */

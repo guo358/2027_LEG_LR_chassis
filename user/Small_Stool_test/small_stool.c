@@ -15,7 +15,7 @@ typedef struct {
 } hold_output_t;
 static hold_output_t latest;
 
-/* In model coordinates target (0,+h) on the right and (0,-h) on the left.
+/* In model coordinates target (0,-h) on both left and right legs (Y up).
  * Preserve the existing wheel-position test PD gains and 1.2 Nm cap. */
 static int leg_hold(const rm26_leg_model_t *model, float height, float theta, const float q[2],
                     const float dq[2], float torque[2])
@@ -51,7 +51,7 @@ void small_stool_update(void)
         float l[2], r[2];
         /* Snapshot order LF, LB, RF, RB. Model order left LB/LF, right RF/RB. */
         float lq[] = {s.q[1], s.q[0]}, ldq[] = {s.dq[1], s.dq[0]};
-        if (leg_hold(&right, s.height_command, 1.570796327f, &s.q[2], &s.dq[2], r) &&
+        if (leg_hold(&right, s.height_command, -1.570796327f, &s.q[2], &s.dq[2], r) &&
             leg_hold(&left, s.height_command, -1.570796327f, lq, ldq, l)) {
             out = (hold_output_t){s.tick, {r[1], r[0], l[1], l[0]}, 1U, s.mode};
         }
@@ -150,7 +150,7 @@ void small_stool_balance(chassis_move_t *m)
     const float vl = -m->Wheel_Left.chassis_motor_measure->speed_rads * WheelRadius;
     const float vr = m->Wheel_Right.chassis_motor_measure->speed_rads * WheelRadius;
     const float left_err = foot_error(&m->Left_Leg, -m->L_set);
-    const float right_err = foot_error(&m->Right_Leg, m->L_set);
+    const float right_err = foot_error(&m->Right_Leg, -m->L_set);
     const int near = left_err <= 0.06f*0.06f && right_err <= 0.06f*0.06f;
     const int upright = fabsf(imu.angle_pitch) <= 0.08f && fabsf(imu.angle_roll) <= 0.15f &&
                         fabsf(vl) <= 0.2f && fabsf(vr) <= 0.2f;
@@ -191,7 +191,7 @@ void small_stool_balance(chassis_move_t *m)
     roll = fmaxf(-StabRollForceMAX, fminf(roll, StabRollForceMAX));
     float l[2], r[2];
     if (!support_leg(&m->Left_Leg, &left_pid, -HALF_PI_RAD, STOOL_SUPPORT_N - roll, scale, l) ||
-        !support_leg(&m->Right_Leg, &right_pid, HALF_PI_RAD, STOOL_SUPPORT_N + roll, scale, r)) {
+        !support_leg(&m->Right_Leg, &right_pid, -HALF_PI_RAD, STOOL_SUPPORT_N + roll, scale, r)) {
         phase = STOOL_TRIP;
         return;
     }

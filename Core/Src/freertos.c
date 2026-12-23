@@ -26,6 +26,7 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
+#include <reent.h>
 #include "chassis_task.h"
 #include "detect_task.h"
 #include "INS_task.h"
@@ -197,8 +198,7 @@ void MX_FREERTOS_Init(void) {
 /* USER CODE END Header_StartDefaultTask */
 __weak void StartDefaultTask(void *argument)
 {
-  /* init code for USB_DEVICE */
-  MX_USB_DEVICE_Init();
+  /* USB CDC is already initialized in main.c on the main stack before osKernelStart(). */
   /* USER CODE BEGIN StartDefaultTask */
   /* Infinite loop */
   for(;;)
@@ -346,6 +346,25 @@ void vApplicationStackOverflowHook(TaskHandle_t task, char *task_name)
   stack_overflow_task_name = task_name;
   taskDISABLE_INTERRUPTS();
   for (;;) { }
+}
+
+/* Serialize newlib-nano malloc/free (Kalman_Filter_Init, snprintf float) across FreeRTOS tasks. */
+void __malloc_lock(struct _reent *r)
+{
+  (void)r;
+  if (__get_IPSR() == 0U && xTaskGetSchedulerState() != taskSCHEDULER_NOT_STARTED)
+  {
+    vTaskSuspendAll();
+  }
+}
+
+void __malloc_unlock(struct _reent *r)
+{
+  (void)r;
+  if (__get_IPSR() == 0U && xTaskGetSchedulerState() != taskSCHEDULER_NOT_STARTED)
+  {
+    (void)xTaskResumeAll();
+  }
 }
 
 /* USER CODE END Application */

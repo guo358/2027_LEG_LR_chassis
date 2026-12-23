@@ -1,73 +1,75 @@
-EVAL checkpoint=ab2950_1218.P5F_4200.pt
+/data1/gyh2026/envs/wheel-leg-mujoco/lib/python3.12/site-packages/torch/jit/_serialization.py:176: FutureWarning: `torch.jit.load` is deprecated. Please switch to `torch.export`.
+  warnings.warn(
+EVAL checkpoint=/data1/gyh2026/logs/wheeled-legged-rl/ab2950_1218.C2_800.pt
 CASE                   RESULT  DETAIL
-G0_JIT                 PASS    ab2950_1218.P5F_4200.jit.pt max_diff=0.000e+00
-A_STAND                FAIL    falls=0 mean_vx=+0.0057 disp=2.85cm z_err=0.0078 z_p2p=0.0053 max|pitch|=0.444 max|roll|=0.075 std_pitch=0.239
-A2_CROUCH              PASS    falls=0 z_err=0.0023 mean_vx=-0.0088 z=0.2077
-A2_TALL                PASS    falls=0 z_err=0.0071 mean_vx=-0.0075 z=0.3029
-B_VX_-2.5              PASS    falls=0 mean_vx=-2.477 err=0.023 tol=0.200 mean_pitch=-0.14 lim=6.0
-B_VX_-1.5              PASS    falls=0 mean_vx=-1.508 err=0.008 tol=0.120 mean_pitch=-0.86 lim=4.0
-B_VX_-0.8              PASS    falls=0 mean_vx=-0.778 err=0.022 tol=0.100 mean_pitch=-0.26 lim=4.0
-B_VX_-0.4              PASS    falls=0 mean_vx=-0.368 err=0.032 tol=0.100 mean_pitch=+0.32 lim=4.0
-B_VX_+0.0              PASS    falls=0 mean_vx=+0.007 err=0.007 tol=0.100 mean_pitch=+0.07 lim=4.0
-B_VX_+0.4              PASS    falls=0 mean_vx=+0.370 err=0.030 tol=0.100 mean_pitch=+0.13 lim=4.0
-B_VX_+0.8              PASS    falls=0 mean_vx=+0.760 err=0.040 tol=0.100 mean_pitch=+0.27 lim=4.0
-B_VX_+1.5              PASS    falls=0 mean_vx=+1.463 err=0.037 tol=0.120 mean_pitch=+0.74 lim=4.0
-B_VX_+2.5              PASS    falls=0 mean_vx=+2.413 err=0.087 tol=0.200 mean_pitch=+0.68 lim=6.0
-C1_START_+2.5          PASS    falls=0 vx@0.5=+0.771 vx@1.2=+2.492 t_in=1.06 peak=2.552 max_pitch=5.17
-C1_START_-2.5          PASS    falls=0 vx@0.5=-1.156 vx@1.2=-2.548 t_in=0.86 peak=2.563 max_pitch=4.86
-C2_BRAKE_+2.5          FAIL    falls=0 max_tilt=4.00 reverse=0.206 hold_vx=0.132 vx@2=+0.055 pitch@2=+2.13
-C2_BRAKE_-2.5          FAIL    falls=0 max_tilt=6.19 reverse=0.141 hold_vx=0.150 vx@2=-0.080 pitch@2=-1.68
-C3_REV_+2.0_TO_-2.0    PASS    falls=0 enter_s=1.2000000000000002
-C3_REV_-2.0_TO_+2.0    PASS    falls=0 enter_s=1.2200000000000002
-D_STRAIGHT_+0.8        PASS    falls=0 cum_yaw=+0.11 max_yaw=0.40 mean_wz=+0.0017 peak_wz=0.0269
-D_STRAIGHT_+1.5        PASS    falls=0 cum_yaw=+1.32 max_yaw=1.32 mean_wz=+0.0069 peak_wz=0.0510
-D_STRAIGHT_+2.5        FAIL    falls=0 cum_yaw=+2.51 max_yaw=2.51 mean_wz=+0.0190 peak_wz=0.0883
-D_STRAIGHT_-1.5        PASS    falls=0 cum_yaw=-2.16 max_yaw=2.16 mean_wz=-0.0079 peak_wz=0.0549
-D2_TURN_+0.0_+2.0      PASS    falls=0 mean_vx=+0.003 vx_err=0.003/0.200 mean_wz=+2.009 wz_err=0.009/0.200
-D2_TURN_+0.0_-2.0      PASS    falls=0 mean_vx=+0.007 vx_err=0.007/0.200 mean_wz=-2.006 wz_err=0.006/0.200
-D2_TURN_+1.5_+2.0      PASS    falls=0 mean_vx=+1.431 vx_err=0.069/0.150 mean_wz=+1.996 wz_err=0.004/0.200
-D2_TURN_+1.5_-2.0      PASS    falls=0 mean_vx=+1.466 vx_err=0.034/0.150 mean_wz=-1.948 wz_err=0.052/0.200
-E_SPIN_+6.28           FAIL    falls=0 drift=31.55cm rms=0.273 wz_err=0.003 std_pitch=2.681 std_roll=0.447 mean_wz=+6.296
-E_SPIN_-6.28           FAIL    falls=0 drift=12.20cm rms=0.156 wz_err=0.003 std_pitch=1.425 std_roll=0.119 mean_wz=-6.260
-E_SPIN_+10.00          FAIL    falls=0 drift=9.37cm rms=0.094 wz_err=0.013 std_pitch=0.801 std_roll=0.349 mean_wz=+9.866
-E_SPIN_-10.00          PASS    falls=0 drift=5.12cm rms=0.050 wz_err=0.010 std_pitch=0.255 std_roll=0.138 mean_wz=-9.899
-E2_STAND_SPIN_STAND    PASS    falls=0 wz@1s=+0.006 vx@1s=+0.072
-E2_FWD_SPIN_STAND      PASS    falls=0 wz@1s=+0.003 vx@1s=+0.088
-F_PITCH_+15            PASS    falls=0 recover_s=0.4 pitch0=+14.98 roll0=-0.02
-F_PITCH_-15            PASS    falls=0 recover_s=0.44 pitch0=-14.90 roll0=-0.04
+G0_JIT                 PASS    ab2950_1218.C2_800.jit.pt max_diff=0.000e+00
+A_STAND                FAIL    falls=0 mean_vx=+0.0095 disp=4.75cm z_err=0.0088 z_p2p=0.0060 max|pitch|=0.611 max|roll|=0.037 std_pitch=0.079
+A2_CROUCH              PASS    falls=0 z_err=0.0018 mean_vx=-0.0000 z=0.2118
+A2_TALL                FAIL    falls=0 z_err=0.0199 mean_vx=+0.0122 z=0.2901
+B_VX_-2.5              PASS    falls=0 mean_vx=-2.527 err=0.027 tol=0.200 mean_pitch=-1.73 lim=6.0
+B_VX_-1.5              PASS    falls=0 mean_vx=-1.511 err=0.011 tol=0.120 mean_pitch=-1.25 lim=4.0
+B_VX_-0.8              PASS    falls=0 mean_vx=-0.781 err=0.019 tol=0.100 mean_pitch=-0.47 lim=4.0
+B_VX_-0.4              PASS    falls=0 mean_vx=-0.367 err=0.033 tol=0.100 mean_pitch=+0.06 lim=4.0
+B_VX_+0.0              PASS    falls=0 mean_vx=+0.010 err=0.010 tol=0.100 mean_pitch=-0.30 lim=4.0
+B_VX_+0.4              PASS    falls=0 mean_vx=+0.389 err=0.011 tol=0.100 mean_pitch=-0.61 lim=4.0
+B_VX_+0.8              PASS    falls=0 mean_vx=+0.785 err=0.015 tol=0.100 mean_pitch=-0.54 lim=4.0
+B_VX_+1.5              PASS    falls=0 mean_vx=+1.485 err=0.015 tol=0.120 mean_pitch=-0.27 lim=4.0
+B_VX_+2.5              PASS    falls=0 mean_vx=+2.479 err=0.021 tol=0.200 mean_pitch=+0.59 lim=6.0
+C1_START_+2.5          PASS    falls=0 vx@0.5=+0.683 vx@1.2=+2.539 t_in=1.06 peak=2.654 max_pitch=4.77
+C1_START_-2.5          PASS    falls=0 vx@0.5=-1.010 vx@1.2=-2.747 t_in=0.9 peak=2.747 max_pitch=8.57
+C2_BRAKE_+2.5          FAIL    falls=0 max_tilt=6.48 reverse=0.323 hold_vx=0.151 vx@2=-0.027 pitch@2=-0.64
+C2_BRAKE_-2.5          FAIL    falls=0 max_tilt=11.36 reverse=0.240 hold_vx=0.147 vx@2=+0.056 pitch@2=+0.29
+C3_REV_+2.0_TO_-2.0    PASS    falls=0 enter_s=1.2200000000000002
+C3_REV_-2.0_TO_+2.0    PASS    falls=0 enter_s=1.2400000000000002
+D_STRAIGHT_+0.8        PASS    falls=0 cum_yaw=-0.92 max_yaw=0.92 mean_wz=-0.0034 peak_wz=0.0220
+D_STRAIGHT_+1.5        PASS    falls=0 cum_yaw=-0.36 max_yaw=0.40 mean_wz=-0.0004 peak_wz=0.0210
+D_STRAIGHT_+2.5        PASS    falls=0 cum_yaw=+1.19 max_yaw=1.19 mean_wz=+0.0081 peak_wz=0.0175
+D_STRAIGHT_-1.5        PASS    falls=0 cum_yaw=+0.99 max_yaw=0.99 mean_wz=+0.0014 peak_wz=0.0369
+D2_TURN_+0.0_+2.0      PASS    falls=0 mean_vx=+0.018 vx_err=0.018/0.200 mean_wz=+1.946 wz_err=0.054/0.200
+D2_TURN_+0.0_-2.0      PASS    falls=0 mean_vx=+0.032 vx_err=0.032/0.200 mean_wz=-1.960 wz_err=0.040/0.200
+D2_TURN_+1.5_+2.0      PASS    falls=0 mean_vx=+1.444 vx_err=0.056/0.150 mean_wz=+1.938 wz_err=0.062/0.200
+D2_TURN_+1.5_-2.0      PASS    falls=0 mean_vx=+1.460 vx_err=0.040/0.150 mean_wz=-1.916 wz_err=0.084/0.200
+E_SPIN_+6.28           FAIL    falls=0 drift=24.77cm rms=0.203 wz_err=0.006 std_pitch=2.188 std_roll=0.869 mean_wz=+6.317
+E_SPIN_-6.28           FAIL    falls=0 drift=15.53cm rms=0.189 wz_err=0.002 std_pitch=2.102 std_roll=0.876 mean_wz=-6.294
+E_SPIN_+10.00          PASS    falls=0 drift=7.23cm rms=0.068 wz_err=0.012 std_pitch=0.798 std_roll=0.420 mean_wz=+9.885
+E_SPIN_-10.00          PASS    falls=0 drift=10.15cm rms=0.039 wz_err=0.017 std_pitch=0.386 std_roll=0.245 mean_wz=-9.835
+E2_STAND_SPIN_STAND    PASS    falls=0 wz@1s=-0.001 vx@1s=+0.017
+E2_FWD_SPIN_STAND      PASS    falls=0 wz@1s=-0.005 vx@1s=-0.018
+F_PITCH_+15            PASS    falls=0 recover_s=0.42 pitch0=+14.92 roll0=+0.00
+F_PITCH_-15            PASS    falls=0 recover_s=0.44 pitch0=-14.91 roll0=-0.01
 F_ROLL_+12             FAIL    falls=1 reason=contact:right_shin
 F_ROLL_-12             FAIL    falls=1 reason=contact:left_shin
-MASS_8.8_STAND         PASS    mass=8.800 falls=0 drift_speed=0.0006 disp=0.29cm
-MASS_8.8_FWD2          PASS    falls=0 reason=- vx=+1.912
+MASS_8.8_STAND         PASS    mass=8.800 falls=0 drift_speed=0.0136 disp=6.80cm
+MASS_8.8_FWD2          PASS    falls=0 reason=- vx=+1.979
 MASS_8.8_BRAKE         PASS    falls=0 reason=-
-MASS_8.8_STRAIGHT      PASS    falls=0 cum_yaw=+1.19
-MASS_8.8_SPIN          PASS    falls=0 drift=8.96cm
-MASS_11.5_STAND        PASS    mass=11.500 falls=0 drift_speed=0.0024 disp=1.18cm
-MASS_11.5_FWD2         PASS    falls=0 reason=- vx=+1.994
+MASS_8.8_STRAIGHT      PASS    falls=0 cum_yaw=-0.39
+MASS_8.8_SPIN          PASS    falls=0 drift=7.07cm
+MASS_11.5_STAND        PASS    mass=11.500 falls=0 drift_speed=0.0047 disp=2.37cm
+MASS_11.5_FWD2         PASS    falls=0 reason=- vx=+1.986
 MASS_11.5_BRAKE        PASS    falls=0 reason=-
-MASS_11.5_STRAIGHT     PASS    falls=0 cum_yaw=+1.19
-MASS_11.5_SPIN         PASS    falls=0 drift=7.53cm
-COM_X_+2.5cm_STAND     PASS    mass=10.000 falls=0 drift_speed=0.0021 disp=1.05cm
-COM_X_+2.5cm_FWD2      PASS    falls=0 reason=- vx=+2.003
+MASS_11.5_STRAIGHT     PASS    falls=0 cum_yaw=+0.16
+MASS_11.5_SPIN         PASS    falls=0 drift=7.50cm
+COM_X_+2.5cm_STAND     PASS    mass=10.000 falls=0 drift_speed=0.0213 disp=10.63cm
+COM_X_+2.5cm_FWD2      PASS    falls=0 reason=- vx=+2.002
 COM_X_+2.5cm_BRAKE     PASS    falls=0 reason=-
-COM_X_+2.5cm_STRAIGHT  PASS    falls=0 cum_yaw=+1.13
-COM_X_+2.5cm_SPIN      PASS    falls=0 drift=17.78cm
-COM_X_-2.5cm_STAND     PASS    mass=10.000 falls=0 drift_speed=0.0187 disp=9.35cm
-COM_X_-2.5cm_FWD2      PASS    falls=0 reason=- vx=+1.940
+COM_X_+2.5cm_STRAIGHT  PASS    falls=0 cum_yaw=+0.82
+COM_X_+2.5cm_SPIN      PASS    falls=0 drift=17.63cm
+COM_X_-2.5cm_STAND     PASS    mass=10.000 falls=0 drift_speed=0.0229 disp=11.46cm
+COM_X_-2.5cm_FWD2      PASS    falls=0 reason=- vx=+1.969
 COM_X_-2.5cm_BRAKE     PASS    falls=0 reason=-
-COM_X_-2.5cm_STRAIGHT  PASS    falls=0 cum_yaw=+1.24
-COM_X_-2.5cm_SPIN      PASS    falls=0 drift=10.06cm
-COM_Y_+1.5cm_STAND     PASS    mass=10.000 falls=0 drift_speed=0.0043 disp=2.16cm
-COM_Y_+1.5cm_FWD2      PASS    falls=0 reason=- vx=+1.956
+COM_X_-2.5cm_STRAIGHT  PASS    falls=0 cum_yaw=-0.19
+COM_X_-2.5cm_SPIN      FAIL    falls=0 drift=21.03cm
+COM_Y_+1.5cm_STAND     PASS    mass=10.000 falls=0 drift_speed=0.0091 disp=4.55cm
+COM_Y_+1.5cm_FWD2      PASS    falls=0 reason=- vx=+1.980
 COM_Y_+1.5cm_BRAKE     PASS    falls=0 reason=-
-COM_Y_+1.5cm_STRAIGHT  PASS    falls=0 cum_yaw=+1.62
-COM_Y_+1.5cm_SPIN      PASS    falls=0 drift=11.56cm
-COM_Y_-1.5cm_STAND     PASS    mass=10.000 falls=0 drift_speed=0.0067 disp=3.37cm
-COM_Y_-1.5cm_FWD2      PASS    falls=0 reason=- vx=+1.958
+COM_Y_+1.5cm_STRAIGHT  PASS    falls=0 cum_yaw=+1.88
+COM_Y_+1.5cm_SPIN      PASS    falls=0 drift=7.66cm
+COM_Y_-1.5cm_STAND     PASS    mass=10.000 falls=0 drift_speed=0.0099 disp=4.94cm
+COM_Y_-1.5cm_FWD2      PASS    falls=0 reason=- vx=+1.979
 COM_Y_-1.5cm_BRAKE     PASS    falls=0 reason=-
-COM_Y_-1.5cm_STRAIGHT  PASS    falls=0 cum_yaw=+0.15
-COM_Y_-1.5cm_SPIN      PASS    falls=0 drift=5.95cm
-ARENA_WASHBOARD        FAIL    falls=1 reason=pitch:+26.5deg x_end=-2.393 need>=2.20
-ARENA_BRIDGE           PASS    falls=0 reason=- x_end=3.949 need>=2.70
-LOG_HEALTH             PASS    ep=988.54 contact=0.0 no_fork=-0.0013 termination=-0.0044
+COM_Y_-1.5cm_STRAIGHT  PASS    falls=0 cum_yaw=-2.61
+COM_Y_-1.5cm_SPIN      PASS    falls=0 drift=10.72cm
+ARENA_WASHBOARD        FAIL    falls=1 reason=pitch:+28.7deg x_end=-2.390 need>=2.20
+ARENA_BRIDGE           PASS    falls=0 reason=- x_end=4.087 need>=2.70
+LOG_HEALTH             PASS    ep=950.36 contact=-0.0001 no_fork=-0.0036 termination=-0.0309
 SUMMARY failed=10/70 overall=FAIL

@@ -84,7 +84,7 @@ int main(void) {
     state.left_model_valid = state.right_model_valid = 1;
     state.tick = now;
     target(&g_rm26_leg_robot_parameters.left, -0.20f, &state.q[1], &state.q[0]);
-    target(&g_rm26_leg_robot_parameters.right, 0.20f, &state.q[2], &state.q[3]);
+    target(&g_rm26_leg_robot_parameters.right, -0.20f, &state.q[2], &state.q[3]);
     small_stool_update();
     expect(1, 0, 0, 0, 0);
     for (int i=0; i<4; i++) state.q[i] += 0.01f * (i+1);
@@ -110,7 +110,7 @@ int main(void) {
     for (int mm = 150; mm <= 250; ++mm) {
         state.height_command = mm * 0.001f;
         target(&g_rm26_leg_robot_parameters.left, -state.height_command, &state.q[1], &state.q[0]);
-        target(&g_rm26_leg_robot_parameters.right, state.height_command, &state.q[2], &state.q[3]);
+        target(&g_rm26_leg_robot_parameters.right, -state.height_command, &state.q[2], &state.q[3]);
         small_stool_update();
         expect(1, 0, 0, 0, 0);
     }
@@ -124,7 +124,7 @@ int main(void) {
     m.Wheel_Left.chassis_motor_measure = &l;
     m.Wheel_Right.chassis_motor_measure = &r;
     place(&m.Left_Leg, &g_rm26_leg_robot_parameters.left, -.20f);
-    place(&m.Right_Leg, &g_rm26_leg_robot_parameters.right, .20f);
+    place(&m.Right_Leg, &g_rm26_leg_robot_parameters.right, -.20f);
     #define STEP() do { owner=0; m.Wheel_Left.set_current=m.Wheel_Right.set_current=0; small_stool_balance(&m); } while(0)
     small_stool_reset();
     small_stool_update();

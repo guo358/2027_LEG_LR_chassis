@@ -1,6 +1,6 @@
 #include "bsp_delay.h"
 
-static uint8_t fac_us = 0;
+static uint32_t fac_us = 0;
 static uint32_t fac_ms = 0;
 
 void delay_init(void)
@@ -17,8 +17,12 @@ void delay_us(uint16_t nus)
     volatile uint32_t tnow = 0;
     volatile uint32_t tcnt = 0;
     volatile uint32_t reload = 0;
+    if (fac_us == 0U)
+    {
+        delay_init();
+    }
     reload = SysTick->LOAD;
-    ticks = nus * fac_us;
+    ticks = (uint32_t)nus * fac_us;
     told = SysTick->VAL;
     while (1)
     {
@@ -49,8 +53,12 @@ void delay_ms(uint16_t nms)
     uint32_t tnow = 0;
     uint32_t tcnt = 0;
     uint32_t reload = 0;
+    if (fac_ms == 0U)
+    {
+        delay_init();
+    }
     reload = SysTick->LOAD;
-    ticks = nms * fac_ms;
+    ticks = (uint32_t)nms * fac_ms;
     told = SysTick->VAL;
     while (1)
     {

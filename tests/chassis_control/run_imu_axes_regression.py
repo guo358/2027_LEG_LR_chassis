@@ -121,7 +121,7 @@ int main(int argc, char **argv) {
     chassis_move.chassis_mode=CHASSIS_FOOT_HOLD;
     chassis_move.L_set=.2f;
     set_leg(&chassis_move.Left_Leg,&g_rm26_leg_robot_parameters.left,-1.570796327f);
-    set_leg(&chassis_move.Right_Leg,&g_rm26_leg_robot_parameters.right,1.570796327f);
+    set_leg(&chassis_move.Right_Leg,&g_rm26_leg_robot_parameters.right,-1.570796327f);
     small_stool_reset();
     for (int i=0;i<1250;i++) {
         sample(0,0,0,0,0,9.81f);

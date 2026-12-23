@@ -42,7 +42,7 @@ int main(void) {
         assert(rc.mouse.x==-2 && rc.mouse.y==0x1234 && rc.mouse.z==-32768);
         assert(rc.mouse.press_l==1 && rc.mouse.press_r==0 && rc.key==0x8150);
         assert(TwoBoardControlGimbal.mode==mode[i] && TwoBoardControlGimbal.legL_mode==1);
-        assert(fabsf(TwoBoardControlGimbal.vx_set+2.0f)<0.0001f);
+        assert(fabsf(TwoBoardControlGimbal.vx_set+EXPECTED_VX)<0.0001f);
         assert(fabsf(TwoBoardControlGimbal.relative_angle_yaw-3.0f)<0.0001f);
         assert(fabsf(TwoBoardControlGimbal.roll_set-0.3f)<0.0001f);
     }
@@ -64,7 +64,8 @@ for name in ("LEG_chassis_LR", "LEG_chassis_VMC"):
     with tempfile.TemporaryDirectory() as td:
         test_c = Path(td) / "test.c"
         exe = Path(td) / "test.exe"
-        prefix = PREFIX + ("\n#define local_dr16_input TwoBoardControlGimbal\n" if name == "LEG_chassis_LR" else "")
+        prefix = PREFIX + (f"\n#define EXPECTED_VX {'2.5f' if name == 'LEG_chassis_LR' else '2.0f'}\n")
+        prefix += ("\n#define local_dr16_input TwoBoardControlGimbal\n" if name == "LEG_chassis_LR" else "")
         test_c.write_text(prefix + source[macro_start:macro_end] + "\n" + function + TEST,
                           encoding="latin1")
         subprocess.run(["gcc", "-std=c11", "-Wall", "-Werror", str(test_c), "-o", str(exe)], check=True)

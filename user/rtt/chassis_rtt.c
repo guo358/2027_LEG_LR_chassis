@@ -1,5 +1,6 @@
 #include "chassis_rtt.h"
 #include "chassis_rl_controller.h"
+#include "chassis_rl_shadow.h"
 #include "Small_Stool_test/small_stool.h"
 #include "BMI088driver.h"
 #include "chassis_motor_output.h"
@@ -112,8 +113,11 @@ void chassis_rtt_poll(void)
     const char *phase_str = "-";
     if (rc.source == CHASSIS_INPUT_HOLD)
         phase_str = phases[small_stool_phase()];
-    else if (fresh && s.mode == CHASSIS_RL_CONTROL)
-        phase_str = rl_phases[chassis_rl_controller_phase()];
+    else if (fresh && s.mode == CHASSIS_RL_CONTROL) {
+        uint8_t jstage = chassis_rl_shadow_is_jumping();
+        phase_str = (jstage == 1U) ? "SQUAT" :
+                    (jstage == 2U) ? "JUMP"  : rl_phases[chassis_rl_controller_phase()];
+    }
     int n = snprintf(line, sizeof(line),
         "LR t=%lu n=%lu age=%lu rc=%u L=%u R=%u can=%u src=%s mode=%s motors=%02x "
         "CH1=%d Hset_mm=%ld Lmm=%s Rmm=%s gate=%s W=%d,%d JmNm=%ld,%ld,%ld,%ld drops=%lu lastAge=%lu "
@@ -121,7 +125,8 @@ void chassis_rtt_poll(void)
         (unsigned long)rc.ms, (unsigned long)rc.frames, (unsigned long)rc.age_ms,
         rc.online, rc.left, rc.right, rc.can_online, src[rc.source], mode, motors,
         rc.right_y, (rc.source == CHASSIS_INPUT_HEIGHT || rc.source == CHASSIS_INPUT_HOLD)
-            ? lroundf(rc.height_m * 1000) : -1L, l, r,
+            ? lroundf(rc.height_m * 1000)
+            : (fresh && s.mode == CHASSIS_RL_CONTROL ? lroundf(s.height_command * 1000) : -1L), l, r,
         now - sent.tick > CHASSIS_OUTPUT_MAX_AGE_TICKS ? "NO_TX" : gates[gate],
         sent.wheel_left, sent.wheel_right, lroundf(sent.joint[0]*1000),
         lroundf(sent.joint[1]*1000), lroundf(sent.joint[2]*1000), lroundf(sent.joint[3]*1000),

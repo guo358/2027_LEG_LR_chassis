@@ -10,9 +10,23 @@
 #define HEIGHT_SPEED_M_S 0.05f
 #define HEIGHT_DEADBAND 30
 #define HEIGHT_MAX_FRAME_MS 30U
+#define RL_HEIGHT_HOME_M 0.265f
+#define RL_HEIGHT_MIN_M  0.20f
+#define RL_HEIGHT_MAX_M  0.37f
+#define RL_HEIGHT_SPEED_M_S 0.35f
+#define RL_JUMP_ARM_THRESH  100
+#define RL_JUMP_FULL_THRESH 600
+#define RL_JUMP_FLICK_MAX_MS 250U
 static volatile float height_m = HEIGHT_HOME_M;
+static volatile float rl_height_m = RL_HEIGHT_HOME_M;
+static volatile uint32_t rl_jump_count;
+static volatile uint8_t rl_jump_armed;
+static volatile uint8_t rl_jump_pushing;
+static volatile uint32_t rl_jump_push_ms;
+static volatile float rl_height_before_push = RL_HEIGHT_HOME_M;
 static volatile int16_t right_y;
 float chassis_selected_height_m;
+float chassis_selected_rl_height_m = RL_HEIGHT_HOME_M;
 TwoBoardControlGimbal_t local_dr16_input, gimbal_can_input;
 chassis_input_source_t chassis_selected_source;
 static volatile uint32_t last_local_ms, last_can_ms, last_aux_ms;
@@ -22,6 +36,7 @@ static volatile uint32_t frames;
 void chassis_input_local_received(const RC_ctrl_t *rc)
 {
     uint8_t was_height = local_valid && left_switch == RC_SW_UP && selector == RC_SW_UP;
+    uint8_t was_local = local_valid && left_switch == RC_SW_MID && selector == RC_SW_UP;
     local_valid = 0U;
     for (unsigned i = 0; i < 4; ++i) {
         if (rc->rc.ch[i] < -660 || rc->rc.ch[i] > 660) return;
@@ -44,6 +59,37 @@ void chassis_input_local_received(const RC_ctrl_t *rc)
                     stick < -HEIGHT_DEADBAND ? stick + HEIGHT_DEADBAND : 0;
         float h = height_m + value * (HEIGHT_SPEED_M_S / (660 - HEIGHT_DEADBAND)) * (0.001f * dt);
         height_m = h < HEIGHT_MIN_M ? HEIGHT_MIN_M : h > HEIGHT_MAX_M ? HEIGHT_MAX_M : h;
+    }
+    if (!was_local || left_switch != RC_SW_MID || selector != RC_SW_UP ||
+        dt > COMMAND_TIMEOUT_MS) {
+        rl_height_m = RL_HEIGHT_HOME_M;
+        rl_jump_armed = (right_y <= RL_JUMP_ARM_THRESH);
+        rl_jump_pushing = 0U;
+    } else if (dt <= HEIGHT_MAX_FRAME_MS) {
+        int stick = right_y;
+        int value = stick > HEIGHT_DEADBAND ? stick - HEIGHT_DEADBAND :
+                    stick < -HEIGHT_DEADBAND ? stick + HEIGHT_DEADBAND : 0;
+        float prev_h = rl_height_m;
+        float h = prev_h + value * (RL_HEIGHT_SPEED_M_S / (660 - HEIGHT_DEADBAND)) * (0.001f * dt);
+        rl_height_m = h < RL_HEIGHT_MIN_M ? RL_HEIGHT_MIN_M : h > RL_HEIGHT_MAX_M ? RL_HEIGHT_MAX_M : h;
+        if (stick <= RL_JUMP_ARM_THRESH) {
+            rl_jump_armed = 1U;
+            rl_jump_pushing = 0U;
+        } else if (rl_jump_armed) {
+            if (!rl_jump_pushing && stick > HEIGHT_DEADBAND) {
+                rl_jump_pushing = 1U;
+                rl_jump_push_ms = now;
+                rl_height_before_push = prev_h;
+            }
+            if (rl_jump_pushing && stick >= RL_JUMP_FULL_THRESH) {
+                if ((uint32_t)(now - rl_jump_push_ms) <= RL_JUMP_FLICK_MAX_MS) {
+                    ++rl_jump_count;
+                    rl_height_m = rl_height_before_push;
+                }
+                rl_jump_armed = 0U;
+                rl_jump_pushing = 0U;
+            }
+        }
     }
     ++frames;
     local_valid = 1U;
@@ -112,11 +158,28 @@ chassis_input_source_t chassis_input_current(void)
     return source;
 }
 
+float chassis_input_rl_height_m(void)
+{
+    taskENTER_CRITICAL();
+    float h = rl_height_m;
+    taskEXIT_CRITICAL();
+    return h;
+}
+
+uint32_t chassis_input_rl_jump_count(void)
+{
+    taskENTER_CRITICAL();
+    uint32_t count = rl_jump_count;
+    taskEXIT_CRITICAL();
+    return count;
+}
+
 void chassis_input_select(TwoBoardControlGimbal_t *out)
 {
     taskENTER_CRITICAL();
     chassis_selected_source = select_source(HAL_GetTick());
     chassis_selected_height_m = chassis_selected_source == CHASSIS_INPUT_HEIGHT ? height_m : HEIGHT_HOME_M;
+    chassis_selected_rl_height_m = chassis_selected_source == CHASSIS_INPUT_LOCAL ? rl_height_m : RL_HEIGHT_HOME_M;
     switch (chassis_selected_source) {
     case CHASSIS_INPUT_CAN: *out = gimbal_can_input; break;
     case CHASSIS_INPUT_LOCAL:

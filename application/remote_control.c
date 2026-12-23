@@ -280,7 +280,7 @@ static void sbus_to_rc(volatile const uint8_t *sbus_buf, RC_ctrl_t *rc_ctrl)
 		
 		int16_t vx_channel,yaw_channel,roll_channel;
 		rc_deadband_limit(rc_ctrl->rc.ch[3], vx_channel, RC_DEADBAND);		
-		local_dr16_input.vx_set=(float)vx_channel/660.0f*5.0f*0.4f;
+		local_dr16_input.vx_set=(float)vx_channel/660.0f*2.5f;
 
 		rc_deadband_limit(rc_ctrl->rc.ch[0], yaw_channel, RC_DEADBAND);
 		local_dr16_input.relative_angle_yaw=-yaw_channel/660.0f*5.0f*0.6f;

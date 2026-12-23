@@ -2,12 +2,12 @@
 #include "tim.h"
 
 /**
- * @brief          Ò»½×µÍÍ¨ÂË²¨³õÊ¼»¯
+ * @brief          ä¸€é˜¶ä½é€šæ»¤æ³¢åˆå§‹åŒ–
  * @author         RM
- * @param[in]      Ò»½×µÍÍ¨ÂË²¨½á¹¹Ìå
- * @param[in]      ¼ä¸ôµÄÊ±¼ä£¬µ¥Î» s
- * @param[in]      ÂË²¨²ÎÊı
- * @retval         ·µ»Ø¿Õ
+ * @param[in]      ä¸€é˜¶ä½é€šæ»¤æ³¢ç»“æ„ä½“
+ * @param[in]      é—´éš”çš„æ—¶é—´ï¼Œå•ä½ s
+ * @param[in]      æ»¤æ³¢å‚æ•°
+ * @retval         è¿”å›ç©º
  */
 void first_order_filter_init(first_order_filter_type_t *first_order_filter_type, float frame_period, const float num[1])
 {
@@ -18,11 +18,11 @@ void first_order_filter_init(first_order_filter_type_t *first_order_filter_type,
 }
 
 /**
- * @brief          Ò»½×µÍÍ¨ÂË²¨¼ÆËã
+ * @brief          ä¸€é˜¶ä½é€šæ»¤æ³¢è®¡ç®—
  * @author         RM
- * @param[in]      Ò»½×µÍÍ¨ÂË²¨½á¹¹Ìå
- * @param[in]      ¼ä¸ôµÄÊ±¼ä£¬µ¥Î» s
- * @retval         ·µ»Ø¿Õ
+ * @param[in]      ä¸€é˜¶ä½é€šæ»¤æ³¢ç»“æ„ä½“
+ * @param[in]      é—´éš”çš„æ—¶é—´ï¼Œå•ä½ s
+ * @retval         è¿”å›ç©º
  */
 void first_order_filter_cali(first_order_filter_type_t *first_order_filter_type, float input)
 {
@@ -31,10 +31,10 @@ void first_order_filter_cali(first_order_filter_type_t *first_order_filter_type,
         first_order_filter_type->num[0] / (first_order_filter_type->num[0] + first_order_filter_type->frame_period) * first_order_filter_type->out + first_order_filter_type->frame_period / (first_order_filter_type->num[0] + first_order_filter_type->frame_period) * first_order_filter_type->input;
 }
 
-//¿¨¶ûÂüÂË²¨
+//å¡å°”æ›¼æ»¤æ³¢
 /*        
-        Q:¹ı³ÌÔëÉù£¬QÔö´ó£¬¶¯Ì¬ÏìÓ¦±ä¿ì£¬ÊÕÁ²ÎÈ¶¨ĞÔ±ä»µ
-        R:²âÁ¿ÔëÉù£¬RÔö´ó£¬¶¯Ì¬ÏìÓ¦±äÂı£¬ÊÕÁ²ÎÈ¶¨ĞÔ±äºÃ        
+        Q:è¿‡ç¨‹å™ªå£°ï¼ŒQå¢å¤§ï¼ŒåŠ¨æ€å“åº”å˜å¿«ï¼Œæ”¶æ•›ç¨³å®šæ€§å˜å
+        R:æµ‹é‡å™ªå£°ï¼ŒRå¢å¤§ï¼ŒåŠ¨æ€å“åº”å˜æ…¢ï¼Œæ”¶æ•›ç¨³å®šæ€§å˜å¥½        
 */
 double KalmanFilter(const double ResrcData, Kf*kf)
 {
@@ -49,23 +49,23 @@ double KalmanFilter(const double ResrcData, Kf*kf)
     double kg;
 
     x_mid = kf->x_last;                           //x_last=x(k-1|k-1),x_mid=x(k|k-1)
-    p_mid = kf->p_last + Q;                       //p_mid=p(k|k-1),p_last=p(k-1|k-1),Q=ÔëÉù
-    kg = p_mid / (p_mid + R);                 //kgÎªkalman filter£¬RÎªÔëÉù
-    x_now = x_mid + kg * (ResrcData - x_mid); //¹À¼Æ³öµÄ×îÓÅÖµ
+    p_mid = kf->p_last + Q;                       //p_mid=p(k|k-1),p_last=p(k-1|k-1),Q=å™ªå£°
+    kg = p_mid / (p_mid + R);                 //kgä¸ºkalman filterï¼ŒRä¸ºå™ªå£°
+    x_now = x_mid + kg * (ResrcData - x_mid); //ä¼°è®¡å‡ºçš„æœ€ä¼˜å€¼
 
-    p_now = (1 - kg) * p_mid; //×îÓÅÖµ¶ÔÓ¦µÄcovariance
+    p_now = (1 - kg) * p_mid; //æœ€ä¼˜å€¼å¯¹åº”çš„covariance
 
-    kf->p_last = p_now; //¸üĞÂcovarianceÖµ
-    kf->x_last = x_now; //¸üĞÂÏµÍ³×´Ì¬Öµ
+    kf->p_last = p_now; //æ›´æ–°covarianceå€¼
+    kf->x_last = x_now; //æ›´æ–°ç³»ç»ŸçŠ¶æ€å€¼
 
     return x_now;
 }
 
 /**
- * @brief  ¶Ô³ÆÏŞ·ùº¯Êı
- * @param  value   ĞèÒª±»ÏŞ·ùµÄÖµ
- * @param  max_limit ÕıÏòÏŞ·ùÖµ
- * @return         ÏŞ·ùºóµÄÖµ
+ * @brief  å¯¹ç§°é™å¹…å‡½æ•°
+ * @param  value   éœ€è¦è¢«é™å¹…çš„å€¼
+ * @param  max_limit æ­£å‘é™å¹…å€¼
+ * @return         é™å¹…åçš„å€¼
  */
 float limit_symmetric(float value, float max_limit)
 {
@@ -81,18 +81,23 @@ float limit_symmetric(float value, float max_limit)
 
 void My_delay_us(uint16_t us)
 {
-	//*TIM1¹ÒÔØµÄÊ±ÖÓÎª275M£¬³ıÒÔÉèÖÃµÄÔ¤·ÖÆµ£¨275-1£©£¬µÃ1MÊÇÆµÂÊ£¬¼´1us¼ÆÊıÒ»´Î*/
-	 uint16_t  count = 0xffff-us-15535;//0xffffÊÇ¶¨Ê±Æ÷1µÄÏòÉÏ¼ÆËã×î´óÖµ65535£¬ÎªÁËºÃÅĞ¶ÏÊÇ·ñµ½ÑÓ³ÙÊ±¼ä£¬¼ÓÁË¸öÆ«ÒÆ15535
-	__HAL_TIM_SetCounter(&htim1,count);//ÉèÖÃ40000-usÎªTIM1µ±Ç°Öµ
-	HAL_TIM_Base_Start(&htim1);//¿ªÊ¼ÏòÉÏ¼ÆÊı
-	while( count<0xffff-15535)//µ±Öµ´óÓÚµÈÓÚ40000ÖµÊ±½áÊøÑ­»·£¬¼´delay_usµÄ½áÊø
-    {
-        count = __HAL_TIM_GetCounter(&htim1);//»ñÈ¡µ±Ç°ÖµÅĞ¶ÏÊÇ·ñÄÜ·ñ½áÊøÑ­»·
-    };
-	HAL_TIM_Base_Stop(&htim1);//Í£Ö¹¼ÆÊı£¬ÓÃÓÚÏÂ´ÎÑ­»·
+    if (us == 0U) {
+        return;
+    }
+    if ((htim1.Instance->CR1 & TIM_CR1_CEN) == 0U) {
+        HAL_TIM_Base_Start(&htim1);
+    }
+    uint16_t start = (uint16_t)__HAL_TIM_GetCounter(&htim1);
+    uint32_t start_ms = HAL_GetTick();
+    uint32_t max_ms = ((uint32_t)us / 1000U) + 2U;
+    while ((uint16_t)((uint16_t)__HAL_TIM_GetCounter(&htim1) - start) < us) {
+        if ((uint32_t)(HAL_GetTick() - start_ms) >= max_ms) {
+            break;
+        }
+    }
 }
 
-//Ñ­»·ÏŞ·ùº¯Êı
+//å¾ªç¯é™å¹…å‡½æ•°
 float loop_fp32_constrain(float Input, float minValue, float maxValue)
 {
     if (maxValue < minValue)
@@ -118,13 +123,13 @@ float loop_fp32_constrain(float Input, float minValue, float maxValue)
     }
     return Input;
 }
-//¿ìËÙ¿ªÆ½·½
+//å¿«é€Ÿå¼€å¹³æ–¹
 float fast_sqrt(float x)
 {
     float half_x = 0.5f * x;
-    int i = *(int*)&x;          // ½«¸¡µãÊı½âÊÍÎªÕûÊı
-    i = 0x5f3759df - (i >> 1);  // Ä§·¨³£Êı
-    x = *(float*)&i;           // ÔÙ½âÊÍ»Ø¸¡µãÊı
-    x = x * (1.5f - half_x * x * x);  // Å£¶Ùµü´ú
+    int i = *(int*)&x;          // å°†æµ®ç‚¹æ•°è§£é‡Šä¸ºæ•´æ•°
+    i = 0x5f3759df - (i >> 1);  // é­”æ³•å¸¸æ•°
+    x = *(float*)&i;           // å†è§£é‡Šå›æµ®ç‚¹æ•°
+    x = x * (1.5f - half_x * x * x);  // ç‰›é¡¿è¿­ä»£
     return 1.0f / x;
 }

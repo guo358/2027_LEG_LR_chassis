@@ -18,12 +18,29 @@
 #define RL_WHEEL_ACTION_SCALE      10.0f
 #define RL_WHEEL_MAX_VEL_RADS      150.0f
 #define RL_DEFAULT_HEIGHT_M        0.265f
+/* C2_800 ballistic jump parameters: standard 0.56 m (~0.498 s), high 0.64 m (~0.551 s), range [0.42, 0.72] m. */
+#define RL_JUMP_CROUCH_HEIGHT_M    0.20f
+#define RL_JUMP_CROUCH_DURATION_S  0.35f
+#define RL_JUMP_PEAK_M             0.56f
+#define RL_JUMP_COOLDOWN_MS        1000U
 
-/* Conservative startup actuator loop gains and safety limits.
- * Simulation reference: leg Kp=60, Kd=2, max=40 Nm; wheel Kv=0.2, stall=5.5 Nm. */
-#define RL_JOINT_KP                20.0f
-#define RL_JOINT_KD                1.0f
-#define RL_JOINT_MAX_TORQUE_NM     12.0f
+/* 1 = enable software torque clamps; 0 = disable software torque clamps
+ * (only CAN/ESC protocol limits +/-54 Nm and +/-16384 apply). */
+#ifndef RL_TORQUE_LIMIT_ENABLE
+#define RL_TORQUE_LIMIT_ENABLE     0
+#endif
+
+/* 1 = trip on pitch/roll exceeding RL_MAX_*_RAD; 0 = disable tilt trip protection. */
+#ifndef RL_TILT_PROTECT_ENABLE
+#define RL_TILT_PROTECT_ENABLE     0
+#endif
+
+/* Simulation nominal PD gains (leg Kp=60, Kd=2, ref max=40 Nm; wheel Kv=0.2, stall=5.5 Nm). */
+#define RL_JOINT_KP                60.0f
+#define RL_JOINT_KD                2.0f
+#define RL_JOINT_MAX_TORQUE_NM     40.0f
+#define RL_JOINT_SAFE_MIN_RAD      (-1.35f)
+#define RL_JOINT_SAFE_MAX_RAD      (1.35f)
 #define RL_WHEEL_KV                0.2f
 #define RL_WHEEL_MAX_TORQUE_NM     ((float)Maxout_3508)
 #define RL_RAMP_MS                 500U
@@ -32,21 +49,28 @@
 #define RL_MAX_ROLL_RAD            0.45f
 
 /* Fault codes recorded in g_chassis_rl_ctrl.fault_code when tripped. */
-#define RL_FAULT_NONE              0U
-#define RL_FAULT_MOTORS_OFFLINE    1U
-#define RL_FAULT_IMU_INVALID       2U
-#define RL_FAULT_TILT_EXCEEDED     3U
-#define RL_FAULT_ACTION_STALE      4U
-#define RL_FAULT_ACTION_NONFINITE  5U
-#define RL_FAULT_OUTPUT_NONFINITE  6U
+#define RL_FAULT_NONE                  0U
+#define RL_FAULT_MOTORS_OFFLINE        1U
+#define RL_FAULT_IMU_INVALID           2U
+#define RL_FAULT_TILT_EXCEEDED         3U
+#define RL_FAULT_ACTION_STALE          4U
+#define RL_FAULT_ACTION_NONFINITE      5U
+#define RL_FAULT_OUTPUT_NONFINITE      6U
+#define RL_FAULT_JOINT_OUT_OF_RANGE    7U
 
 /* Shared observation/control joint and wheel mappings.
- * Policy joint order: [0]=LF (0x003), [1]=LB (0x004), [2]=RF (0x002), [3]=RB (0x001).
- * Policy wheel order: [0]=LW (0x201), [1]=RW (0x202). */
+ * Policy joint order:
+ *   [0] = left_front1  (left_crank  / OB) -> Joint_Left_Ahead  (0x003), snapshot idx 0
+ *   [1] = left_rear1   (left_thigh  / OE) -> Joint_Left_Back   (0x004), snapshot idx 1
+ *   [2] = right_front1 (right_crank / OB) -> Joint_Right_Back  (0x001), snapshot idx 3
+ *   [3] = right_rear1  (right_thigh / OE) -> Joint_Right_Ahead (0x002), snapshot idx 2
+ * Policy wheel order:
+ *   [0] = left_wheel  (0x201), [1] = right_wheel (0x202). */
 extern const float g_rl_joint_sign[4];
 extern const float g_rl_joint_offset[4];
 extern const float g_rl_joint_torque_sign[4];
 extern const float g_rl_wheel_sign[2];
+extern const uint8_t g_rl_snapshot_joint_idx[4];
 
 typedef enum {
     RL_PHASE_WAIT = 0,
