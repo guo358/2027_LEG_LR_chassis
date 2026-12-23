@@ -1,4 +1,5 @@
 #include "chassis_control.h"
+#include "Small_Stool_test/small_stool.h"
 #include "chassis_lqr_controller.h"
 #include "chassis_rl_shadow.h"
 #include "chassis_task.h"
@@ -50,6 +51,7 @@ float MotionEstimation_H[4]={	1.0f,		0.0f,
 								0.0f,		1.0f,		};	//不变
 float MotionEstimation_Q[4]={	0.1f,		0.0f,			//[速度过程噪声       0	
 								0.0f,		0.1f,		};	//       0       加速度过程噪声]Q_a要大，相信加速度从而实现滤掉打滑
+/* Legacy tuning: Raa=1e12 makes the velocity estimate wheel-dominated. */
 float MotionEstimation_R[4]={	100.0f,		0.00f,			 //[速度测量噪声       0	
 								0.0f,		1000000000000.0f,	};   //       0       加速度测量噪声]
 
@@ -317,7 +319,8 @@ static void chassis_feedback_update(void)
 	//更新速度融合原始值
 	chassis_speed_calc();
 	//速度融合
-	if(chassis_move.chassis_mode==CHASSIS_ZERO_FORCE)
+	if (chassis_move.chassis_mode == CHASSIS_ZERO_FORCE ||
+        chassis_move.chassis_mode == CHASSIS_HEIGHT_TEST)
 	{
 		chassis_move.Leg_State.kf_x=0;
 		chassis_move.Leg_State.kf_dx=0;
@@ -380,7 +383,33 @@ static void chassis_feedback_update(void)
 
 static void chassis_set_mode(void)
 {
-	chassis_behaviour_mode_set(&chassis_move);
+    chassis_input_source_t previous = chassis_selected_source;
+    chassis_input_select(&TwoBoardControlGimbal);
+    if (previous != chassis_selected_source) {
+        if (previous == CHASSIS_INPUT_HOLD || chassis_selected_source == CHASSIS_INPUT_HOLD) {
+            small_stool_reset();
+            chassis_move.Leg_State.kf_x = chassis_move.Leg_State.kf_dx = 0.0;
+            BodyMotionEstimation.xhat_data[0] = BodyMotionEstimation.xhat_data[1] = 0.0f;
+        }
+        /* Discard latched actions and the previous owner's speed before feedback. */
+        chassis_move.vx_set = chassis_move.wz_set = 0.0f;
+        stab_roll_F = Forward_F_Right = Forward_F_Left = 0.0f;
+        chassis_move.Left_Leg.F = chassis_move.Right_Leg.F = 0.0f;
+        chassis_move.JumpFlag = chassis_move.JumpFlyFlag = 0;
+        chassis_move.JumpF = 0.0f;
+        chassis_move.JumpFlyTime = 0;
+        chassis_move.chassis_jump_stage = SQUAT_DOWN;
+        chassis_move.ClimbTheStairsFlag = 0;
+        chassis_move.ChassisClimbFallDownTime = chassis_move.ClimbTime = 0;
+        chassis_move.chassis_climb_stage = FALL_DOWN;
+        chassis_move.UpFlag = 0;
+        if (chassis_move.chassis_state == FOOT_HOLD ||
+            chassis_move.chassis_state == CLIMB_THE_STAIRS) {
+            chassis_move.chassis_state = ZERO_FORCE;
+            chassis_move.chassis_mode = CHASSIS_ZERO_FORCE;
+        }
+    }
+    chassis_behaviour_mode_set(&chassis_move);
 }
 
 static void chassis_set_contorl(void)
@@ -447,14 +476,25 @@ static uint8_t chassis_prepare_leg_position_control(void)
 }
 
 static void chassis_control_loop(void)
-{	
-	// 腿部模型无效时清空输出并直接返回，避免用无效数据驱动电机
-	// 腿部模型无效时清空输出并直接返回，避免用无效数据驱动电机
-	if (!chassis_move.Left_Leg.model_valid
-		|| !chassis_move.Right_Leg.model_valid) {
+{
+    /* Clear all six channels before returning or applying a hold command. */
+    if (chassis_move.chassis_mode == CHASSIS_FOOT_HOLD) {
+        chassis_clear_leg_outputs();
+        if (chassis_move.last_chassis_mode == CHASSIS_FOOT_HOLD)
+            small_stool_balance(&chassis_move);
+        return;
+    }
+	if (chassis_move.chassis_mode == CHASSIS_ZERO_FORCE ||
+        !chassis_move.Left_Leg.model_valid || !chassis_move.Right_Leg.model_valid) {
 		chassis_clear_leg_outputs();
 		return;
 	}
+    if (chassis_move.chassis_mode == CHASSIS_HEIGHT_TEST) {
+        chassis_clear_leg_outputs();
+        if (chassis_move.last_chassis_mode == CHASSIS_HEIGHT_TEST)
+            small_stool_apply(&chassis_move);
+        return;
+    }
 	//计算出支持力F
 	chassis_get_F();
 	//通过腿长求增益矩阵K
@@ -550,7 +590,7 @@ static void chassis_control_loop(void)
 				chassis_stay_ZERO_FORCE();
 				
 				//这个if使得我死后复活无法直接进入不了下一个状态，除非换模式，使得遥控器换模式可以复活，或者按z键复活
-				if(chassis_move.last_chassis_mode==CHASSIS_ZERO_FORCE&&(chassis_move.chassis_mode==CHASSIS_FOLLOW_GIMBAL||chassis_move.chassis_mode==CHASSIS_TOP))
+				if (chassis_move.last_chassis_mode == CHASSIS_ZERO_FORCE)
 				{
 						//强行保证复位后时电机使能
 					while(
@@ -560,6 +600,10 @@ static void chassis_control_loop(void)
 					chassis_move.Joint_Right_Back.chassis_motor_measure->Status!=1)
 					{
 						//关节电机初始化
+                        if (chassis_input_current() != chassis_selected_source) {
+                            chassis_clear_leg_outputs();
+                            return;
+                        }
 						Joint_motor_Init();
 						vTaskDelay(CHASSIS_CONTROL_TIME_MS);
 					}
@@ -671,7 +715,18 @@ static void chassis_control_loop(void)
 
 static void chassis_speed_calc(void)
 {
-	static float left_wheel_w,right_wheel_w;
+    /* Both modes use body-forward linear acceleration, never navigation X/Y. */
+    chassis_move.Leg_State.dd_x = INS_data.ax;
+    if (chassis_move.chassis_mode == CHASSIS_FOOT_HOLD) {
+        /* Forward is left negative/right positive. LR wy is nose-up, hence
+         * the axle's right-hand pitch rate added to wheel speed is -wy. */
+        float left = chassis_move.Wheel_Left.chassis_motor_measure->speed_rads;
+        float right = chassis_move.Wheel_Right.chassis_motor_measure->speed_rads;
+        chassis_move.Leg_State.wheel_dx = 0.5f * (right - left) * WheelRadius;
+        chassis_move.Leg_State.d_x_raw = chassis_move.Leg_State.wheel_dx - INS_data.wy * WheelRadius;
+        return;
+    }
+    static float left_wheel_w,right_wheel_w;
 	static float left_body_dx,right_body_dx;
 	//最后要的dx是平动的速度，不能直接用编码器值，具体为何解算看论文
 		left_wheel_w=chassis_move.Wheel_Left.chassis_motor_measure->speed_rads+INS_data.wy-chassis_move.Left_Leg.leg_d_phi0;//沿y轴正方向，四指方向为减小的方向
@@ -681,7 +736,6 @@ static void chassis_speed_calc(void)
 		left_body_dx=-left_wheel_w*WheelRadius+chassis_move.Left_Leg.leg_L*chassis_move.Leg_State.d_theta*arm_cos_f32(chassis_move.Leg_State.left_theta)+chassis_move.Left_Leg.leg_d_L*arm_sin_f32(chassis_move.Leg_State.left_theta);
 		right_body_dx=-right_wheel_w*WheelRadius+chassis_move.Right_Leg.leg_L*chassis_move.Leg_State.d_theta*arm_cos_f32(chassis_move.Leg_State.right_theta)+chassis_move.Right_Leg.leg_d_L*arm_sin_f32(chassis_move.Leg_State.right_theta);
 		chassis_move.Leg_State.d_x_raw=(right_body_dx+left_body_dx)/2;
-	chassis_move.Leg_State.dd_x=INS_data.ax;
 }
 
 static void chassis_Fn_calc(void)
@@ -743,8 +797,8 @@ static void chassis_stay_PID_CONTROL_LEG_AND_WHEEL(void)
 		//扭矩赋值
 		chassis_move.Wheel_Left.Tp=limit_symmetric(chassis_move.Wheel_Left.Tp,Maxout_3508);
 		chassis_move.Wheel_Right.Tp=-chassis_move.Wheel_Left.Tp;
-		chassis_move.Wheel_Left.set_current=(chassis_move.Wheel_Left.Tp-chassis_move.Yaw_turn/2)/20*16384/0.3f/0.820941232f;//((268/17)/(3591/187));//-chassis_move.Yaw_turn/2
-		chassis_move.Wheel_Right.set_current=(chassis_move.Wheel_Right.Tp-chassis_move.Yaw_turn/2)/20*16384/0.3f/0.820941232f;
+		chassis_move.Wheel_Left.set_current=(chassis_move.Wheel_Left.Tp-chassis_move.Yaw_turn/2)*LR_WHEEL_CURRENT_PER_NM;
+		chassis_move.Wheel_Right.set_current=(chassis_move.Wheel_Right.Tp-chassis_move.Yaw_turn/2)*LR_WHEEL_CURRENT_PER_NM;
 		
 			chassis_move.Left_Leg.leg_L_set=CHASSIS_LEG_MIN;
 			chassis_move.Right_Leg.leg_L_set=CHASSIS_LEG_MIN;
@@ -915,14 +969,6 @@ static void chassis_get_F(void)
 				
 		Forward_F_Right=ForwardForceRight;
 		Forward_F_Left=ForwardForceRight;
-	
-							//无力时清零防止影响下次控制
-							if(chassis_move.chassis_mode==CHASSIS_ZERO_FORCE)
-							{
-							stab_roll_F=0;
-							Forward_F_Right=0;
-							Forward_F_Left=0;
-							}
 
 	Leg_L=(chassis_move.Left_Leg.leg_L+chassis_move.Right_Leg.leg_L)/2;
 						

@@ -30,7 +30,7 @@
 #define RC_CHANNAL_ERROR_VALUE 700
 
 #include "CAN_receive.h"
-extern TwoBoardControlGimbal_t TwoBoardControlGimbal;
+#include "chassis_input.h"
 
 
 void My_UART5_IRQHandler(void);
@@ -61,7 +61,7 @@ uint8_t sbus_rx_buf[2][SBUS_CACHE_BUFFER_SIZE];
  */
 void remote_control_init(void)
 {
-    SCB_CleanInvalidateDCache_by_Addr(sbus_rx_buf, sizeof(sbus_rx_buf));
+    SCB_CleanInvalidateDCache_by_Addr((uint32_t *)sbus_rx_buf, sizeof(sbus_rx_buf));
     RC_Init(sbus_rx_buf[0], sbus_rx_buf[1], SBUS_RX_BUF_NUM);
 }
 
@@ -179,7 +179,7 @@ void My_UART5_IRQHandler(void)
                 SCB_InvalidateDCache_by_Addr(sbus_rx_buf[0], SBUS_CACHE_BUFFER_SIZE);
                 sbus_to_rc(sbus_rx_buf[0], &rc_ctrl);
                 //记录数据接收时间
-                detect_hook(DBUS_TOE);
+                chassis_input_local_received(&rc_ctrl);
             }
         }
         else
@@ -211,7 +211,7 @@ void My_UART5_IRQHandler(void)
                 SCB_InvalidateDCache_by_Addr(sbus_rx_buf[1], SBUS_CACHE_BUFFER_SIZE);
                 sbus_to_rc(sbus_rx_buf[1], &rc_ctrl);
                 //记录数据接收时间
-                detect_hook(DBUS_TOE);
+                chassis_input_local_received(&rc_ctrl);
             }
         }
 }
@@ -280,24 +280,24 @@ static void sbus_to_rc(volatile const uint8_t *sbus_buf, RC_ctrl_t *rc_ctrl)
 		
 		int16_t vx_channel,yaw_channel,roll_channel;
 		rc_deadband_limit(rc_ctrl->rc.ch[3], vx_channel, RC_DEADBAND);		
-		TwoBoardControlGimbal.vx_set=(float)vx_channel/660.0f*5.0f*0.4f;
+		local_dr16_input.vx_set=(float)vx_channel/660.0f*5.0f*0.4f;
 
 		rc_deadband_limit(rc_ctrl->rc.ch[0], yaw_channel, RC_DEADBAND);
-		TwoBoardControlGimbal.relative_angle_yaw=-yaw_channel/660.0f*5.0f*0.6f;
+		local_dr16_input.relative_angle_yaw=-yaw_channel/660.0f*5.0f*0.6f;
 		
         /* Reserved bytes cannot command leg length; use the default mode. */
-        TwoBoardControlGimbal.legL_mode = 1;
+        local_dr16_input.legL_mode = 1;
 
 		rc_deadband_limit(rc_ctrl->rc.ch[2], roll_channel, RC_DEADBAND);
-		TwoBoardControlGimbal.roll_set=(float)roll_channel/660*0.3f;
+		local_dr16_input.roll_set=(float)roll_channel/660*0.3f;
 
         /* Manual example: S1 is the upper two bits, indexed LEFT_SWITCH.
          * Chassis modes use a different encoding from the DR16 switch. */
         switch (rc_ctrl->rc.s[LEFT_SWITCH]) {
-        case RC_SW_UP:   TwoBoardControlGimbal.mode = 2; break;
-        case RC_SW_MID:  TwoBoardControlGimbal.mode = 1; break;
-        case RC_SW_DOWN: TwoBoardControlGimbal.mode = 0; break;
-        default:         TwoBoardControlGimbal.mode = 0; break;
+        case RC_SW_UP:   local_dr16_input.mode = 2; break;
+        case RC_SW_MID:  local_dr16_input.mode = 1; break;
+        case RC_SW_DOWN: local_dr16_input.mode = 0; break;
+        default:         local_dr16_input.mode = 0; break;
         }
 
 }

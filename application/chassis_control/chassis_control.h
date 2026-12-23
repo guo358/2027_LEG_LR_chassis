@@ -1,10 +1,11 @@
 #ifndef CHASSIS_CONTROL_H
 #define CHASSIS_CONTROL_H
 #include <stdint.h>
+#include "chassis_input.h"
 #include "chassis_task.h"
 #include "INS_task.h"
 
-typedef enum { CHASSIS_OWNER_SAFE, CHASSIS_OWNER_LQR, CHASSIS_OWNER_POSITION } chassis_owner_t;
+typedef enum { CHASSIS_OWNER_SAFE, CHASSIS_OWNER_LQR, CHASSIS_OWNER_POSITION, CHASSIS_OWNER_BALANCE } chassis_owner_t;
 typedef struct {
     uint32_t sequence, tick;
     chassis_mode_e mode;
@@ -12,11 +13,13 @@ typedef struct {
     INS_data_t imu;
     float gravity[3];
     float q[4], dq[6]; /* LF LB RF RB, left wheel, right wheel; raw feedback */
+    float foot_xy[4]; /* left x/y, right x/y, model coordinates in metres */
     float vx_command, wz_command, height_command;
     uint8_t left_model_valid, right_model_valid;
 } chassis_state_snapshot_t;
 typedef struct {
     uint32_t sequence, tick;
+    chassis_input_source_t source;
     chassis_owner_t owner;
     chassis_mode_e mode;
     int16_t wheel_left, wheel_right;

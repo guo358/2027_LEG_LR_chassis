@@ -60,6 +60,7 @@ enum errorList
 //    POWER_LIMIT_TOE,
 //	PT_LINK_DATA_TOE,
 //	DT7_DATA_TOE,
+    GIMBAL_COMMAND_TOE,
     ERROR_LIST_LENGHT,
 
 };

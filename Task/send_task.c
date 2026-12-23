@@ -10,7 +10,6 @@
 // #include "USART7_Receive.h" /* 暂停旧 UART7 调试输出 */
 #include "user_lib.h"
 #include "Image_Trans_Receive.h"
-#include "test_task.h"
 
 extern chassis_move_t chassis_move;//底盘运动数据
 static uint8_t SendFrequencyflag=0;
@@ -29,13 +28,8 @@ void send_task(void *pvParameters)
 			SendFrequencyflag=0;
 			chassisToGimbal();//给上云台发消息
 			}
-#if !ONE_LEG_TEST_ENABLE
             chassis_motor_output_send();
             vTaskDelay(1);
-#else
-			/* 测试模式下只由 test_task 控制右侧髋关节。 */
-			vTaskDelay(1);
-#endif
 	}
 	
 }

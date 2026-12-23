@@ -229,6 +229,12 @@ SECTIONS
   PROVIDE( __bss_start = _sbss );
   PROVIDE( __bss_size = __bss_end - __bss_start );
 
+  /* SWD and Cortex-M7 share RTT indices in non-cacheable DTCM. */
+  .rtt (NOLOAD) : ALIGN(32)
+  {
+    KEEP(*(.rtt))
+  } >DTCMRAM
+
   /* User_heap_stack section, used to check that there is enough RAM left */
   ._user_heap_stack (NOLOAD) :
   {

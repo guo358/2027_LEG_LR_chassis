@@ -1,4 +1,5 @@
 #include "BMI088Middleware.h"
+#include "BMI088driver.h"
 #include "bsp_delay.h"
 #include "Freertos.h"
 #include "task.h"
@@ -46,7 +47,8 @@ void BMI088_GYRO_NS_H(void)
 }
 uint8_t BMI088_read_write_byte(uint8_t txdata)
 {
-    uint8_t rx_data;
-    HAL_SPI_TransmitReceive(&hspi2, &txdata, &rx_data, 1, 1000);
+    uint8_t rx_data = 0;
+    if (HAL_SPI_TransmitReceive(&hspi2, &txdata, &rx_data, 1, 1000) != HAL_OK)
+        ++bmi088_diag.spi_errors;
     return rx_data;
 }

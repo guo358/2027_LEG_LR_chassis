@@ -3,6 +3,7 @@
 #include "BMI088Middleware.h"
 #include "bsp_spi.h"
 
+volatile bmi088_diag_t bmi088_diag;
 float BMI088_ACCEL_SEN = BMI088_ACCEL_3G_SEN;
 float BMI088_GYRO_SEN = BMI088_GYRO_2000_SEN;
 
@@ -99,15 +100,14 @@ static uint8_t write_BMI088_gyro_reg_data_error[BMI088_WRITE_GYRO_REG_NUM][3] =
 **/
 uint8_t BMI088_init(void)
 {
-    uint8_t error = BMI088_NO_ERROR;
+    ++bmi088_diag.attempts;
     // GPIO and SPI  Init .
     BMI088_GPIO_init();
     BMI088_com_init();
 
-    error |= bmi088_accel_init();
-    error |= bmi088_gyro_init();
-
-    return error;
+    bmi088_diag.accel_error = bmi088_accel_init();
+    bmi088_diag.gyro_error = bmi088_gyro_init();
+    return bmi088_diag.accel_error | bmi088_diag.gyro_error;
 }
 /**
 ************************************************************************
@@ -139,6 +139,7 @@ uint8_t bmi088_accel_init(void)
     BMI088_delay_us(BMI088_COM_WAIT_SENSOR_TIME);
 
     // check the "who am I"
+    bmi088_diag.accel_id = res;
     if (res != BMI088_ACC_CHIP_ID_VALUE)
     {
         return BMI088_NO_SENSOR;
@@ -190,6 +191,7 @@ uint8_t bmi088_gyro_init(void)
     BMI088_delay_us(BMI088_COM_WAIT_SENSOR_TIME);
 
     // check the "who am I"
+    bmi088_diag.gyro_id = res;
     if (res != BMI088_GYRO_CHIP_ID_VALUE)
     {
         return BMI088_NO_SENSOR;
@@ -219,14 +221,15 @@ uint8_t bmi088_gyro_init(void)
 * @param:       gyro - 陀螺仪数据数组 (x, y, z)
 * @param:       accel - 加速度计数据数组 (x, y, z)
 * @param:       temperate - 温度数据指针
-* @retval:     	void
+* @retval:     	1 on valid gyro ID and successful SPI transfers, 0 on read failure
 * @details:    	读取BMI088传感器数据，包括加速度、陀螺仪和温度
 ************************************************************************
 **/
-void BMI088_read(float gyro[3], float accel[3], float *temperate)
+uint8_t BMI088_read(float gyro[3], float accel[3], float *temperate)
 {
     uint8_t buf[8] = {0, 0, 0, 0, 0, 0};
     int16_t bmi088_raw_temp;
+    uint32_t errors = bmi088_diag.spi_errors;
 
     BMI088_accel_read_muli_reg(BMI088_ACCEL_XOUT_L, buf, 6);
 
@@ -238,7 +241,8 @@ void BMI088_read(float gyro[3], float accel[3], float *temperate)
     accel[2] = bmi088_raw_temp * BMI088_ACCEL_SEN;
 
     BMI088_gyro_read_muli_reg(BMI088_GYRO_CHIP_ID, buf, 8);
-    if(buf[0] == BMI088_GYRO_CHIP_ID_VALUE)
+    uint8_t gyro_ok = buf[0] == BMI088_GYRO_CHIP_ID_VALUE;
+    if(gyro_ok)
     {
         bmi088_raw_temp = (int16_t)((buf[3]) << 8) | buf[2];
         gyro[0] = bmi088_raw_temp * BMI088_GYRO_SEN;
@@ -257,6 +261,7 @@ void BMI088_read(float gyro[3], float accel[3], float *temperate)
     }
 
     *temperate = bmi088_raw_temp * BMI088_TEMP_FACTOR + BMI088_TEMP_OFFSET;
+    return gyro_ok && errors == bmi088_diag.spi_errors;
 }
 
 static void BMI088_write_single_reg(uint8_t reg, uint8_t data)

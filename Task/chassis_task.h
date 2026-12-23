@@ -22,6 +22,7 @@
 #include "main.h"
 
 #include "CAN_receive.h"
+#include "wheel_drive.h"
 #include "pid.h"
 #include "rm26_leg_model.h"
 
@@ -53,7 +54,6 @@
 #define StabRollForceKP		100
 #define StabRollForceKD		40	
 #define DEADBAND_3508 		300					//650
-#define TorqueToCurrent_3508 3608.020604302f 	//20*16384/0.3/(268/17)/(3591/187)，但是本车后面轮毂减速比又改了，所以会有*(268/17)/13.94f，不过其他268/17可以直接用这个
 #define FnMax				-20//-20//50
 
 #define JOINT_Angle_KP 10.0f
@@ -82,6 +82,8 @@ typedef enum
   CHASSIS_SELF_SAVING,  		//底盘自救
 	
   CHASSIS_VMC_TEXT,				//底盘测试VMC
+  CHASSIS_FOOT_HOLD,             // 200 mm fixed feet with wheel balance
+  CHASSIS_HEIGHT_TEST,           // Variable foot height, zero wheel current
 } chassis_mode_e;
 
 typedef struct
@@ -178,6 +180,7 @@ typedef enum
 
   PID_CONTROL_LEG_AND_WHEEL,//底盘腿部PID控制，轮毂LQR控制，用于前期调试用
 	CLIMB_THE_STAIRS,					//底盘蹭台阶时转腿
+    FOOT_HOLD,                 // 0x031 byte 4: foot position control
 } chassis_state_e;
 
 typedef enum

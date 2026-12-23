@@ -1,5 +1,6 @@
 #include "chassis_behaviour.h"
 #include "remote_control.h"
+#include "chassis_input.h"
 #include "INS_task.h"
 #include "user_lib.h"
 
@@ -33,7 +34,16 @@ void chassis_behaviour_mode_set(chassis_move_t *chassis_move)
   
 	chassis_move->last_chassis_mode=chassis_move->chassis_mode;
 	
-	if ((TwoBoardControlGimbal.mode)==2) // 左上
+    if (chassis_selected_source == CHASSIS_INPUT_HOLD ||
+        chassis_selected_source == CHASSIS_INPUT_HEIGHT) {
+        chassis_move->chassis_mode = chassis_selected_source == CHASSIS_INPUT_HEIGHT
+            ? CHASSIS_HEIGHT_TEST : CHASSIS_FOOT_HOLD;
+        chassis_move->chassis_state = FOOT_HOLD;
+        chassis_move->L_set = chassis_selected_height_m;
+        chassis_move->Left_Leg.leg_L_set = chassis_selected_height_m;
+        chassis_move->Right_Leg.leg_L_set = chassis_selected_height_m;
+        chassis_move->vx_set = chassis_move->wz_set = 0.0f;
+    } else if ((TwoBoardControlGimbal.mode)==2) // 左上
 	{
 		chassis_move->chassis_mode = CHASSIS_FOLLOW_GIMBAL;
 		//跳跃flag
@@ -289,7 +299,7 @@ static void chassis_mode_CHASSIS_SELF_SAVING(chassis_move_t *chassis_move_rc_to_
 {
  
   chassis_move_rc_to_vector->Left_Leg.leg_phi0_set=TwoBoardControlGimbal.LeftPhi0Set;
-  chassis_move_rc_to_vector->Left_Leg.leg_L_set=TwoBoardControlGimbal.LeftLength;
+  chassis_move_rc_to_vector->Left_Leg.leg_L_set=TwoBoardControlGimbal.LeftLengthSet;
   chassis_move_rc_to_vector->Right_Leg.leg_phi0_set=TwoBoardControlGimbal.RightPhi0Set;
   chassis_move_rc_to_vector->Right_Leg.leg_L_set=TwoBoardControlGimbal.RightLengthSet;
 	  

@@ -3,6 +3,8 @@ import re, subprocess, tempfile
 
 ROOT = Path(__file__).resolve().parents[2]
 legacy = (ROOT / 'tests/reference/chassis_lqr_legacy.inc').read_text(encoding='utf-8')
+# Preserve the reference algorithm, changing only the old gearbox calibration.
+legacy = legacy.replace('TorqueToCurrent_3508*(268/17)/13.94f', 'LR_WHEEL_CURRENT_PER_NM')
 current = (ROOT / 'application/chassis_control/chassis_lqr_controller.c').read_text(encoding='utf-8')
 current = re.sub(r'^#include[^\n]*\n', '', current, flags=re.M)
 # Keep the original scratch globals and the extracted controller separate.
@@ -16,7 +18,7 @@ shim = r'''
 #include <math.h>
 #include <string.h>
 #define Maxout_3508 3.3
-#define TorqueToCurrent_3508 3608.020604302f
+#include "wheel_drive.h"
 #include "rm26_leg_model.h"
 #define THRESHOLD 0.75f
 #define CONTRACTING_LEGS 3
@@ -71,17 +73,18 @@ int main(void) {
     chassis_lqr_context_t c={&TwoBoardControlGimbal,&SuperCap,x_set,dx_set,OutPowerWheelDx,OutPowerJointDx,pitchToBadyBalance,confidence,liftoff_detected};
     chassis_stay_STANDING(); chassis_lqr_step(&original,&c);
     CHECK(chassis_move.Wheel_Left.set_current,original.Wheel_Left.set_current);CHECK(chassis_move.Wheel_Right.set_current,original.Wheel_Right.set_current);
-    CHECK(chassis_move.Joint_Left_Ahead.set_Tp,original.Joint_Left_Ahead.set_Tp);CHECK(chassis_move.Joint_Left_Back.set_Tp,original.Joint_Left_Back.set_Tp);
+    /* Legacy left OE/OB was ahead/back. LR left OE/OB is back/ahead. */
+    CHECK(chassis_move.Joint_Left_Ahead.set_Tp,original.Joint_Left_Back.set_Tp);CHECK(chassis_move.Joint_Left_Back.set_Tp,original.Joint_Left_Ahead.set_Tp);
     CHECK(chassis_move.Joint_Right_Ahead.set_Tp,original.Joint_Right_Ahead.set_Tp);CHECK(chassis_move.Joint_Right_Back.set_Tp,original.Joint_Right_Back.set_Tp);
     CHECK(chassis_move.chassisPowerControl.ChassisPowerPredict,original.chassisPowerControl.ChassisPowerPredict);
     CHECK(chassis_move.ChassisPowerOutFlag,original.ChassisPowerOutFlag);CHECK(confidence,c.confidence);CHECK(liftoff_detected,c.liftoff_detected);CHECK(pitchToBadyBalance,c.pitch_balance);
   }
-  puts("PASS: 1000 same-input standing, jump and power-limit comparisons (real VMC and KNN)");return 0;
+  puts("PASS: 1000 same-input (15.76 gearing) standing, jump and power-limit comparisons (real VMC and KNN)");return 0;
 }
 '''
 with tempfile.TemporaryDirectory(prefix='lqr_regression_') as td:
     source = Path(td)/'regression.c'
     exe = Path(td)/'regression.exe'
     source.write_text(shim+'\n'+legacy+'\n'+current+'\n'+main,encoding='utf-8')
-    subprocess.run(['gcc','-std=c11','-O0','-I',str(ROOT / 'algorithm'),str(source),str(ROOT / 'algorithm/rm26_leg_model.c'),str(ROOT / 'algorithm/KNN.c'),'-lm','-o',str(exe)],check=True)
+    subprocess.run(['gcc','-std=c11','-O0','-I',str(ROOT / 'algorithm'),'-I',str(ROOT / 'application/chassis_control'),str(source),str(ROOT / 'algorithm/rm26_leg_model.c'),str(ROOT / 'algorithm/KNN.c'),'-lm','-o',str(exe)],check=True)
     subprocess.run([str(exe)],check=True)

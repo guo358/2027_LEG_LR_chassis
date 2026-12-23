@@ -11,6 +11,11 @@ chassis_output_status_t chassis_output_gate(const chassis_output_snapshot_t *in,
     if (in->mode == CHASSIS_ZERO_FORCE) return CHASSIS_OUTPUT_DISABLED;
     for (unsigned i=0;i<4;i++) if (!isfinite(in->joint[i])) return CHASSIS_OUTPUT_NONFINITE;
     *out = *in;
-    if (in->mode == CHASSIS_SELF_SAVING) { out->wheel_left=0; out->wheel_right=0; }
+    if (in->mode == CHASSIS_SELF_SAVING ||
+        (in->mode == CHASSIS_FOOT_HOLD && (in->owner != CHASSIS_OWNER_BALANCE ||
+                                           in->source != CHASSIS_INPUT_HOLD)) ||
+        in->mode == CHASSIS_HEIGHT_TEST) {
+        out->wheel_left = out->wheel_right = 0;
+    }
     return CHASSIS_OUTPUT_OK;
 }

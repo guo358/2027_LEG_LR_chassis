@@ -12,8 +12,12 @@ shim=r'''
 #define CHASSIS_ZERO_FORCE 0
 #define CHASSIS_FOLLOW_GIMBAL 1
 #define CHASSIS_SELF_SAVING 3
+#define CHASSIS_FOOT_HOLD 5
+#define CHASSIS_HEIGHT_TEST 6
+#define CHASSIS_OWNER_BALANCE 3
+#define CHASSIS_INPUT_HOLD 2
 typedef enum {CHASSIS_OUTPUT_OK,CHASSIS_OUTPUT_UNAVAILABLE,CHASSIS_OUTPUT_STALE,CHASSIS_OUTPUT_OFFLINE,CHASSIS_OUTPUT_DISABLED,CHASSIS_OUTPUT_NONFINITE} chassis_output_status_t;
-typedef struct {uint32_t sequence,tick; int owner,mode; int16_t wheel_left,wheel_right; float joint[4];} chassis_output_snapshot_t;
+typedef struct {uint32_t sequence,tick; int owner,mode; int16_t wheel_left,wheel_right; float joint[4]; int source;} chassis_output_snapshot_t;
 '''
 main=r'''
 #define REQUIRE(x) do {if (!(x)) {fprintf(stderr,"FAIL at line %d\n",__LINE__);return 1;}}while(0)
@@ -27,9 +31,19 @@ int main(void){
  REQUIRE(chassis_output_gate(&a,105,0,1,&b)==CHASSIS_OUTPUT_OFFLINE);
  a.mode=CHASSIS_ZERO_FORCE;REQUIRE(chassis_output_gate(&a,105,0,0,&b)==CHASSIS_OUTPUT_DISABLED);
  a.mode=CHASSIS_SELF_SAVING;REQUIRE(chassis_output_gate(&a,105,0,0,&b)==CHASSIS_OUTPUT_OK);REQUIRE(!b.wheel_left&&!b.wheel_right&&b.joint[0]==a.joint[0]);
+ a.mode=CHASSIS_FOOT_HOLD;REQUIRE(chassis_output_gate(&a,105,0,0,&b)==CHASSIS_OUTPUT_OK);
+ REQUIRE(!b.wheel_left&&!b.wheel_right&&b.joint[3]==a.joint[3]);
+ a.owner=CHASSIS_OWNER_BALANCE;
+ REQUIRE(chassis_output_gate(&a,105,0,0,&b)==CHASSIS_OUTPUT_OK && !b.wheel_left && !b.wheel_right);
+ a.source=CHASSIS_INPUT_HOLD;
+ REQUIRE(chassis_output_gate(&a,105,0,0,&b)==CHASSIS_OUTPUT_OK && b.wheel_left==123 && b.wheel_right==-456);
+ REQUIRE(chassis_output_gate(&a,105,1,0,&b)==CHASSIS_OUTPUT_OFFLINE && !b.wheel_left && !b.joint[0]);
+ REQUIRE(chassis_output_gate(&a,111,0,0,&b)==CHASSIS_OUTPUT_STALE && !b.wheel_right && !b.joint[1]);
+ a.mode=CHASSIS_HEIGHT_TEST;REQUIRE(chassis_output_gate(&a,105,0,0,&b)==CHASSIS_OUTPUT_OK);
+ REQUIRE(!b.wheel_left&&!b.wheel_right&&b.joint[0]==a.joint[0]);
  a.joint[2]=NAN;REQUIRE(chassis_output_gate(&a,105,0,0,&b)==CHASSIS_OUTPUT_NONFINITE);REQUIRE(b.joint[0]==0);
  a.sequence=0;REQUIRE(chassis_output_gate(&a,105,0,0,&b)==CHASSIS_OUTPUT_UNAVAILABLE);
- puts("PASS: output mapping, self-saving, stale/offline/disabled/non-finite gates");return 0;
+ puts("PASS: output mapping, self-saving, foot hold, stale/offline/disabled/non-finite gates");return 0;
 }
 '''
 with tempfile.TemporaryDirectory(prefix='chassis_gate_') as td:

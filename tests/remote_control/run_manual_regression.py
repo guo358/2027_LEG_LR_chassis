@@ -64,7 +64,8 @@ for name in ("LEG_chassis_LR", "LEG_chassis_VMC"):
     with tempfile.TemporaryDirectory() as td:
         test_c = Path(td) / "test.c"
         exe = Path(td) / "test.exe"
-        test_c.write_text(PREFIX + source[macro_start:macro_end] + "\n" + function + TEST,
+        prefix = PREFIX + ("\n#define local_dr16_input TwoBoardControlGimbal\n" if name == "LEG_chassis_LR" else "")
+        test_c.write_text(prefix + source[macro_start:macro_end] + "\n" + function + TEST,
                           encoding="latin1")
         subprocess.run(["gcc", "-std=c11", "-Wall", "-Werror", str(test_c), "-o", str(exe)], check=True)
         subprocess.run([str(exe)], check=True)

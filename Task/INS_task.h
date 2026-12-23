@@ -18,6 +18,8 @@
 
 typedef struct
 {
+  /* LR angles [rad] and rates [rad/s] are negative right-hand FLU.
+   * Positive: yaw right, pitch nose up, roll left side down. */
   float angle_yaw;
   float angle_pitch;
   float angle_roll;
@@ -26,6 +28,7 @@ typedef struct
   float wy;
   float wz;
 
+  /* Gravity-compensated body acceleration [m/s^2]: forward, left, up. */
   float ax;
   float ay;
   float az;
@@ -126,6 +129,7 @@ typedef struct
 } INS_t;
 
 extern INS_data_t INS_data;
+uint8_t INS_balance_read(INS_data_t *sample);
 extern void INS_task(void *pvParameters);
 
 #endif

@@ -128,7 +128,7 @@ void detect_task(void *pvParameters)
                 error_list[i].is_lost = 0;
                 //判断是否存在数据错误
                 //judge if exist data error
-                if (error_list[i].data_is_error != NULL)
+                if (error_list[i].data_is_error != 0U)
                 {
                     error_list[i].error_exist = 1;
                 }
@@ -221,7 +221,7 @@ static void detect_init(uint32_t time)
 			{30, 40, 15}，30为判断丢失的时间，40为初上电时不稳定的空余时间，15为优先级
 			30和40不出问题时，单位应该是ms
 		*/
-			{500, 400, 15},   //CAN 30, 40, 15 SBUS
+			{100, 100, 15},   // local DR16 (UART5)
             {100, 100, 11},   //motor1
             {100, 100, 10},   //motor2
             {100, 100, 11},   //motor3
@@ -229,6 +229,7 @@ static void detect_init(uint32_t time)
             {100, 100, 11},   //motor5
             {100, 100, 10},   //motor6
             {800, 100, 5},  //referee
+            {100, 100, 14}, // gimbal motion command (0x081)
 //            {10, 10, 7},    //rm imu
 //            {100,100,15},   //power limit receive
         };

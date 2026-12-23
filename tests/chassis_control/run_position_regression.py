@@ -73,9 +73,17 @@ int main(void){int inverse_success=0;feedback_t f[4]={{.Speed=0.1f},{.Speed=-0.2
     }
   }
   new_move=chassis_move;
+  /* Reference uses OE=ahead/OB=back on both sides. LR left is OE=back/OB=ahead.
+     Preserve identical OE, OB measurements and compare outputs in model order. */
+  new_move.Left_Leg.hip_q1=chassis_move.Left_Leg.hip_q2;
+  new_move.Left_Leg.hip_q2=chassis_move.Left_Leg.hip_q1;
+  new_move.Left_Leg.hip_d_q1=chassis_move.Left_Leg.hip_d_q2;
+  new_move.Left_Leg.hip_d_q2=chassis_move.Left_Leg.hip_d_q1;
+  new_move.Joint_Left_Ahead=chassis_move.Joint_Left_Back;
+  new_move.Joint_Left_Back=chassis_move.Joint_Left_Ahead;
   if(i%2){chassis_stay_FAILING();new_chassis_stay_FAILING();}else{chassis_stay_CLIMB_THE_STAIRS();new_chassis_stay_CLIMB_THE_STAIRS();}
   EQ(chassis_move.Wheel_Left.set_current,new_move.Wheel_Left.set_current);EQ(chassis_move.Wheel_Right.set_current,new_move.Wheel_Right.set_current);
-  EQ(chassis_move.Joint_Left_Ahead.set_Tp,new_move.Joint_Left_Ahead.set_Tp);EQ(chassis_move.Joint_Left_Back.set_Tp,new_move.Joint_Left_Back.set_Tp);EQ(chassis_move.Joint_Right_Ahead.set_Tp,new_move.Joint_Right_Ahead.set_Tp);EQ(chassis_move.Joint_Right_Back.set_Tp,new_move.Joint_Right_Back.set_Tp);
+  EQ(chassis_move.Joint_Left_Ahead.set_Tp,new_move.Joint_Left_Back.set_Tp);EQ(chassis_move.Joint_Left_Back.set_Tp,new_move.Joint_Left_Ahead.set_Tp);EQ(chassis_move.Joint_Right_Ahead.set_Tp,new_move.Joint_Right_Ahead.set_Tp);EQ(chassis_move.Joint_Right_Back.set_Tp,new_move.Joint_Right_Back.set_Tp);
   EQ(chassis_move.chassis_state,new_move.chassis_state);EQ(chassis_move.chassis_climb_stage,new_move.chassis_climb_stage);EQ(chassis_move.ChassisClimbFallDownTime,new_move.ChassisClimbFallDownTime);
   if(chassis_move.Left_Leg.inverse_valid && chassis_move.Right_Leg.inverse_valid) inverse_success++;
   EQ(chassis_move.Left_Leg.inverse_valid,new_move.Left_Leg.inverse_valid);EQ(chassis_move.Right_Leg.inverse_valid,new_move.Right_Leg.inverse_valid);

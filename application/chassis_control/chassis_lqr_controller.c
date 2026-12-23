@@ -89,8 +89,8 @@ void chassis_lqr_step(chassis_move_t *move, chassis_lqr_context_t *ctx)
 		move->Wheel_Left.Tp=limit_symmetric(move->Wheel_Left.Tp,Maxout_3508);
 		move->Wheel_Right.Tp=limit_symmetric(move->Wheel_Right.Tp,Maxout_3508);
 		
-		move->Wheel_Left.set_current=limit_symmetric((move->Wheel_Left.Tp-move->Yaw_turn/2),Maxout_3508)*TorqueToCurrent_3508*(268/17)/13.94f;//20*16384/0.3f/0.820941232f;
-		move->Wheel_Right.set_current=limit_symmetric((move->Wheel_Right.Tp-move->Yaw_turn/2),Maxout_3508)*TorqueToCurrent_3508*(268/17)/13.94f;//20*16384/0.3f/0.820941232f;//((268/17)/(3591/187));
+		move->Wheel_Left.set_current=limit_symmetric((move->Wheel_Left.Tp-move->Yaw_turn/2),Maxout_3508)*LR_WHEEL_CURRENT_PER_NM;
+		move->Wheel_Right.set_current=limit_symmetric((move->Wheel_Right.Tp-move->Yaw_turn/2),Maxout_3508)*LR_WHEEL_CURRENT_PER_NM;
 
 		//在这里加功率限制的函数，超级丑陋的功率控制，参考了港科轮腿功率控制和狼牙23功率控制////////////////////////////////////////////////////////////////////////////			
 				chassis_lqr_power_control(move, ctx);
@@ -264,8 +264,8 @@ static void chassis_lqr_power_control(chassis_move_t *move, chassis_lqr_context_
 		);
 		
 		/*底盘保持平衡所需功率*/
-		MleftToCurrent=Mleft*TorqueToCurrent_3508*(268/17)/13.94f;
-		MrightToCurrent=Mright*TorqueToCurrent_3508*(268/17)/13.94f;
+		MleftToCurrent=Mleft*LR_WHEEL_CURRENT_PER_NM;
+		MrightToCurrent=Mright*LR_WHEEL_CURRENT_PER_NM;
 		BlancePower=
 		(0
 			+MOTOR_3508_K*fabs(MleftToCurrent)*RM3508_CURRENT_RATIO*abs(move->Wheel_Left.chassis_motor_measure->speed_rpm)
@@ -277,8 +277,8 @@ static void chassis_lqr_power_control(chassis_move_t *move, chassis_lqr_context_
 		);
 
 		/*底盘移动需要的功率*/
-		UleftSpeedToCurrent=UleftSpeed*TorqueToCurrent_3508*(268/17)/13.94f;
-		UrightSpeedToCurrent=UrightSpeed*TorqueToCurrent_3508*(268/17)/13.94f;
+		UleftSpeedToCurrent=UleftSpeed*LR_WHEEL_CURRENT_PER_NM;
+		UrightSpeedToCurrent=UrightSpeed*LR_WHEEL_CURRENT_PER_NM;
 		MovePower=
 		(0
 			+MOTOR_3508_K*fabs(UleftSpeedToCurrent)*RM3508_CURRENT_RATIO*abs(move->Wheel_Left.chassis_motor_measure->speed_rpm)
@@ -287,7 +287,7 @@ static void chassis_lqr_power_control(chassis_move_t *move, chassis_lqr_context_
 			+MOTOR_3508_R*fabs(UrightSpeedToCurrent)*RM3508_CURRENT_RATIO*abs(move->Wheel_Right.set_current)*RM3508_CURRENT_RATIO
 		);
 		/*底盘旋转需要的功率*/
-		UyawToCurrent=Uyaw*TorqueToCurrent_3508*(268/17)/13.94f;
+		UyawToCurrent=Uyaw*LR_WHEEL_CURRENT_PER_NM;
 		TurnPower=
 		(0
 			+MOTOR_3508_K*fabs(UyawToCurrent/2)*RM3508_CURRENT_RATIO*abs(move->Wheel_Left.chassis_motor_measure->speed_rpm)
@@ -315,8 +315,8 @@ static void chassis_lqr_power_control(chassis_move_t *move, chassis_lqr_context_
 		//重新设置电流
 		move->Wheel_Left.Tp=limit_symmetric(move->Wheel_Left.Tp,Maxout_3508);
 		move->Wheel_Right.Tp=limit_symmetric(move->Wheel_Right.Tp,Maxout_3508);
-		move->Wheel_Left.set_current=(move->Wheel_Left.Tp)*TorqueToCurrent_3508*(268/17)/13.94f;//20*16384/0.3f/0.820941232f;
-		move->Wheel_Right.set_current=(move->Wheel_Right.Tp)*TorqueToCurrent_3508*(268/17)/13.94f;//20*16384/0.3f/0.820941232f;//((268/17)/(3591/187));
+		move->Wheel_Left.set_current=(move->Wheel_Left.Tp)*LR_WHEEL_CURRENT_PER_NM;
+		move->Wheel_Right.set_current=(move->Wheel_Right.Tp)*LR_WHEEL_CURRENT_PER_NM;
 
 	}
 }

@@ -40,7 +40,9 @@ add_executable(${CMAKE_PROJECT_NAME}
         user/test/left_leg_calibration.c
         user/test/left_leg_calibration.h
         user/test/motor_test.c
-        user/test/motor_test.h)
+        user/test/motor_test.h
+        user/Small_Stool_test/motor_test.c
+        user/Small_Stool_test/motor_test.h)
 
 # Add STM32CubeMX generated sources
 add_subdirectory(cmake/stm32cubemx)
@@ -63,6 +65,9 @@ target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     Task/detect_task.c
     Task/referee_system_task.c
     Task/debug_task.c
+    application/chassis_control/chassis_input.c
+    user/Small_Stool_test/small_stool.c
+    user/rtt/chassis_rtt.c
     user/test/test_task.c
     user/test/test_task.h
     user/test/right_joint_enable.c
@@ -118,6 +123,8 @@ target_compile_definitions(${CMAKE_PROJECT_NAME} PRIVATE
     ARM_MATH_CM7
     __FPU_PRESENT=1U
     RTT_USE_ASM=0
+    SEGGER_RTT_SECTION=".rtt"
+    BUFFER_SIZE_UP=4096
 )
 
 # Remove wrong libob.a library dependency when using cpp files

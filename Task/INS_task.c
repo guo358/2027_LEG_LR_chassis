@@ -1,6 +1,8 @@
 //这页代码好像是移植玺佬＋参考草凡佬改的，受限本人知识，最后就算套个数据直接用了
 
 #include "INS_task.h"
+#include <string.h>
+#include <math.h>
 #include "Freertos.h"
 #include "task.h"
 #include "BMI088driver.h"
@@ -13,7 +15,18 @@ extern TIM_HandleTypeDef htim3;
 bmi088_real_data_t bmi088_real_data;
 pid_type_def imu_temp_pid;
 INS_data_t INS_data;
-/* Gravity in the tentative chassis x-forward/y-left/z-up mapping. */
+static uint32_t ins_sample_tick;
+static uint8_t ins_sample_valid;
+
+uint8_t INS_balance_read(INS_data_t *sample)
+{
+    taskENTER_CRITICAL();
+    *sample = INS_data;
+    uint8_t ready = ins_sample_valid && (uint32_t)(xTaskGetTickCount() - ins_sample_tick) <= 5U;
+    taskEXIT_CRITICAL();
+    return ready;
+}
+/* Unit vector pointing down, expressed in chassis FLU axes. */
 float INS_projected_gravity[3] = {0.0f, 0.0f, -1.0f};
 QEKF_INS_t QEKF_INS;
 IMU_Param_t IMU_Param;
@@ -42,13 +55,12 @@ float IMU_QuaternionEKF_R[9] = {1000000, 0, 0,
                                 0, 0, 1000000};
 float IMU_QuaternionEKF_K[18];
 float IMU_QuaternionEKF_H[18];
-//机体坐标系 (Body Frame, b系)，板子安装时的坐标系，受板子安装影响(这里没用到可以不管)
-//xb: 机头向前，yb: 向右，zb: 向下
+// Body B: +X forward, +Y left, +Z up. Quaternion maps B to navigation N.
 const float xb[3] = {1, 0, 0};
 const float yb[3] = {0, 1, 0};
 const float zb[3] = {0, 0, 1};
-//导航坐标系 (Navigation Frame, n系)，世界坐标系（这里因为速度融合用到世界加速度，所以板子安装位置水平时要对应修改）
-const float gravity[3] = {0, 0, 9.81f};
+// At rest an accelerometer measures upward specific force, opposite gravity.
+static const float rest_force_n[3] = {0.0f, 0.0f, 9.81f};
 
 static void IMU_TempControl(void);
 static void IMU_QuaternionEKF_Init(float process_noise1, float process_noise2, float measure_noise, float lambda, float lpf);
@@ -61,6 +73,66 @@ static void IMU_QuaternionEKF_Update(float gx, float gy, float gz, float ax, flo
 static void BodyFrameToEarthFrame(const float *vecBF, float *vecEF, float *q);
 static void EarthFrameToBodyFrame(const float *vecEF, float *vecBF, float *q);
 								
+/* BMI088 S: X left, Y forward, Z down. This proper rotation applies to
+ * both specific force and right-hand angular velocity, before the EKF. */
+static void sensor_to_body(const float sensor[3], float body[3])
+{
+    body[0] = sensor[1];
+    body[1] = sensor[0];
+    body[2] = -sensor[2];
+}
+
+static void ins_process_sample(const float gyro[3], const float accel[3], uint8_t sample_ok)
+{
+    if (!sample_ok) {
+        taskENTER_CRITICAL();
+        ins_sample_valid = 0U;
+        taskEXIT_CRITICAL();
+        return;
+    }
+    sensor_to_body(gyro, INS.Gyro);
+    sensor_to_body(accel, INS.Accel);
+    const float dt = 0.001f;
+    IMU_QuaternionEKF_Update(INS.Gyro[0], INS.Gyro[1], INS.Gyro[2],
+                             INS.Accel[0], INS.Accel[1], INS.Accel[2], dt);
+    memcpy(INS.q, QEKF_INS.q, sizeof(INS.q));
+    BodyFrameToEarthFrame(xb, INS.xn, INS.q);
+    BodyFrameToEarthFrame(yb, INS.yn, INS.q);
+    BodyFrameToEarthFrame(zb, INS.zn, INS.q);
+
+    float rest_b[3];
+    EarthFrameToBodyFrame(rest_force_n, rest_b, INS.q);
+    const float alpha = dt / (INS.AccelLPF + dt);
+    for (unsigned i = 0; i < 3; ++i) {
+        float linear = INS.Accel[i] - rest_b[i];
+        INS.MotionAccel_b[i] += alpha * (linear - INS.MotionAccel_b[i]);
+    }
+    /* Navigation acceleration is diagnostic only. Never use it for forward speed. */
+    BodyFrameToEarthFrame(INS.MotionAccel_b, INS.MotionAccel_n, INS.q);
+    INS.Yaw = QEKF_INS.Yaw;
+    INS.Pitch = QEKF_INS.Pitch;
+    INS.Roll = QEKF_INS.Roll;
+    INS.YawTotalAngle = QEKF_INS.YawTotalAngle;
+
+    /* Only the LR angular interface reverses right-hand signs:
+     * positive roll = left down, pitch = nose up, yaw = right turn. */
+    taskENTER_CRITICAL();
+    ins_sample_tick = xTaskGetTickCount();
+    ins_sample_valid = QEKF_INS.ConvergeFlag;
+    INS_data.angle_yaw   = -INS.Yaw;
+    INS_data.angle_pitch = -INS.Pitch;
+    INS_data.angle_roll  = -INS.Roll;
+    INS_data.wx = -QEKF_INS.Gyro[0];
+    INS_data.wy = -QEKF_INS.Gyro[1];
+    INS_data.wz = -QEKF_INS.Gyro[2];
+    INS_data.ax = INS.MotionAccel_b[0];
+    INS_data.ay = INS.MotionAccel_b[1];
+    INS_data.az = INS.MotionAccel_b[2];
+    for (unsigned i = 0; i < 3; ++i)
+        INS_projected_gravity[i] = -rest_b[i] / rest_force_n[2];
+    taskEXIT_CRITICAL();
+}
+
 void INS_task(void *pvParameters)
 {
 	vTaskDelay(INS_TASK_INIT_TIME);
@@ -76,59 +148,8 @@ void INS_task(void *pvParameters)
 		//陀螺仪温度控制
 		IMU_TempControl();
 		
-		BMI088_read(bmi088_real_data.gyro,bmi088_real_data.accel,&bmi088_real_data.temp);
-		INS.Gyro[0]=bmi088_real_data.gyro[0];
-		INS.Gyro[1]=bmi088_real_data.gyro[1];
-		INS.Gyro[2]=bmi088_real_data.gyro[2];
-		INS.Accel[0]=bmi088_real_data.accel[0];
-		INS.Accel[1]=bmi088_real_data.accel[1];
-		INS.Accel[2]=bmi088_real_data.accel[2];
-		
-        IMU_QuaternionEKF_Update(INS.Gyro[0], INS.Gyro[1], INS.Gyro[2], INS.Accel[0], INS.Accel[1], INS.Accel[2], 0.001);
-		memcpy(INS.q, QEKF_INS.q, sizeof(QEKF_INS.q));
-
-        // 机体坐标系到世界坐标系（就是两个坐标系转化，乘以一个旋转矩阵而已），
-        BodyFrameToEarthFrame(xb, INS.xn, INS.q);
-        BodyFrameToEarthFrame(yb, INS.yn, INS.q);
-        BodyFrameToEarthFrame(zb, INS.zn, INS.q);
-		
-        // 世界坐标系到机体坐标系,随后根据加速度计数据计算运动加速度
-        float gravity_b[3];
-        EarthFrameToBodyFrame(gravity, gravity_b, INS.q);
-        for (uint8_t i = 0; i < 3; i++) // 同样过一个低通滤波
-        {
-            INS.MotionAccel_b[i] = (INS.Accel[i] - gravity_b[i]) * 0.001f / (INS.AccelLPF + 0.001f) + INS.MotionAccel_b[i] * INS.AccelLPF / (INS.AccelLPF + 0.001f);
-        }
-        BodyFrameToEarthFrame(INS.MotionAccel_b, INS.MotionAccel_n, INS.q); // 乘一个旋转矩阵得到世界系的三轴加速度
-
-        // 获取最终数据
-        INS.Yaw = QEKF_INS.Yaw;
-        INS.Pitch = QEKF_INS.Pitch;
-        INS.Roll = QEKF_INS.Roll;
-        INS.YawTotalAngle = QEKF_INS.YawTotalAngle;
-		
-		//因为是后移植的代码，考虑的原来的兼容性，最后对原来的INS_data进行了赋值操作，最好应该是修改并删去INS_data部分
-		/*注意：我这里xyz好像交叉给负号什么的，是相当于根据当前陀螺仪安装方式，乘以一个旋转矩阵
-				保证朝前为正x轴，左是正y轴，上是正z轴
-				以右手法则，大拇指指向轴的正方向，四指的旋转方向为角速度和角度的减小的方向
-				在c板代码里的旋转矩阵作用最后也和我这个一样，可以考虑写成那样
-					修改时不会旋转矩阵，可以看当前xyz轴和希望的比较，然后直接改对应的xyz轴
-					比如，希望正x轴是负y轴，正y轴是正x轴，可以x与y交换，然后给y一个负号就像我这样*/
-		taskENTER_CRITICAL();
-		INS_data.angle_yaw=-QEKF_INS.Yaw;
-		INS_data.angle_pitch=-QEKF_INS.Pitch;
-		INS_data.angle_roll=QEKF_INS.Roll;
-		INS_data.ax=-INS.MotionAccel_n[1];//QEKF_INS.Accel[0];
-		INS_data.ay=-INS.MotionAccel_n[0];//QEKF_INS.Accel[1];
-		INS_data.az=INS.MotionAccel_n[2];//QEKF_INS.Accel[2];
-		INS_data.wx=QEKF_INS.Gyro[1];
-		INS_data.wy=-QEKF_INS.Gyro[0];
-		INS_data.wz=-QEKF_INS.Gyro[2];
-        INS_projected_gravity[0] = gravity_b[1] / 9.81f;
-        INS_projected_gravity[1] = -gravity_b[0] / 9.81f;
-        INS_projected_gravity[2] = -gravity_b[2] / 9.81f;
-        taskEXIT_CRITICAL();
-		
+		uint8_t sample_ok = BMI088_read(bmi088_real_data.gyro,bmi088_real_data.accel,&bmi088_real_data.temp);
+        ins_process_sample(bmi088_real_data.gyro, bmi088_real_data.accel, sample_ok);
 		vTaskDelay(1);
 	}
 }
@@ -150,14 +171,9 @@ static void IMU_TempControl(void)
 }
 
 //快速开倒数平方
-float invSqrt(fp32 x) {
-	fp32 halfx = 0.5f * x;
-	fp32 y = x;
-	long i = *(long*)&y;
-	i = 0x5f3759df - (i>>1);
-	y = *(fp32*)&i;
-	y = y * (1.5f - (halfx * y * y));
-	return y;
+static float invSqrt(float x)
+{
+    return x > 0.0f ? 1.0f / sqrtf(x) : 0.0f;
 }
 
 void INS_Init(void)
@@ -265,8 +281,10 @@ void IMU_QuaternionEKF_Update(float gx, float gy, float gz, float ax, float ay, 
     }
 
     // 单位化后判断机体是否处于运动稳定
-    QEKF_INS.gyro_norm = 1.0f / invSqrt(QEKF_INS.Gyro[0] * QEKF_INS.Gyro[0] + QEKF_INS.Gyro[1] * QEKF_INS.Gyro[1] + QEKF_INS.Gyro[2] * QEKF_INS.Gyro[2]);
-    QEKF_INS.accl_norm = 1.0f / accelInvNorm;
+    QEKF_INS.gyro_norm = sqrtf(QEKF_INS.Gyro[0] * QEKF_INS.Gyro[0] +
+                               QEKF_INS.Gyro[1] * QEKF_INS.Gyro[1] +
+                               QEKF_INS.Gyro[2] * QEKF_INS.Gyro[2]);
+    QEKF_INS.accl_norm = accelInvNorm > 0.0f ? 1.0f / accelInvNorm : 0.0f;
 
     // 如果角速度小于阈值且加速度处于设定范围内,认为运动稳定,加速度可以用于修正角速度
     // 稍后在最后的姿态更新部分会利用StableFlag来确定
@@ -294,18 +312,24 @@ void IMU_QuaternionEKF_Update(float gx, float gy, float gz, float ax, float ay, 
     Kalman_Filter_Update(&QEKF_INS.IMU_QuaternionEKF);
 
     // 获取融合后的数据,包括四元数和xy零飘值（在Kalman_Filter_Update里更新的FilteredValue）
-    QEKF_INS.q[0] = QEKF_INS.IMU_QuaternionEKF.FilteredValue[0];
-    QEKF_INS.q[1] = QEKF_INS.IMU_QuaternionEKF.FilteredValue[1];
-    QEKF_INS.q[2] = QEKF_INS.IMU_QuaternionEKF.FilteredValue[2];
-    QEKF_INS.q[3] = QEKF_INS.IMU_QuaternionEKF.FilteredValue[3];
+    /* Normalize the corrected attitude before projection and Euler extraction. */
+    const float *estimate = QEKF_INS.IMU_QuaternionEKF.FilteredValue;
+    float scale = invSqrt(estimate[0]*estimate[0] + estimate[1]*estimate[1] +
+                          estimate[2]*estimate[2] + estimate[3]*estimate[3]);
+    if (!isfinite(scale) || scale <= 0.0f) {
+        QEKF_INS.ConvergeFlag = 0U;
+        return;
+    }
+    for (unsigned i = 0; i < 4; ++i) QEKF_INS.q[i] = estimate[i] * scale;
     QEKF_INS.GyroBias[0] = QEKF_INS.IMU_QuaternionEKF.FilteredValue[4];
     QEKF_INS.GyroBias[1] = QEKF_INS.IMU_QuaternionEKF.FilteredValue[5];
     QEKF_INS.GyroBias[2] = 0; // 大部分时候z轴通天,无法观测yaw的漂移
 
     // 利用四元数反解欧拉角
-    QEKF_INS.Yaw = atan2f(2.0f * (QEKF_INS.q[0] * QEKF_INS.q[3] + QEKF_INS.q[1] * QEKF_INS.q[2]), 2.0f * (QEKF_INS.q[0] * QEKF_INS.q[0] + QEKF_INS.q[1] * QEKF_INS.q[1]) - 1.0f);// * 57.295779513f;
-    QEKF_INS.Pitch = atan2f(2.0f * (QEKF_INS.q[0] * QEKF_INS.q[1] + QEKF_INS.q[2] * QEKF_INS.q[3]), 2.0f * (QEKF_INS.q[0] * QEKF_INS.q[0] + QEKF_INS.q[3] * QEKF_INS.q[3]) - 1.0f);// * 57.295779513f;
-    QEKF_INS.Roll = asinf(-2.0f * (QEKF_INS.q[1] * QEKF_INS.q[3] - QEKF_INS.q[0] * QEKF_INS.q[2]));// * 57.295779513f;
+    const float w = QEKF_INS.q[0], x = QEKF_INS.q[1], y = QEKF_INS.q[2], z = QEKF_INS.q[3];
+    QEKF_INS.Yaw = atan2f(2.0f * (w*z + x*y), 1.0f - 2.0f * (y*y + z*z));
+    QEKF_INS.Pitch = asinf(fmaxf(-1.0f, fminf(1.0f, 2.0f * (w*y - x*z))));
+    QEKF_INS.Roll = atan2f(2.0f * (w*x + y*z), 1.0f - 2.0f * (x*x + y*y));
 
     // get Yaw total, yaw数据可能会超过360/57.295779513f,处理一下方便其他功能使用(如小陀螺)
     if (QEKF_INS.Yaw - QEKF_INS.YawAngleLast > 180.0f/57.295779513f)
@@ -316,7 +340,7 @@ void IMU_QuaternionEKF_Update(float gx, float gy, float gz, float ax, float ay, 
     {
         QEKF_INS.YawRoundCount++;
     }
-    QEKF_INS.YawTotalAngle = QEKF_INS.YawRoundCount + QEKF_INS.Yaw;
+    QEKF_INS.YawTotalAngle = 6.283185307f * QEKF_INS.YawRoundCount + QEKF_INS.Yaw;
     QEKF_INS.YawAngleLast = QEKF_INS.Yaw;
 	QEKF_INS.UpdateCount++; // 初始化低通滤波自锁，也看数据更新了几次
 }
@@ -495,7 +519,7 @@ static void IMU_QuaternionEKF_xhatUpdate(KalmanFilter_t *kf)
     // 计算预测值和各个轴的方向余弦
     for (uint8_t i = 0; i < 3; i++)
     {
-        QEKF_INS.OrientationCosine[i] = acosf(fabsf(kf->temp_vector_data[i]));
+        QEKF_INS.OrientationCosine[i] = acosf(fminf(1.0f, fabsf(kf->temp_vector_data[i])));
     }
 
     // 利用加速度计数据修正

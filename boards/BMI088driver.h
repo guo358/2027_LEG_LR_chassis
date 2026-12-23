@@ -52,7 +52,12 @@ typedef struct BMI088_REAL_DATA
     float time;
 } bmi088_real_data_t;
 
+typedef struct {
+    uint32_t attempts, spi_errors;
+    uint8_t accel_id, gyro_id, accel_error, gyro_error;
+} bmi088_diag_t;
+extern volatile bmi088_diag_t bmi088_diag;
 extern uint8_t BMI088_init(void);
-extern void BMI088_read(float gyro[3], float accel[3], float *temperate);
+extern uint8_t BMI088_read(float gyro[3], float accel[3], float *temperate);
 
 #endif

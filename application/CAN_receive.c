@@ -1,4 +1,6 @@
 #include "CAN_receive.h"
+#include "chassis_input.h"
+#include "wheel_drive.h"
 #include "main.h"
 #include "detect_task.h"
 #include <string.h>
@@ -17,122 +19,100 @@ motor_measure_t motor_chassis[2];
 Joint_Motor_t Joint_motor[4];
 TwoBoardControlGimbal_t TwoBoardControlGimbal;
 SuperCap_t SuperCap;
-static void Calc_Motor_Angle(motor_measure_t *motor);
+static void Calc_Motor_Angle(motor_measure_t *motor, int polarity);
 static float DM_J8009_uint_to_float(int x,float x_min,float x_max,int bits);
 
 // hal库CAN回调函数,接收电机数据
 void HAL_FDCAN_RxFifo0Callback(FDCAN_HandleTypeDef *hfdcan, uint32_t RxFifo0ITs)
 {
 	FDCAN_RxHeaderTypeDef rx_header;
-	uint8_t rx_data[8];
+	uint8_t rx_data[64]; /* HAL copies the payload before we can validate DLC. */
 
-	HAL_FDCAN_GetRxMessage(hfdcan, FDCAN_RX_FIFO0, &rx_header, rx_data);	
+	if (HAL_FDCAN_GetRxMessage(hfdcan, FDCAN_RX_FIFO0, &rx_header, rx_data) != HAL_OK) return;
+	if (rx_header.IdType != FDCAN_STANDARD_ID || rx_header.RxFrameType != FDCAN_DATA_FRAME ||
+	    rx_header.DataLength != FDCAN_DLC_BYTES_8) return;
 	switch (rx_header.Identifier)
 	{
 		case 0x201: //左轮
 		{
+			if (hfdcan != &hfdcan1) return;
 			motor_chassis[0].last_ecd=motor_chassis[0].ecd;
 			motor_chassis[0].temperate=rx_data[6];
 			motor_chassis[0].ecd=(rx_data[0]<<8|rx_data[1]);
 			motor_chassis[0].speed_rpm=(rx_data[2]<<8|rx_data[3]);
 			motor_chassis[0].given_current=(rx_data[4]<<8|rx_data[5]);
-			motor_chassis[0].Torque=(float)(motor_chassis[0].given_current)/16384*20*0.3f/3591*187*268/17;
-			motor_chassis[0].speed_rads=motor_chassis[0].speed_rpm*3.14159/30/268*17;
-			Calc_Motor_Angle(&motor_chassis[0]);
+			motor_chassis[0].Torque = LR_WHEEL_LEFT_POLARITY * motor_chassis[0].given_current * LR_WHEEL_NM_PER_COUNT;
+			motor_chassis[0].speed_rads = LR_WHEEL_LEFT_POLARITY * motor_chassis[0].speed_rpm * LR_WHEEL_RAD_PER_RPM;
+			Calc_Motor_Angle(&motor_chassis[0], LR_WHEEL_LEFT_POLARITY);
 			motor_chassis[0].last_angle=motor_chassis[0].angle;
 			detect_hook(CHASSIS_MOTOR1_TOE);
 			break;
 		}
 		case 0x202: //右轮
 		{
+			if (hfdcan != &hfdcan2) return;
 			motor_chassis[1].last_ecd=motor_chassis[1].ecd;
 			motor_chassis[1].temperate=rx_data[6];
 			motor_chassis[1].ecd=(rx_data[0]<<8|rx_data[1]);
 			motor_chassis[1].speed_rpm=(rx_data[2]<<8|rx_data[3]);
 			motor_chassis[1].given_current=(rx_data[4]<<8|rx_data[5]);
-			motor_chassis[1].Torque=(float)(motor_chassis[1].given_current)/16384*20*0.3f/3591*187*268/17;
-			motor_chassis[1].speed_rads=motor_chassis[1].speed_rpm*3.14159/30/268*17;
-			Calc_Motor_Angle(&motor_chassis[1]);
+			motor_chassis[1].Torque = LR_WHEEL_RIGHT_POLARITY * motor_chassis[1].given_current * LR_WHEEL_NM_PER_COUNT;
+			motor_chassis[1].speed_rads = LR_WHEEL_RIGHT_POLARITY * motor_chassis[1].speed_rpm * LR_WHEEL_RAD_PER_RPM;
+			Calc_Motor_Angle(&motor_chassis[1], LR_WHEEL_RIGHT_POLARITY);
 			motor_chassis[1].last_angle=motor_chassis[1].angle;
 			detect_hook(CHASSIS_MOTOR2_TOE);
 			break;
 		}
-		case 0x001: //右后关节
+		/* DM feedback Master ID = 0x010 + CAN ID. Commands still use IDs 1..4. */
+		case 0x011: // right rear
+		case 0x012: // right front
+		case 0x013: // left front
+		case 0x014: // left rear
 		{
-			uint16_t Position_int=(int16_t)((uint16_t)rx_data[1]<<8|rx_data[2]);
-			uint16_t Speed_int=(int16_t)((uint16_t)rx_data[3]<<4|rx_data[4]>>4);
-			uint16_t Torque_int=(int16_t)((uint16_t)(rx_data[4] & 0x0F)<<8|rx_data[5]);
-			
-			Joint_motor[0].Status=(rx_data[0]>>4) & 0x0F;
-			Joint_motor[0].Position=DM_J8009_uint_to_float(Position_int,DM_J8009_PMIN,DM_J8009_PMAX,16);
-			Joint_motor[0].Speed=DM_J8009_uint_to_float(Speed_int,DM_J8009_VMIN,DM_J8009_VMAX,12);
-			Joint_motor[0].Torque=DM_J8009_uint_to_float(Torque_int,DM_J8009_TMIN,DM_J8009_TMAX,12);
-			detect_hook(CHASSIS_MOTOR3_TOE);
-			break;
-		}
-		case 0x002: //右前关节
-		{
-			uint16_t Position_int=(int16_t)((uint16_t)rx_data[1]<<8|rx_data[2]);
-			uint16_t Speed_int=(int16_t)((uint16_t)rx_data[3]<<4|rx_data[4]>>4);
-			uint16_t Torque_int=(int16_t)((uint16_t)(rx_data[4] & 0x0F)<<8|rx_data[5]);
-			
-			Joint_motor[1].Status=(rx_data[0]>>4) & 0x0F;
-			Joint_motor[1].Position=DM_J8009_uint_to_float(Position_int,DM_J8009_PMIN,DM_J8009_PMAX,16);
-			Joint_motor[1].Speed=DM_J8009_uint_to_float(Speed_int,DM_J8009_VMIN,DM_J8009_VMAX,12);
-			Joint_motor[1].Torque=DM_J8009_uint_to_float(Torque_int,DM_J8009_TMIN,DM_J8009_TMAX,12);
-			detect_hook(CHASSIS_MOTOR4_TOE);
-			break;
-		}
-		case 0x003: //左前关节
-		{
-			uint16_t Position_int=(int16_t)((uint16_t)rx_data[1]<<8|rx_data[2]);
-			uint16_t Speed_int=(int16_t)((uint16_t)rx_data[3]<<4|rx_data[4]>>4);
-			uint16_t Torque_int=(int16_t)((uint16_t)(rx_data[4] & 0x0F)<<8|rx_data[5]);
-			
-			Joint_motor[2].Status=(rx_data[0]>>4) & 0x0F;
-			Joint_motor[2].Position=DM_J8009_uint_to_float(Position_int,DM_J8009_PMIN,DM_J8009_PMAX,16);
-			Joint_motor[2].Speed=DM_J8009_uint_to_float(Speed_int,DM_J8009_VMIN,DM_J8009_VMAX,12);
-			Joint_motor[2].Torque=DM_J8009_uint_to_float(Torque_int,DM_J8009_TMIN,DM_J8009_TMAX,12);
-			detect_hook(CHASSIS_MOTOR5_TOE);
-			break;
-		}
-		case 0x004: //左后关节
-		{
-			uint16_t Position_int=(int16_t)((uint16_t)rx_data[1]<<8|rx_data[2]);
-			uint16_t Speed_int=(int16_t)((uint16_t)rx_data[3]<<4|rx_data[4]>>4);
-			uint16_t Torque_int=(int16_t)((uint16_t)(rx_data[4] & 0x0F)<<8|rx_data[5]);
-			
-			Joint_motor[3].Status=(rx_data[0]>>4) & 0x0F;
-			Joint_motor[3].Position=DM_J8009_uint_to_float(Position_int,DM_J8009_PMIN,DM_J8009_PMAX,16);
-			Joint_motor[3].Speed=DM_J8009_uint_to_float(Speed_int,DM_J8009_VMIN,DM_J8009_VMAX,12);
-			Joint_motor[3].Torque=DM_J8009_uint_to_float(Torque_int,DM_J8009_TMIN,DM_J8009_TMAX,12);
-			detect_hook(CHASSIS_MOTOR6_TOE);
+			static const uint8_t toe[] = {CHASSIS_MOTOR3_TOE, CHASSIS_MOTOR4_TOE,
+			                              CHASSIS_MOTOR5_TOE, CHASSIS_MOTOR6_TOE};
+			const unsigned index = rx_header.Identifier - 0x011U;
+			if (hfdcan != (index < 2U ? &hfdcan2 : &hfdcan1)) return;
+			if ((rx_data[0] & 0x0FU) != index + 1U) return;
+
+			Joint_Motor_t *joint = &Joint_motor[index];
+			const int position = (rx_data[1] << 8) | rx_data[2];
+			const int speed = (rx_data[3] << 4) | (rx_data[4] >> 4);
+			const int torque = ((rx_data[4] & 0x0F) << 8) | rx_data[5];
+			joint->Status = rx_data[0] >> 4;
+			joint->Position = DM_J8009_uint_to_float(position, DM_J8009_PMIN, DM_J8009_PMAX, 16);
+			joint->Speed = DM_J8009_uint_to_float(speed, DM_J8009_VMIN, DM_J8009_VMAX, 12);
+			joint->Torque = DM_J8009_uint_to_float(torque, DM_J8009_TMIN, DM_J8009_TMAX, 12);
+			detect_hook(toe[index]);
 			break;
 		}
 		case 0x081: //来自云台板的消息控制底盘
 		{
-			TwoBoardControlGimbal.vx_set=(((int8_t)rx_data[0])*0.1f);//8位范围是-128~127，所以将（实际值*10）作为协议，实现正负值和保留一位精度
-			TwoBoardControlGimbal.vy_set=(((int8_t)rx_data[1])*0.1f);
-			TwoBoardControlGimbal.roll_set=((int8_t)(rx_data[2])*0.01f);
-			TwoBoardControlGimbal.legL_mode=rx_data[3];
-			TwoBoardControlGimbal.mode=rx_data[4];
-			TwoBoardControlGimbal.relative_angle_yaw=(int32_t)((rx_data[5]<<24)|(rx_data[6]<<16)|(rx_data[7]<<8))*0.000001f;//将（实际值*1000000）作为协议，实现正负值和保留6位精度
-			detect_hook(DBUS_TOE);
+			if (hfdcan != &hfdcan3) return;
+			gimbal_can_input.vx_set=(((int8_t)rx_data[0])*0.1f);//8位范围是-128~127，所以将（实际值*10）作为协议，实现正负值和保留一位精度
+			gimbal_can_input.vy_set=(((int8_t)rx_data[1])*0.1f);
+			gimbal_can_input.roll_set=((int8_t)(rx_data[2])*0.01f);
+			gimbal_can_input.legL_mode=rx_data[3];
+			gimbal_can_input.mode=rx_data[4];
+			gimbal_can_input.relative_angle_yaw=(int32_t)(((uint32_t)rx_data[5]<<24)|((uint32_t)rx_data[6]<<16)|((uint32_t)rx_data[7]<<8))*0.000001f;//将（实际值*1000000）作为协议，实现正负值和保留6位精度
+			chassis_input_can_received();
 			break;
 		}
 		case 0x082: //来自云台板的消息控制底盘
 		{
-			TwoBoardControlGimbal.chassis_power_limit=rx_data[0]>>8|rx_data[1];
-			TwoBoardControlGimbal.buffer_energy_chassis=rx_data[2]>>8|rx_data[3];
-			TwoBoardControlGimbal.LeftLengthSet=(((int8_t)rx_data[4])*0.01f);
-			TwoBoardControlGimbal.LeftPhi0Set=(((int8_t)rx_data[5])*0.1f);
-			TwoBoardControlGimbal.RightLengthSet=(((int8_t)rx_data[6])*0.01f);
-			TwoBoardControlGimbal.RightPhi0Set=(((int8_t)rx_data[7])*0.1f);
-			detect_hook(DBUS_TOE);
+			if (hfdcan != &hfdcan3) return;
+			gimbal_can_input.chassis_power_limit=rx_data[0]>>8|rx_data[1];
+			gimbal_can_input.buffer_energy_chassis=rx_data[2]>>8|rx_data[3];
+			gimbal_can_input.LeftLengthSet=(((int8_t)rx_data[4])*0.01f);
+			gimbal_can_input.LeftPhi0Set=(((int8_t)rx_data[5])*0.1f);
+			gimbal_can_input.RightLengthSet=(((int8_t)rx_data[6])*0.01f);
+			gimbal_can_input.RightPhi0Set=(((int8_t)rx_data[7])*0.1f);
+			chassis_input_aux_received();
 			break;
 		}
 		case 0x051: //超级电容控制板消息
 		{
+			if (hfdcan != &hfdcan3) return;
 			SuperCap.errorCode=rx_data[0];
 			uint8_t power_bytes[4] = {rx_data[1], rx_data[2], rx_data[3], rx_data[4]};
       memcpy(&SuperCap.chassisPower, power_bytes, 4);//需要调用<string.h>
@@ -380,7 +360,7 @@ const Joint_Motor_t *get_joint_left_back_measure_point(void)
 }
 
 //计算轮毂电机旋转的角度
-void Calc_Motor_Angle(motor_measure_t *motor)
+void Calc_Motor_Angle(motor_measure_t *motor, int polarity)
 {
 
 	if (motor->ecd - motor->last_ecd > 4095.5)
@@ -392,7 +372,7 @@ void Calc_Motor_Angle(motor_measure_t *motor)
 		motor->round++;
 	}	
 
-	motor->angle = (float)(motor->round * ANGLE_T + motor->ecd)/ANGLE_T*3.1415926f*2/268*17;
+	motor->angle = polarity * (motor->round * 8192.0f + motor->ecd) * LR_WHEEL_RAD_PER_COUNT;
 }
 
 //关节电机1初始化

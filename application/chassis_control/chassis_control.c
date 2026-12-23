@@ -56,6 +56,10 @@ void chassis_control_capture(const chassis_move_t *m)
     s.dq[5] = m->Wheel_Right.chassis_motor_measure->speed_rads;
     s.vx_command = m->vx_set; s.wz_command = m->wz_set;
     s.height_command = m->L_set;
+    s.foot_xy[0] = m->Left_Leg.model_pose.wheel_x;
+    s.foot_xy[1] = m->Left_Leg.model_pose.wheel_y;
+    s.foot_xy[2] = m->Right_Leg.model_pose.wheel_x;
+    s.foot_xy[3] = m->Right_Leg.model_pose.wheel_y;
     s.left_model_valid = m->Left_Leg.model_valid;
     s.right_model_valid = m->Right_Leg.model_valid;
     s.sequence = ++state_sequence;
@@ -67,6 +71,7 @@ void chassis_control_publish(const chassis_move_t *m)
     chassis_output_snapshot_t o;
     memset(&o, 0, sizeof(o));
     o.tick = (uint32_t)xTaskGetTickCount(); o.mode = m->chassis_mode;
+    o.source = chassis_selected_source;
     o.owner = executed_owner;
     o.wheel_left = m->Wheel_Left.set_current; o.wheel_right = m->Wheel_Right.set_current;
     o.joint[0] = m->Joint_Right_Back.set_Tp; o.joint[1] = m->Joint_Right_Ahead.set_Tp;
