@@ -392,7 +392,8 @@ static void chassis_set_mode(void)
             chassis_move.Leg_State.kf_x = chassis_move.Leg_State.kf_dx = 0.0;
             BodyMotionEstimation.xhat_data[0] = BodyMotionEstimation.xhat_data[1] = 0.0f;
         }
-        if (previous == CHASSIS_INPUT_LOCAL || chassis_selected_source == CHASSIS_INPUT_LOCAL ||
+        if (previous == CHASSIS_INPUT_RL_SPIN || chassis_selected_source == CHASSIS_INPUT_RL_SPIN ||
+            previous == CHASSIS_INPUT_LOCAL || chassis_selected_source == CHASSIS_INPUT_LOCAL ||
             previous == CHASSIS_INPUT_CAN   || chassis_selected_source == CHASSIS_INPUT_CAN   ||
             chassis_selected_source == CHASSIS_INPUT_OFF) {
             chassis_rl_controller_reset();

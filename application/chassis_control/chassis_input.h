@@ -5,7 +5,7 @@
 
 typedef enum {
     CHASSIS_INPUT_OFF, CHASSIS_INPUT_LOCAL, CHASSIS_INPUT_HOLD, CHASSIS_INPUT_CAN,
-    CHASSIS_INPUT_HEIGHT
+    CHASSIS_INPUT_HEIGHT, CHASSIS_INPUT_RL_SPIN
 } chassis_input_source_t;
 
 typedef struct {
@@ -21,6 +21,7 @@ extern TwoBoardControlGimbal_t local_dr16_input, gimbal_can_input;
 extern chassis_input_source_t chassis_selected_source;
 extern float chassis_selected_height_m;
 extern float chassis_selected_rl_height_m;
+extern int8_t chassis_selected_spin_direction;
 float chassis_input_rl_height_m(void);
 uint32_t chassis_input_rl_jump_count(void);
 void chassis_input_local_received(const RC_ctrl_t *rc);

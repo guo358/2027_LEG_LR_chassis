@@ -3,8 +3,9 @@
 
 #include <stdint.h>
 #include "chassis_task.h"
+#include "chassis_rl_stance.h"
 
-/* 1 = route LOCAL (Left=MID, Right=UP) and supported CAN modes to RL control.
+/* 1 = route LOCAL (MID/UP), RL spin (UP/UP) and supported CAN modes to RL control.
  * 0 = retain legacy LQR control on those switches. */
 #ifndef CHASSIS_RL_CONTROL_ENABLE
 #define CHASSIS_RL_CONTROL_ENABLE 1
@@ -17,10 +18,10 @@
 #define RL_JOINT_MAX_RAD           0.55f
 #define RL_WHEEL_ACTION_SCALE      10.0f
 #define RL_WHEEL_MAX_VEL_RADS      150.0f
-#define RL_DEFAULT_HEIGHT_M        0.265f
+
 /* C2_800 ballistic jump parameters: standard 0.56 m (~0.498 s), high 0.64 m (~0.551 s), range [0.42, 0.72] m. */
 #define RL_JUMP_CROUCH_HEIGHT_M    0.20f
-#define RL_JUMP_CROUCH_DURATION_S  0.35f
+#define RL_JUMP_CROUCH_DURATION_S  0.18f
 #define RL_JUMP_PEAK_M             0.56f
 #define RL_JUMP_COOLDOWN_MS        1000U
 
@@ -39,11 +40,23 @@
 #define RL_JOINT_KP                60.0f
 #define RL_JOINT_KD                2.0f
 #define RL_JOINT_MAX_TORQUE_NM     40.0f
-#define RL_JOINT_SAFE_MIN_RAD      (-1.35f)
-#define RL_JOINT_SAFE_MAX_RAD      (1.35f)
+#define RL_JOINT_SAFE_MIN_RAD      (-1.50f)
+#define RL_JOINT_SAFE_MAX_RAD      (1.50f)
+
+/* Smooth pre-RL joint homing parameters (Scheme A: enter RL from any joint pose). */
+#define RL_RECOVER_KP                  15.0f
+#define RL_RECOVER_KD                  1.0f
+#define RL_RECOVER_MAX_TORQUE_NM       15.0f
+#define RL_RECOVER_SLEW_RAD_S          1.5f
+#define RL_RECOVER_RAMP_MS             200U
+#define RL_RECOVER_DONE_TOL_RAD        0.25f
+#define RL_RECOVER_DONE_VEL_RADS       1.0f
+#define RL_RECOVER_HOLD_MS             100U
 #define RL_WHEEL_KV                0.2f
 #define RL_WHEEL_MAX_TORQUE_NM     ((float)Maxout_3508)
 #define RL_RAMP_MS                 500U
+#define RL_SPIN_REVERSE_RAD_S      1.0f
+#define RL_SPIN_YAW_RAD_S          8.0f  /* policy +Z, counterclockwise from above */
 #define RL_ACTION_MAX_AGE_TICKS    60U
 #define RL_MAX_PITCH_RAD           0.45f
 #define RL_MAX_ROLL_RAD            0.45f
@@ -74,6 +87,7 @@ extern const uint8_t g_rl_snapshot_joint_idx[4];
 
 typedef enum {
     RL_PHASE_WAIT = 0,
+    RL_PHASE_RECOVER,
     RL_PHASE_ACTIVE,
     RL_PHASE_TRIP
 } rl_phase_t;
@@ -92,6 +106,7 @@ extern volatile chassis_rl_ctrl_telemetry_t g_chassis_rl_ctrl;
 
 rl_phase_t chassis_rl_controller_phase(void);
 void chassis_rl_controller_reset(void);
+float chassis_rl_spin_command(const chassis_move_t *move, int8_t direction);
 void chassis_rl_controller_step(chassis_move_t *move);
 
 #endif

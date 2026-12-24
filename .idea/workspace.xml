@@ -36,41 +36,13 @@
   <component name="ChangeListManager">
     <list default="true" id="0a29c237-9bcf-4a72-bee1-90ead9209112" name="更改" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Core/Inc/FreeRTOSConfig.h" beforeDir="false" afterPath="$PROJECT_DIR$/Core/Inc/FreeRTOSConfig.h" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Core/Src/freertos.c" beforeDir="false" afterPath="$PROJECT_DIR$/Core/Src/freertos.c" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Core/Src/main.c" beforeDir="false" afterPath="$PROJECT_DIR$/Core/Src/main.c" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Core/Src/tim.c" beforeDir="false" afterPath="$PROJECT_DIR$/Core/Src/tim.c" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/X-CUBE-AI/App/network_data_params.c" beforeDir="false" afterPath="$PROJECT_DIR$/X-CUBE-AI/App/network_data_params.c" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/algorithm/user_lib.c" beforeDir="false" afterPath="$PROJECT_DIR$/algorithm/user_lib.c" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/application/CAN_receive.c" beforeDir="false" afterPath="$PROJECT_DIR$/application/CAN_receive.c" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Task/chassis_task.c" beforeDir="false" afterPath="$PROJECT_DIR$/Task/chassis_task.c" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/application/chassis_behaviour.c" beforeDir="false" afterPath="$PROJECT_DIR$/application/chassis_behaviour.c" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/application/chassis_control/chassis_input.c" beforeDir="false" afterPath="$PROJECT_DIR$/application/chassis_control/chassis_input.c" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/application/chassis_control/chassis_input.h" beforeDir="false" afterPath="$PROJECT_DIR$/application/chassis_control/chassis_input.h" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/application/chassis_control/chassis_rl_controller.c" beforeDir="false" afterPath="$PROJECT_DIR$/application/chassis_control/chassis_rl_controller.c" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/application/chassis_control/chassis_rl_controller.h" beforeDir="false" afterPath="$PROJECT_DIR$/application/chassis_control/chassis_rl_controller.h" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/application/chassis_control/chassis_rl_shadow.c" beforeDir="false" afterPath="$PROJECT_DIR$/application/chassis_control/chassis_rl_shadow.c" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/application/chassis_control/chassis_rl_shadow.h" beforeDir="false" afterPath="$PROJECT_DIR$/application/chassis_control/chassis_rl_shadow.h" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/application/chassis_control/rl_reference_vectors.h" beforeDir="false" afterPath="$PROJECT_DIR$/application/chassis_control/rl_reference_vectors.h" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/application/remote_control.c" beforeDir="false" afterPath="$PROJECT_DIR$/application/remote_control.c" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/boards/bsp_delay.c" beforeDir="false" afterPath="$PROJECT_DIR$/boards/bsp_delay.c" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/modol/wheel_leg_ai_delivery/01_model/model_info.md" beforeDir="false" afterPath="$PROJECT_DIR$/modol/wheel_leg_ai_delivery/01_model/model_info.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/modol/wheel_leg_ai_delivery/01_model/policy.onnx" beforeDir="false" afterPath="$PROJECT_DIR$/modol/wheel_leg_ai_delivery/01_model/policy.onnx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/modol/wheel_leg_ai_delivery/01_model/reference_actor.torchscript.pt" beforeDir="false" afterPath="$PROJECT_DIR$/modol/wheel_leg_ai_delivery/01_model/reference_actor.torchscript.pt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/modol/wheel_leg_ai_delivery/02_interface/observation_contract.md" beforeDir="false" afterPath="$PROJECT_DIR$/modol/wheel_leg_ai_delivery/02_interface/observation_contract.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/modol/wheel_leg_ai_delivery/02_interface/preprocessing.json" beforeDir="false" afterPath="$PROJECT_DIR$/modol/wheel_leg_ai_delivery/02_interface/preprocessing.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/modol/wheel_leg_ai_delivery/03_validation/reference_outputs.npy" beforeDir="false" afterPath="$PROJECT_DIR$/modol/wheel_leg_ai_delivery/03_validation/reference_outputs.npy" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/modol/wheel_leg_ai_delivery/03_validation/test_cases.csv" beforeDir="false" afterPath="$PROJECT_DIR$/modol/wheel_leg_ai_delivery/03_validation/test_cases.csv" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/modol/wheel_leg_ai_delivery/03_validation/test_inputs.npy" beforeDir="false" afterPath="$PROJECT_DIR$/modol/wheel_leg_ai_delivery/03_validation/test_inputs.npy" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/modol/wheel_leg_ai_delivery/05_report/SHA256SUMS.txt" beforeDir="false" afterPath="$PROJECT_DIR$/modol/wheel_leg_ai_delivery/05_report/SHA256SUMS.txt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/modol/wheel_leg_ai_delivery/05_report/export_and_test_report.md" beforeDir="false" afterPath="$PROJECT_DIR$/modol/wheel_leg_ai_delivery/05_report/export_and_test_report.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/modol/wheel_leg_ai_delivery/05_report/export_metrics.json" beforeDir="false" afterPath="$PROJECT_DIR$/modol/wheel_leg_ai_delivery/05_report/export_metrics.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/modol/wheel_leg_ai_delivery/05_report/historical_original_gate.txt" beforeDir="false" afterPath="$PROJECT_DIR$/modol/wheel_leg_ai_delivery/05_report/historical_original_gate.txt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/modol/wheel_leg_ai_delivery/05_report/historical_strict_plus_gate.txt" beforeDir="false" afterPath="$PROJECT_DIR$/modol/wheel_leg_ai_delivery/05_report/historical_strict_plus_gate.txt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/modol/wheel_leg_ai_delivery/05_report/known_limitations.md" beforeDir="false" afterPath="$PROJECT_DIR$/modol/wheel_leg_ai_delivery/05_report/known_limitations.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/tests/chassis_control/run_foot_hold_regression.py" beforeDir="false" afterPath="$PROJECT_DIR$/tests/chassis_control/run_foot_hold_regression.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/tests/chassis_control/run_imu_axes_regression.py" beforeDir="false" afterPath="$PROJECT_DIR$/tests/chassis_control/run_imu_axes_regression.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/tests/remote_control/run_manual_regression.py" beforeDir="false" afterPath="$PROJECT_DIR$/tests/remote_control/run_manual_regression.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/user/Small_Stool_test/small_stool.c" beforeDir="false" afterPath="$PROJECT_DIR$/user/Small_Stool_test/small_stool.c" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tests/remote_control/run_authority_regression.py" beforeDir="false" afterPath="$PROJECT_DIR$/tests/remote_control/run_authority_regression.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/user/rtt/chassis_rtt.c" beforeDir="false" afterPath="$PROJECT_DIR$/user/rtt/chassis_rtt.c" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />

@@ -14,7 +14,7 @@ void detect_hook(int); int toe_is_error(int);
 """)
     (d / 'chassis_task.h').write_text("""
 typedef enum { CHASSIS_ZERO_FORCE, CHASSIS_FOLLOW_GIMBAL, CHASSIS_TOP,
-               CHASSIS_SELF_SAVING, CHASSIS_VMC_TEXT, CHASSIS_FOOT_HOLD, CHASSIS_HEIGHT_TEST } chassis_mode_e;
+               CHASSIS_SELF_SAVING, CHASSIS_VMC_TEXT, CHASSIS_FOOT_HOLD, CHASSIS_HEIGHT_TEST, CHASSIS_RL_CONTROL } chassis_mode_e;
 typedef int chassis_state_e, chassis_move_t;
 """)
     (d / 'INS_task.h').write_text('typedef int INS_data_t;')
@@ -49,7 +49,7 @@ static chassis_input_source_t packet_source;
 uint8_t chassis_control_get_output(chassis_output_snapshot_t *out) {
     *out = (chassis_output_snapshot_t){
         .sequence=1, .tick=now, .source=packet_source, .owner=CHASSIS_OWNER_BALANCE,
-        .mode=packet_source==CHASSIS_INPUT_HEIGHT ? CHASSIS_HEIGHT_TEST :
+        .mode=packet_source==CHASSIS_INPUT_RL_SPIN ? CHASSIS_RL_CONTROL :
               packet_source==CHASSIS_INPUT_HOLD ? CHASSIS_FOOT_HOLD : CHASSIS_FOLLOW_GIMBAL,
         .wheel_left=5, .wheel_right=6, .joint={1,2,3,4}
     };
@@ -99,37 +99,47 @@ int main(void) {
     rc.rc.s[RIGHT_SWITCH] = RC_SW_UP;
     chassis_input_local_received(&rc);
     chassis_input_select(&selected);
-    assert(chassis_selected_source == CHASSIS_INPUT_HEIGHT && selected.mode == 0);
-    assert(chassis_selected_height_m == 0.20f);
+    assert(chassis_selected_source == CHASSIS_INPUT_RL_SPIN && selected.mode == 0);
+    assert(chassis_selected_rl_height_m == 0.300f);
     check_send(CHASSIS_INPUT_LOCAL, 0);
-    check_send(CHASSIS_INPUT_HEIGHT, 4);
-    rc.rc.ch[1] = 660;
-    for (int i=0; i<25; ++i) { now+=20; chassis_input_local_received(&rc); }
-    chassis_input_select(&selected);
-    float raised = chassis_selected_height_m;
-    assert(raised > 0.22499f && raised < 0.22501f);
-    rc.rc.ch[1] = -30;
-    for (int i=0; i<100; ++i) { now+=14; chassis_input_local_received(&rc); }
-    chassis_input_select(&selected);
-    assert(chassis_selected_height_m == raised);
+    check_send(CHASSIS_INPUT_RL_SPIN, 6);
+    unsigned jump_count=chassis_input_rl_jump_count();
+    assert(chassis_selected_spin_direction==1);
+    rc.rc.ch[0]=330;
+    rc.rc.ch[1]=660;
+    now+=20; chassis_input_local_received(&rc); chassis_input_select(&selected);
+    assert(chassis_selected_spin_direction==-1);
+    float raised=chassis_selected_rl_height_m;
+    assert(raised>.3069f && raised<.3071f);
+    rc.rc.ch[0]=-329;
+    rc.rc.ch[1]=0;
+    now+=20; chassis_input_local_received(&rc); chassis_input_select(&selected);
+    assert(chassis_selected_spin_direction==-1 && chassis_selected_rl_height_m==raised);
+    rc.rc.ch[0]=-330;
+    now+=20; chassis_input_local_received(&rc); chassis_input_select(&selected);
+    assert(chassis_selected_spin_direction==1);
+    rc.rc.ch[0]=0;
     for (int dir=1; dir>=-1; dir-=2) {
         rc.rc.ch[1] = 660*dir;
         for (int i=0; i<200; ++i) { now+=14; chassis_input_local_received(&rc); }
         chassis_input_select(&selected);
-        assert(chassis_selected_height_m == (dir == 1 ? 0.25f : 0.15f));
+        assert(chassis_selected_rl_height_m == (dir==1 ? 0.37f : 0.20f));
+        assert(chassis_input_rl_jump_count()==jump_count);
     }
     now+=101;
-    check_send(CHASSIS_INPUT_HEIGHT, 0);
+    check_send(CHASSIS_INPUT_RL_SPIN, 0);
     rc.rc.ch[1] = 0;
     chassis_input_local_received(&rc);
     chassis_input_select(&selected);
-    assert(chassis_selected_height_m == 0.20f);
+    assert(chassis_selected_source == CHASSIS_INPUT_RL_SPIN);
+    assert(chassis_selected_rl_height_m==.300f && chassis_selected_spin_direction==1);
     rc.rc.s[LEFT_SWITCH] = RC_SW_MID;
     local_dr16_input.mode = 1;
     chassis_input_local_received(&rc);
     chassis_input_select(&selected);
     assert(chassis_selected_source == CHASSIS_INPUT_LOCAL && selected.mode == 1);
-    check_send(CHASSIS_INPUT_HEIGHT, 0);
+    assert(chassis_selected_rl_height_m == 0.300f);
+    check_send(CHASSIS_INPUT_RL_SPIN, 0);
     check_send(CHASSIS_INPUT_HOLD, 0);
     check_send(CHASSIS_INPUT_LOCAL, 6);
     now += 101;
@@ -178,4 +188,4 @@ int main(void) {
                         str(d/'test.c'), str(source/'chassis_input.c'), str(source/'chassis_motor_output.c'),
                         str(source/'chassis_output_gate.c'), '-o', str(exe)], check=True)
         subprocess.run([str(exe)], check=True)
-    print('PASS: height/rate/limits/center, independent DR16/CAN authority, timeouts, down, invalid frame, six CAN outputs and four wheel polarities')
+    print('PASS: RL spin source, height hold, direction latch and jump suppression, independent DR16/CAN authority, timeouts, down, invalid frame, six CAN outputs and four wheel polarities')

@@ -46,7 +46,8 @@ void chassis_behaviour_mode_set(chassis_move_t *chassis_move)
         chassis_move->vx_set = chassis_move->wz_set = 0.0f;
     }
 #if CHASSIS_RL_CONTROL_ENABLE
-    else if (chassis_selected_source == CHASSIS_INPUT_LOCAL ||
+    else if (chassis_selected_source == CHASSIS_INPUT_RL_SPIN ||
+             chassis_selected_source == CHASSIS_INPUT_LOCAL ||
              (chassis_selected_source == CHASSIS_INPUT_CAN &&
               (TwoBoardControlGimbal.mode == 1 || TwoBoardControlGimbal.mode == 2 ||
                TwoBoardControlGimbal.mode == 5 || TwoBoardControlGimbal.mode == 8))) {
@@ -134,7 +135,8 @@ void chassis_behaviour_control_set(chassis_move_t *chassis_move_rc_to_vector)
   else if(chassis_move_rc_to_vector->chassis_mode == CHASSIS_RL_CONTROL)
   {
 		float h = RL_DEFAULT_HEIGHT_M;
-		if (chassis_selected_source == CHASSIS_INPUT_LOCAL)
+		if (chassis_selected_source == CHASSIS_INPUT_LOCAL ||
+		    chassis_selected_source == CHASSIS_INPUT_RL_SPIN)
 		{
 			h = chassis_selected_rl_height_m;
 		}
@@ -146,6 +148,11 @@ void chassis_behaviour_control_set(chassis_move_t *chassis_move_rc_to_vector)
 		chassis_move_rc_to_vector->L_set = h;
 		chassis_move_rc_to_vector->Left_Leg.leg_L_set = h;
 		chassis_move_rc_to_vector->Right_Leg.leg_L_set = h;
+		if (chassis_selected_source == CHASSIS_INPUT_RL_SPIN) {
+			chassis_move_rc_to_vector->vx_set = 0.0f;
+			chassis_move_rc_to_vector->wz_set = chassis_rl_spin_command(chassis_move_rc_to_vector, chassis_selected_spin_direction);
+			return;
+		}
 		chassis_move_rc_to_vector->vx_set = limit_symmetric(TwoBoardControlGimbal.vx_set, 2.5f);
 		chassis_move_rc_to_vector->wz_set = (chassis_selected_source == CHASSIS_INPUT_LOCAL)
 			? limit_symmetric(TwoBoardControlGimbal.relative_angle_yaw, 2.0f) : 0.0f;

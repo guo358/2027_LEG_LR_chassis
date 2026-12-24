@@ -1,32 +1,33 @@
 #include "chassis_input.h"
+#include "chassis_rl_stance.h"
 #include "detect_task.h"
 #include "FreeRTOS.h"
 #include "task.h"
 
 #define COMMAND_TIMEOUT_MS 100U
 #define HEIGHT_HOME_M 0.20f
-#define HEIGHT_MIN_M  0.15f
-#define HEIGHT_MAX_M  0.25f
-#define HEIGHT_SPEED_M_S 0.05f
 #define HEIGHT_DEADBAND 30
 #define HEIGHT_MAX_FRAME_MS 30U
-#define RL_HEIGHT_HOME_M 0.265f
+
 #define RL_HEIGHT_MIN_M  0.20f
 #define RL_HEIGHT_MAX_M  0.37f
 #define RL_HEIGHT_SPEED_M_S 0.35f
+/* CH0 right is positive. Policy positive yaw turns left. */
+#define SPIN_DIRECTION_THRESHOLD 330
+static volatile int8_t spin_direction = 1;
+int8_t chassis_selected_spin_direction = 1;
 #define RL_JUMP_ARM_THRESH  100
 #define RL_JUMP_FULL_THRESH 600
 #define RL_JUMP_FLICK_MAX_MS 250U
-static volatile float height_m = HEIGHT_HOME_M;
-static volatile float rl_height_m = RL_HEIGHT_HOME_M;
+static volatile float rl_height_m = RL_DEFAULT_HEIGHT_M;
 static volatile uint32_t rl_jump_count;
 static volatile uint8_t rl_jump_armed;
 static volatile uint8_t rl_jump_pushing;
 static volatile uint32_t rl_jump_push_ms;
-static volatile float rl_height_before_push = RL_HEIGHT_HOME_M;
+static volatile float rl_height_before_push = RL_DEFAULT_HEIGHT_M;
 static volatile int16_t right_y;
 float chassis_selected_height_m;
-float chassis_selected_rl_height_m = RL_HEIGHT_HOME_M;
+float chassis_selected_rl_height_m = RL_DEFAULT_HEIGHT_M;
 TwoBoardControlGimbal_t local_dr16_input, gimbal_can_input;
 chassis_input_source_t chassis_selected_source;
 static volatile uint32_t last_local_ms, last_can_ms, last_aux_ms;
@@ -35,8 +36,8 @@ static volatile uint32_t frames;
 
 void chassis_input_local_received(const RC_ctrl_t *rc)
 {
-    uint8_t was_height = local_valid && left_switch == RC_SW_UP && selector == RC_SW_UP;
-    uint8_t was_local = local_valid && left_switch == RC_SW_MID && selector == RC_SW_UP;
+    const uint8_t previous_left = left_switch;
+    const uint8_t was_right_up = local_valid && selector == RC_SW_UP;
     local_valid = 0U;
     for (unsigned i = 0; i < 4; ++i) {
         if (rc->rc.ch[i] < -660 || rc->rc.ch[i] > 660) return;
@@ -48,21 +49,16 @@ void chassis_input_local_received(const RC_ctrl_t *rc)
     selector = rc->rc.s[RIGHT_SWITCH];
     left_switch = rc->rc.s[LEFT_SWITCH];
     right_y = rc->rc.ch[1];
-    /* Integrate only on new DR16 frames, never extrapolate during signal loss.
-     * Re-enter at 20 cm. Ignore missed intervals instead of catching up. */
-    if (!was_height || left_switch != RC_SW_UP || selector != RC_SW_UP ||
-        dt > COMMAND_TIMEOUT_MS) {
-        height_m = HEIGHT_HOME_M;
-    } else if (dt <= HEIGHT_MAX_FRAME_MS) {
-        int stick = right_y;
-        int value = stick > HEIGHT_DEADBAND ? stick - HEIGHT_DEADBAND :
-                    stick < -HEIGHT_DEADBAND ? stick + HEIGHT_DEADBAND : 0;
-        float h = height_m + value * (HEIGHT_SPEED_M_S / (660 - HEIGHT_DEADBAND)) * (0.001f * dt);
-        height_m = h < HEIGHT_MIN_M ? HEIGHT_MIN_M : h > HEIGHT_MAX_M ? HEIGHT_MAX_M : h;
+    const uint8_t spin = selector == RC_SW_UP && left_switch == RC_SW_UP;
+    const uint8_t local = selector == RC_SW_UP && left_switch == RC_SW_MID;
+    const uint8_t entering = !was_right_up || previous_left != left_switch || dt > COMMAND_TIMEOUT_MS;
+    if (!spin || entering) spin_direction = 1;
+    if (spin) {
+        if (rc->rc.ch[0] >= SPIN_DIRECTION_THRESHOLD) spin_direction = -1;
+        else if (rc->rc.ch[0] <= -SPIN_DIRECTION_THRESHOLD) spin_direction = 1;
     }
-    if (!was_local || left_switch != RC_SW_MID || selector != RC_SW_UP ||
-        dt > COMMAND_TIMEOUT_MS) {
-        rl_height_m = RL_HEIGHT_HOME_M;
+    if (entering || (!local && !spin)) {
+        rl_height_m = RL_DEFAULT_HEIGHT_M;
         rl_jump_armed = (right_y <= RL_JUMP_ARM_THRESH);
         rl_jump_pushing = 0U;
     } else if (dt <= HEIGHT_MAX_FRAME_MS) {
@@ -72,7 +68,10 @@ void chassis_input_local_received(const RC_ctrl_t *rc)
         float prev_h = rl_height_m;
         float h = prev_h + value * (RL_HEIGHT_SPEED_M_S / (660 - HEIGHT_DEADBAND)) * (0.001f * dt);
         rl_height_m = h < RL_HEIGHT_MIN_M ? RL_HEIGHT_MIN_M : h > RL_HEIGHT_MAX_M ? RL_HEIGHT_MAX_M : h;
-        if (stick <= RL_JUMP_ARM_THRESH) {
+        if (spin) {
+            /* A fast height change in spin mode must never request a jump. */
+            rl_jump_armed = rl_jump_pushing = 0U;
+        } else if (stick <= RL_JUMP_ARM_THRESH) {
             rl_jump_armed = 1U;
             rl_jump_pushing = 0U;
         } else if (rl_jump_armed) {
@@ -125,7 +124,7 @@ static chassis_input_source_t select_source(uint32_t now)
 {
     if (!local_online(now) || !local_dr16_input.mode) return CHASSIS_INPUT_OFF;
     if (selector == RC_SW_UP)
-        return left_switch == RC_SW_UP ? CHASSIS_INPUT_HEIGHT : CHASSIS_INPUT_LOCAL;
+        return left_switch == RC_SW_UP ? CHASSIS_INPUT_RL_SPIN : CHASSIS_INPUT_LOCAL;
     if (selector == RC_SW_MID) return CHASSIS_INPUT_HOLD;
     if (selector != RC_SW_DOWN || !can_online(now)) return CHASSIS_INPUT_OFF;
     switch (gimbal_can_input.mode) {
@@ -144,7 +143,7 @@ void chassis_input_status(chassis_input_status_t *out)
     *out = (chassis_input_status_t){
         .ms = now, .frames = frames, .age_ms = now - last_local_ms,
         .left = left_switch, .right = selector, .online = local_online(now),
-        .right_y = right_y, .height_m = height_m,
+        .right_y = right_y, .height_m = HEIGHT_HOME_M,
         .can_online = can_online(now), .source = select_source(now)
     };
     taskEXIT_CRITICAL();
@@ -178,8 +177,11 @@ void chassis_input_select(TwoBoardControlGimbal_t *out)
 {
     taskENTER_CRITICAL();
     chassis_selected_source = select_source(HAL_GetTick());
-    chassis_selected_height_m = chassis_selected_source == CHASSIS_INPUT_HEIGHT ? height_m : HEIGHT_HOME_M;
-    chassis_selected_rl_height_m = chassis_selected_source == CHASSIS_INPUT_LOCAL ? rl_height_m : RL_HEIGHT_HOME_M;
+    chassis_selected_height_m = HEIGHT_HOME_M;
+    chassis_selected_rl_height_m = (chassis_selected_source == CHASSIS_INPUT_LOCAL ||
+                                    chassis_selected_source == CHASSIS_INPUT_RL_SPIN)
+                                    ? rl_height_m : RL_DEFAULT_HEIGHT_M;
+    chassis_selected_spin_direction = spin_direction;
     switch (chassis_selected_source) {
     case CHASSIS_INPUT_CAN: *out = gimbal_can_input; break;
     case CHASSIS_INPUT_LOCAL:
