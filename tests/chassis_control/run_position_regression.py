@@ -3,7 +3,7 @@ import re,subprocess,tempfile
 root=Path(__file__).resolve().parents[2]
 old=(root/'tests/reference/chassis_position_legacy.inc').read_text(encoding='utf8')
 src=(root/'Task/chassis_task.c').read_text(encoding='utf8')
-names=['chassis_clear_leg_outputs','chassis_leg_inverse_to_joint','chassis_prepare_leg_position_control','chassis_stay_FAILING','chassis_stay_CLIMB_THE_STAIRS']
+names=['chassis_clear_leg_outputs','chassis_leg_inverse_to_joint','chassis_prepare_leg_position_control','chassis_recovery_joint_control','chassis_stay_FAILING','chassis_stay_CLIMB_THE_STAIRS']
 def function(src,name):
  m=re.search(r'static\s+(?:void|uint8_t)\s+'+re.escape(name)+r'\([^;]*?\)\s*\{',src,re.S)
  if not m:raise ValueError(name)
@@ -33,8 +33,9 @@ shim=r'''
 #define FALLING_TO_STANDING 1
 typedef struct{float Speed;} feedback_t;
 typedef struct{float set_Tp;gimbal_PID_t JointAngle;pid_type_def JointSpeed;feedback_t *chassis_motor_measure;} joint_t;
+typedef joint_t joint_motor_t;
 typedef struct{int16_t set_current;float Tp;} wheel_t;
-typedef struct{rm26_leg_model_t model;uint8_t inverse_valid;double hip_q1,hip_q2,hip_d_q1,hip_d_q2,leg_L,leg_phi0;float leg_L_set,leg_phi0_set,hip_q1_set,hip_q2_set;} Leg_state_t;
+typedef struct{rm26_leg_model_t model;uint8_t inverse_valid;rm26_leg_status_e inverse_status;double hip_q1,hip_q2,hip_d_q1,hip_d_q2,leg_L,leg_phi0;float leg_L_set,leg_phi0_set,hip_q1_set,hip_q2_set;} Leg_state_t;
 typedef struct{wheel_t Wheel_Left,Wheel_Right;joint_t Joint_Left_Ahead,Joint_Left_Back,Joint_Right_Ahead,Joint_Right_Back;Leg_state_t Left_Leg,Right_Leg;struct{double left_theta,right_theta;} Leg_State;int chassis_climb_stage,chassis_state;uint16_t ChassisClimbFallDownTime;} chassis_move_t;
 typedef struct{uint8_t legL_mode;} gimbal_t;
 chassis_move_t chassis_move,new_move;gimbal_t TwoBoardControlGimbal;

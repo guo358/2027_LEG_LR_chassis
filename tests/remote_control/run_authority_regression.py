@@ -90,7 +90,8 @@ int main(void) {
     chassis_input_local_received(&rc);
     chassis_input_select(&selected);
     assert(chassis_selected_height_m == 0.20f && selected.mode == 0 && selected.vx_set == 0);
-    check_send(CHASSIS_INPUT_HOLD, 6);
+    assert(chassis_input_current() == CHASSIS_INPUT_OFF);
+    check_send(CHASSIS_INPUT_HOLD, 0);
     rc.rc.s[LEFT_SWITCH] = RC_SW_UP;
     local_dr16_input.mode = 2;
     rc.rc.ch[1] = 0;
@@ -110,11 +111,20 @@ int main(void) {
     now+=20; chassis_input_local_received(&rc); chassis_input_select(&selected);
     assert(chassis_selected_spin_direction==-1);
     float raised=chassis_selected_rl_height_m;
-    assert(raised>.3069f && raised<.3071f);
+    assert(raised>.3199f && raised<.3201f);
     rc.rc.ch[0]=-329;
     rc.rc.ch[1]=0;
     now+=20; chassis_input_local_received(&rc); chassis_input_select(&selected);
     assert(chassis_selected_spin_direction==-1 && chassis_selected_rl_height_m==raised);
+    for (int x=-30; x<=30; ++x) {
+        rc.rc.ch[1]=x;
+        now+=14; chassis_input_local_received(&rc); chassis_input_select(&selected);
+        assert(chassis_selected_rl_height_m == raised);
+    }
+    rc.rc.ch[1]=-660;
+    now+=20; chassis_input_local_received(&rc); chassis_input_select(&selected);
+    assert(chassis_selected_rl_height_m>.2999f && chassis_selected_rl_height_m<.3001f);
+    rc.rc.ch[1]=0;
     rc.rc.ch[0]=-330;
     now+=20; chassis_input_local_received(&rc); chassis_input_select(&selected);
     assert(chassis_selected_spin_direction==1);
@@ -142,6 +152,18 @@ int main(void) {
     check_send(CHASSIS_INPUT_RL_SPIN, 0);
     check_send(CHASSIS_INPUT_HOLD, 0);
     check_send(CHASSIS_INPUT_LOCAL, 6);
+    for (int x=-30; x<=30; ++x) {
+        rc.rc.ch[1]=x;
+        now+=14; chassis_input_local_received(&rc); chassis_input_select(&selected);
+        assert(chassis_selected_rl_height_m == .300f);
+    }
+    rc.rc.ch[1]=-660;
+    now+=20; chassis_input_local_received(&rc); chassis_input_select(&selected);
+    assert(chassis_selected_rl_height_m>.2799f && chassis_selected_rl_height_m<.2801f);
+    chassis_input_rl_height_reset();
+    chassis_input_select(&selected);
+    assert(chassis_input_rl_height_m()==0.300f && chassis_selected_rl_height_m==0.300f);
+    rc.rc.ch[1]=0;
     now += 101;
     check_send(CHASSIS_INPUT_LOCAL, 0);
     chassis_input_local_received(&rc);

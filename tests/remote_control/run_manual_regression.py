@@ -9,15 +9,7 @@ PREFIX = r'''
 #include <stddef.h>
 #include <assert.h>
 #include <math.h>
-#define RC_CH_VALUE_OFFSET ((uint16_t)1024)
-#define RC_DEADBAND 10
-#define LEFT_SWITCH 1
-#define RC_SW_UP 1
-#define RC_SW_MID 3
-#define RC_SW_DOWN 2
-typedef struct { struct { int16_t ch[5]; char s[2]; } rc;
-                 struct { int16_t x,y,z; uint8_t press_l,press_r; } mouse;
-                 uint16_t key; } RC_ctrl_t;
+#include "remote_control.h"
 struct { float vx_set,relative_angle_yaw,roll_set; int legL_mode,mode; } TwoBoardControlGimbal;
 '''
 TEST = r'''
@@ -46,6 +38,19 @@ int main(void) {
         assert(fabsf(TwoBoardControlGimbal.relative_angle_yaw-3.0f)<0.0001f);
         assert(fabsf(TwoBoardControlGimbal.roll_set-0.3f)<0.0001f);
     }
+#ifdef LR_TEST
+    assert(RC_DEADBAND == 30);
+    for (int x=-660; x<=660; ++x) {
+        unsigned raw = 1024+x;
+        encode(b,raw,raw,raw,raw,3,1,0);
+        sbus_to_rc(b,&rc);
+        for (int i=0; i<4; ++i) assert(rc.rc.ch[i] == x);
+        float cmd = x>30 ? (x-30)/630.f : x<-30 ? (x+30)/630.f : 0.f;
+        assert(fabsf(TwoBoardControlGimbal.vx_set-4.15f*cmd)<1e-6f);
+        assert(fabsf(TwoBoardControlGimbal.relative_angle_yaw+3.f*cmd)<1e-6f);
+        assert(fabsf(TwoBoardControlGimbal.roll_set-0.3f*cmd)<1e-6f);
+    }
+#endif
     return 0;
 }
 '''
@@ -57,17 +62,21 @@ for name in ("LEG_chassis_LR", "LEG_chassis_VMC"):
     for key, bit in {"W": 0, "S": 1, "A": 2, "D": 3,
                      "Q": 4, "E": 5, "SHIFT": 6, "CTRL": 7}.items():
         assert f"#define KEY_PRESSED_OFFSET_{key} ((uint16_t)1 << {bit})" in header
-    macro_start = source.index("#define rc_deadband_limit")
-    macro_end = source.index("\n\n", macro_start)
+    helpers = ""
+    if name == "LEG_chassis_VMC":
+        macro_start = source.index("#define rc_deadband_limit")
+        helpers = source[macro_start:source.index("\n\n", macro_start)]
     function_start = source.rindex("static void sbus_to_rc(")
     function = source[function_start:]
     with tempfile.TemporaryDirectory() as td:
+        (Path(td)/"bsp_rc.h").touch()
+        (Path(td)/"main.h").touch()
         test_c = Path(td) / "test.c"
         exe = Path(td) / "test.exe"
-        prefix = PREFIX + (f"\n#define EXPECTED_VX {'2.5f' if name == 'LEG_chassis_LR' else '2.0f'}\n")
-        prefix += ("\n#define local_dr16_input TwoBoardControlGimbal\n" if name == "LEG_chassis_LR" else "")
-        test_c.write_text(prefix + source[macro_start:macro_end] + "\n" + function + TEST,
+        prefix = PREFIX + (f"\n#define EXPECTED_VX {'4.15f' if name == 'LEG_chassis_LR' else '2.0f'}\n")
+        prefix += ("\n#define LR_TEST 1\n#define local_dr16_input TwoBoardControlGimbal\n" if name == "LEG_chassis_LR" else "")
+        test_c.write_text(prefix + helpers + "\n" + function + TEST,
                           encoding="latin1")
-        subprocess.run(["gcc", "-std=c11", "-Wall", "-Werror", str(test_c), "-o", str(exe)], check=True)
+        subprocess.run(["gcc", "-std=c11", "-Wall", "-Werror", "-I", td, "-I", str(path), str(test_c), "-o", str(exe)], check=True)
         subprocess.run([str(exe)], check=True)
     print(f"{name}: DR16 decoder and key definitions passed")

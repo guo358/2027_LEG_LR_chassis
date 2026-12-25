@@ -130,6 +130,8 @@ typedef struct
   rm26_leg_pose_t model_pose;  // 模型位姿(输入/输出角度)
   uint8_t model_valid;         // 模型解算有效标志
   uint8_t inverse_valid;       // 逆解有效标志
+  rm26_leg_status_e model_status;   // 最近一次正解状态，供起立调试
+  rm26_leg_status_e inverse_status; // 最近一次逆解状态，供起立调试
 	
   double K[12];   // LQR 增益矩阵(按腿长调度)
   double Tp;      // 腿部目标力矩
@@ -176,12 +178,14 @@ typedef enum
 {
   FALLING_DOWN = 0,   		//底盘处于倒地状态
   FALLING_TO_STANDING,		//底盘处于可起立状态
+  FALLING_TO_ONE_STANDING = FALLING_TO_STANDING,
   STANDING,								//底盘处于正常站立状态
   ZERO_FORCE,							//底盘无力死亡
 
   PID_CONTROL_LEG_AND_WHEEL,//底盘腿部PID控制，轮毂LQR控制，用于前期调试用
 	CLIMB_THE_STAIRS,					//底盘蹭台阶时转腿
     FOOT_HOLD,                 // 0x031 byte 4: foot position control
+    FALLING_TO_TWO_STANDING,   // 起立第二阶段，保留既有状态数值
 } chassis_state_e;
 
 typedef enum

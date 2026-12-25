@@ -6,12 +6,11 @@
 
 #define COMMAND_TIMEOUT_MS 100U
 #define HEIGHT_HOME_M 0.20f
-#define HEIGHT_DEADBAND 30
 #define HEIGHT_MAX_FRAME_MS 30U
 
 #define RL_HEIGHT_MIN_M  0.20f
 #define RL_HEIGHT_MAX_M  0.37f
-#define RL_HEIGHT_SPEED_M_S 0.35f
+#define RL_HEIGHT_SPEED_M_S 1.0f  /* LOCAL and RL spin height command rate */
 /* CH0 right is positive. Policy positive yaw turns left. */
 #define SPIN_DIRECTION_THRESHOLD 330
 static volatile int8_t spin_direction = 1;
@@ -63,10 +62,8 @@ void chassis_input_local_received(const RC_ctrl_t *rc)
         rl_jump_pushing = 0U;
     } else if (dt <= HEIGHT_MAX_FRAME_MS) {
         int stick = right_y;
-        int value = stick > HEIGHT_DEADBAND ? stick - HEIGHT_DEADBAND :
-                    stick < -HEIGHT_DEADBAND ? stick + HEIGHT_DEADBAND : 0;
         float prev_h = rl_height_m;
-        float h = prev_h + value * (RL_HEIGHT_SPEED_M_S / (660 - HEIGHT_DEADBAND)) * (0.001f * dt);
+        float h = prev_h + rc_stick_command(stick) * RL_HEIGHT_SPEED_M_S * (0.001f * dt);
         rl_height_m = h < RL_HEIGHT_MIN_M ? RL_HEIGHT_MIN_M : h > RL_HEIGHT_MAX_M ? RL_HEIGHT_MAX_M : h;
         if (spin) {
             /* A fast height change in spin mode must never request a jump. */
@@ -75,7 +72,7 @@ void chassis_input_local_received(const RC_ctrl_t *rc)
             rl_jump_armed = 1U;
             rl_jump_pushing = 0U;
         } else if (rl_jump_armed) {
-            if (!rl_jump_pushing && stick > HEIGHT_DEADBAND) {
+            if (!rl_jump_pushing && stick > RC_DEADBAND) {
                 rl_jump_pushing = 1U;
                 rl_jump_push_ms = now;
                 rl_height_before_push = prev_h;
@@ -125,7 +122,9 @@ static chassis_input_source_t select_source(uint32_t now)
     if (!local_online(now) || !local_dr16_input.mode) return CHASSIS_INPUT_OFF;
     if (selector == RC_SW_UP)
         return left_switch == RC_SW_UP ? CHASSIS_INPUT_RL_SPIN : CHASSIS_INPUT_LOCAL;
-    if (selector == RC_SW_MID) return CHASSIS_INPUT_HOLD;
+    /* Right MID: left UP is BAL200; left MID reserves a zero-force test mode. */
+    if (selector == RC_SW_MID)
+        return left_switch == RC_SW_UP ? CHASSIS_INPUT_HOLD : CHASSIS_INPUT_OFF;
     if (selector != RC_SW_DOWN || !can_online(now)) return CHASSIS_INPUT_OFF;
     switch (gimbal_can_input.mode) {
     case 6:
@@ -163,6 +162,14 @@ float chassis_input_rl_height_m(void)
     float h = rl_height_m;
     taskEXIT_CRITICAL();
     return h;
+}
+
+void chassis_input_rl_height_reset(void)
+{
+    taskENTER_CRITICAL();
+    rl_height_m = RL_DEFAULT_HEIGHT_M;
+    rl_height_before_push = RL_DEFAULT_HEIGHT_M;
+    taskEXIT_CRITICAL();
 }
 
 uint32_t chassis_input_rl_jump_count(void)

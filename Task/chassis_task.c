@@ -23,6 +23,7 @@
 #include "ClimbKNN.h"
 
 chassis_move_t chassis_move;//底盘运动数据
+static uint8_t recovery_rl_handoff;
 extern TwoBoardControlGimbal_t TwoBoardControlGimbal;
 
 static void chassis_init(void);
@@ -284,6 +285,8 @@ static void chassis_feedback_update(void)
 		(uint8_t)(left_model_status == RM26_LEG_OK);
 	chassis_move.Right_Leg.model_valid =
 		(uint8_t)(right_model_status == RM26_LEG_OK);
+	chassis_move.Left_Leg.model_status = left_model_status;
+	chassis_move.Right_Leg.model_status = right_model_status;
 	if (chassis_move.Left_Leg.model_valid) {
 		chassis_move.Left_Leg.leg_L = chassis_move.Left_Leg.model_pose.length;
 		chassis_move.Left_Leg.leg_phi0 = chassis_move.Left_Leg.model_pose.theta;
@@ -385,8 +388,10 @@ static void chassis_feedback_update(void)
 static void chassis_set_mode(void)
 {
     chassis_input_source_t previous = chassis_selected_source;
+    chassis_mode_e previous_mode = chassis_move.chassis_mode;
     chassis_input_select(&TwoBoardControlGimbal);
     if (previous != chassis_selected_source) {
+        recovery_rl_handoff = 0U;
         if (previous == CHASSIS_INPUT_HOLD || chassis_selected_source == CHASSIS_INPUT_HOLD) {
             small_stool_reset();
             chassis_move.Leg_State.kf_x = chassis_move.Leg_State.kf_dx = 0.0;
@@ -417,11 +422,30 @@ static void chassis_set_mode(void)
         }
     }
     chassis_behaviour_mode_set(&chassis_move);
+#if CHASSIS_RL_CONTROL_ENABLE
+    /* Preserve the existing zero-force -> local and CAN 7/9 recovery entries. */
+    uint8_t can_recover = chassis_selected_source == CHASSIS_INPUT_CAN &&
+        (TwoBoardControlGimbal.mode == 7 || TwoBoardControlGimbal.mode == 9);
+    if (!can_recover) recovery_rl_handoff = 0U;
+    if (previous_mode == CHASSIS_ZERO_FORCE &&
+        (chassis_selected_source == CHASSIS_INPUT_LOCAL || can_recover)) {
+        recovery_rl_handoff = can_recover;
+        chassis_rl_request_righting();
+    }
+    if (recovery_rl_handoff) chassis_move.chassis_mode = CHASSIS_RL_CONTROL;
+#endif
 }
 
 static void chassis_set_contorl(void)
 {
   chassis_behaviour_control_set(&chassis_move);
+  if (chassis_move.chassis_mode == CHASSIS_RL_CONTROL &&
+      chassis_rl_controller_phase() == RL_PHASE_RIGHTING) {
+      chassis_move.vx_set = chassis_move.wz_set = 0.f;
+      chassis_move.L_set = RL_DEFAULT_HEIGHT_M;
+      chassis_move.Left_Leg.leg_L_set = chassis_move.Right_Leg.leg_L_set = RL_DEFAULT_HEIGHT_M;
+      chassis_move.JumpFlag = chassis_move.ClimbTheStairsFlag = 0;
+  }
 }
 
 static void chassis_clear_leg_outputs(void)
@@ -451,6 +475,7 @@ static uint8_t chassis_leg_inverse_to_joint(Leg_state_t *leg)
 		(float)(leg == &chassis_move.Left_Leg ? leg->hip_q2 : leg->hip_q1),
 		&q1_set,
 		&q2_set);
+	leg->inverse_status = status;
 	if (status != RM26_LEG_OK) {
 		leg->hip_q1_set = (float)leg->hip_q1;
 		leg->hip_q2_set = (float)leg->hip_q2;
@@ -498,8 +523,11 @@ static void chassis_control_loop(void)
     }
     if (chassis_move.chassis_mode == CHASSIS_RL_CONTROL) {
         chassis_clear_leg_outputs();
-        if (chassis_move.last_chassis_mode == CHASSIS_RL_CONTROL)
+        if (chassis_move.last_chassis_mode == CHASSIS_RL_CONTROL ||
+            chassis_rl_controller_phase() == RL_PHASE_RIGHTING)
             chassis_rl_controller_step(&chassis_move);
+        else
+            chassis_rl_controller_reset();
         return;
     }
 	if (!chassis_move.Left_Leg.model_valid || !chassis_move.Right_Leg.model_valid) {
@@ -639,8 +667,8 @@ static void chassis_control_loop(void)
 				if(1)//(fabs(TwoBoardControlGimbal.relative_angle_yaw)<0.2f||fabs(TwoBoardControlGimbal.relative_angle_yaw)>2.9f)
 				{
 						//自救时腿伸长
-						chassis_move.Right_Leg.leg_L_set=0.35f;
-						chassis_move.Left_Leg.leg_L_set=0.35f;
+						chassis_move.Right_Leg.leg_L_set=0.30f;
+						chassis_move.Left_Leg.leg_L_set=0.30f;
 						//通过设置phi角实现旋转腿，每次set越大转的越快
 						chassis_move.Left_Leg.leg_phi0_set=chassis_move.Left_Leg.leg_phi0-0.3f;
 						chassis_move.Right_Leg.leg_phi0_set=chassis_move.Right_Leg.leg_phi0-0.3f;
@@ -684,7 +712,7 @@ static void chassis_control_loop(void)
 					}
 				break;
 			}
-			case FALLING_TO_STANDING:
+			case FALLING_TO_ONE_STANDING:
 			{		
 				chassis_move.Left_Leg.leg_L_set=0.12;
 				chassis_move.Right_Leg.leg_L_set=0.12;
@@ -694,12 +722,28 @@ static void chassis_control_loop(void)
 				chassis_control_set_owner(CHASSIS_OWNER_POSITION);
 				chassis_stay_FAILING();
 				
-				//先变成小板凳再进入LQR
-				if((fabs(chassis_move.Left_Leg.leg_phi0_set-chassis_move.Left_Leg.leg_phi0)<0.1f)&&(fabs(chassis_move.Right_Leg.leg_phi0_set-chassis_move.Right_Leg.leg_phi0)<0.1f))
+				// 第一阶段完成后，切换到左右腿各自的第二阶段目标。
+				if((fabs(chassis_move.Left_Leg.leg_phi0_set-chassis_move.Left_Leg.leg_phi0)<1.1f)&&
+				   (fabs(chassis_move.Right_Leg.leg_phi0_set-chassis_move.Right_Leg.leg_phi0)<1.1f))
 				{
-					chassis_move.chassis_state=STANDING;
-					chassis_move.ClimbTheStairsFlag=0;
-					chassis_move.skip_ClimbTheStairsFlag=0;
+					chassis_move.chassis_state=FALLING_TO_TWO_STANDING;
+				}
+				break;
+			}
+			case FALLING_TO_TWO_STANDING:
+			{
+				chassis_move.Left_Leg.leg_L_set = 0.12f;
+				chassis_move.Right_Leg.leg_L_set = 0.12f;
+				chassis_move.L_set = 0.12f;
+				chassis_move.Left_Leg.leg_phi0_set = -0.78f;
+				chassis_move.Right_Leg.leg_phi0_set = 0.78f;
+				chassis_control_set_owner(CHASSIS_OWNER_POSITION);
+				chassis_stay_FAILING();
+				if (fabs(chassis_move.Left_Leg.leg_phi0_set - chassis_move.Left_Leg.leg_phi0) < 1.1f &&
+				    fabs(chassis_move.Right_Leg.leg_phi0_set - chassis_move.Right_Leg.leg_phi0) < 1.1f) {
+					chassis_move.chassis_state = STANDING;
+					chassis_move.ClimbTheStairsFlag = 0;
+					chassis_move.skip_ClimbTheStairsFlag = 0;
 				}
 				break;
 			}
@@ -845,30 +889,36 @@ static void chassis_stay_PID_CONTROL_LEG_AND_WHEEL(void)
 
 }
 
+static void chassis_recovery_joint_control(joint_motor_t *joint,
+                                           const rm26_leg_model_t *model,
+                                           uint8_t channel, float position,
+                                           float speed, float target)
+{
+    gimbal_PID_calc(&joint->JointAngle, position, target);
+    PID_calc(&joint->JointSpeed, speed, joint->JointAngle.out);
+    joint->set_Tp = rm26_leg_torque_command(model, channel, joint->JointSpeed.out);
+}
+
 static void chassis_stay_FAILING(void)
 {
-		if (!chassis_prepare_leg_position_control()) {
-			chassis_clear_leg_outputs();
-			return;
-		}
-		chassis_move.Wheel_Left.set_current=0;
-		chassis_move.Wheel_Right.set_current=0;
-		//逆解腿部，用于起立
-	
-		gimbal_PID_calc(&chassis_move.Joint_Right_Ahead.JointAngle,chassis_move.Right_Leg.hip_q2,chassis_move.Right_Leg.hip_q2_set);
-		PID_calc(&chassis_move.Joint_Right_Ahead.JointSpeed,chassis_move.Right_Leg.hip_d_q2,chassis_move.Joint_Right_Ahead.JointAngle.out);
-		chassis_move.Joint_Right_Ahead.set_Tp=rm26_leg_torque_command(&chassis_move.Right_Leg.model, 0U, chassis_move.Joint_Right_Ahead.JointSpeed.out);
-		gimbal_PID_calc(&chassis_move.Joint_Right_Back.JointAngle,chassis_move.Right_Leg.hip_q1,chassis_move.Right_Leg.hip_q1_set);
-		PID_calc(&chassis_move.Joint_Right_Back.JointSpeed,chassis_move.Right_Leg.hip_d_q1,chassis_move.Joint_Right_Back.JointAngle.out);
-		chassis_move.Joint_Right_Back.set_Tp=rm26_leg_torque_command(&chassis_move.Right_Leg.model, 1U, chassis_move.Joint_Right_Back.JointSpeed.out);
-
-	
-		gimbal_PID_calc(&chassis_move.Joint_Left_Ahead.JointAngle,chassis_move.Left_Leg.hip_q2,chassis_move.Left_Leg.hip_q2_set);
-		PID_calc(&chassis_move.Joint_Left_Ahead.JointSpeed,chassis_move.Joint_Left_Ahead.chassis_motor_measure->Speed,chassis_move.Joint_Left_Ahead.JointAngle.out);
-		chassis_move.Joint_Left_Ahead.set_Tp=rm26_leg_torque_command(&chassis_move.Left_Leg.model, 1U, chassis_move.Joint_Left_Ahead.JointSpeed.out);
-		gimbal_PID_calc(&chassis_move.Joint_Left_Back.JointAngle,chassis_move.Left_Leg.hip_q1,chassis_move.Left_Leg.hip_q1_set);
-		PID_calc(&chassis_move.Joint_Left_Back.JointSpeed,chassis_move.Joint_Left_Back.chassis_motor_measure->Speed,chassis_move.Joint_Left_Back.JointAngle.out);
-		chassis_move.Joint_Left_Back.set_Tp=rm26_leg_torque_command(&chassis_move.Left_Leg.model, 0U, chassis_move.Joint_Left_Back.JointSpeed.out);
+    if (!chassis_prepare_leg_position_control()) {
+        chassis_clear_leg_outputs();
+        return;
+    }
+    chassis_move.Wheel_Left.set_current = 0;
+    chassis_move.Wheel_Right.set_current = 0;
+    chassis_recovery_joint_control(&chassis_move.Joint_Right_Ahead, &chassis_move.Right_Leg.model,
+        0U, chassis_move.Right_Leg.hip_q2, chassis_move.Right_Leg.hip_d_q2,
+        chassis_move.Right_Leg.hip_q2_set);
+    chassis_recovery_joint_control(&chassis_move.Joint_Right_Back, &chassis_move.Right_Leg.model,
+        1U, chassis_move.Right_Leg.hip_q1, chassis_move.Right_Leg.hip_d_q1,
+        chassis_move.Right_Leg.hip_q1_set);
+    chassis_recovery_joint_control(&chassis_move.Joint_Left_Ahead, &chassis_move.Left_Leg.model,
+        1U, chassis_move.Left_Leg.hip_q2, chassis_move.Joint_Left_Ahead.chassis_motor_measure->Speed,
+        chassis_move.Left_Leg.hip_q2_set);
+    chassis_recovery_joint_control(&chassis_move.Joint_Left_Back, &chassis_move.Left_Leg.model,
+        0U, chassis_move.Left_Leg.hip_q1, chassis_move.Joint_Left_Back.chassis_motor_measure->Speed,
+        chassis_move.Left_Leg.hip_q1_set);
 }
 
 static void chassis_stay_ZERO_FORCE(void)

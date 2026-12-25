@@ -153,7 +153,8 @@ void chassis_behaviour_control_set(chassis_move_t *chassis_move_rc_to_vector)
 			chassis_move_rc_to_vector->wz_set = chassis_rl_spin_command(chassis_move_rc_to_vector, chassis_selected_spin_direction);
 			return;
 		}
-		chassis_move_rc_to_vector->vx_set = limit_symmetric(TwoBoardControlGimbal.vx_set, 2.5f);
+		chassis_move_rc_to_vector->vx_set = limit_symmetric(TwoBoardControlGimbal.vx_set,
+			(chassis_selected_source == CHASSIS_INPUT_LOCAL) ? RL_LOCAL_MAX_VX_M_S : 2.5f);
 		chassis_move_rc_to_vector->wz_set = (chassis_selected_source == CHASSIS_INPUT_LOCAL)
 			? limit_symmetric(TwoBoardControlGimbal.relative_angle_yaw, 2.0f) : 0.0f;
   }

@@ -23,6 +23,7 @@ extern float chassis_selected_height_m;
 extern float chassis_selected_rl_height_m;
 extern int8_t chassis_selected_spin_direction;
 float chassis_input_rl_height_m(void);
+void chassis_input_rl_height_reset(void);
 uint32_t chassis_input_rl_jump_count(void);
 void chassis_input_local_received(const RC_ctrl_t *rc);
 void chassis_input_can_received(void);

@@ -55,6 +55,7 @@ void chassis_control_capture(const chassis_move_t *m)
     s.dq[4] = m->Wheel_Left.chassis_motor_measure->speed_rads;
     s.dq[5] = m->Wheel_Right.chassis_motor_measure->speed_rads;
     s.vx_command = m->vx_set; s.wz_command = m->wz_set;
+    s.local_drive = chassis_selected_source == CHASSIS_INPUT_LOCAL;
     s.height_command = m->L_set;
     s.foot_xy[0] = m->Left_Leg.model_pose.wheel_x;
     s.foot_xy[1] = m->Left_Leg.model_pose.wheel_y;

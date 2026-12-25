@@ -30,7 +30,7 @@ typedef unsigned char bool_t;
 #define RC_RIGHT_Y 1
 #define RC_RIGHT_X 0
 //遥控器输入死区，因为遥控器存在差异，摇杆在中间，其值不一定为零
-#define RC_DEADBAND 10
+#define RC_DEADBAND 30
 //灵敏度
 #define YAW_RC_SEN -0.0000055f
 #define PITCH_RC_SEN 0.0000053f//-0.0000053f
@@ -48,6 +48,18 @@ typedef unsigned char bool_t;
 #define RC_CH_VALUE_MIN ((uint16_t)364)
 #define RC_CH_VALUE_OFFSET ((uint16_t)1024)
 #define RC_CH_VALUE_MAX ((uint16_t)1684)
+
+/* Keep the raw channels for validation, telemetry and switch gestures.
+ * Return a continuous signed command with full throw at +/-660. */
+static inline float rc_stick_command(int16_t raw)
+{
+    const int span = RC_CH_VALUE_MAX - RC_CH_VALUE_OFFSET;
+    if (raw > RC_DEADBAND)
+        return (float)(raw - RC_DEADBAND) / (span - RC_DEADBAND);
+    if (raw < -RC_DEADBAND)
+        return (float)(raw + RC_DEADBAND) / (span - RC_DEADBAND);
+    return 0.0f;
+}
 
 /* ----------------------- RC Switch Definition----------------------------- */
 #define LEFT_SWITCH 1

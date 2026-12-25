@@ -10,6 +10,7 @@ typedef struct {
     uint8_t reference_ok;
     uint8_t valid;
     float raw_action[6];
+    float start_vx; /* signed stick command, only during the breakaway pulse */
 } chassis_rl_action_t;
 
 /* Read using a debugger. Raw telemetry and latest policy output. */
@@ -25,6 +26,7 @@ typedef struct {
     uint32_t calibration_confirmed; /* Always 0 until calibrated and revalidated. */
     float observation[35], raw_action[6];
     float raw_q[4], raw_dq[6], gravity[3];
+    float vx_trim; /* m/s, included in observation[0] */
 } chassis_rl_shadow_telemetry_t;
 extern volatile chassis_rl_shadow_telemetry_t g_chassis_rl_shadow;
 void chassis_rl_shadow_start(void);

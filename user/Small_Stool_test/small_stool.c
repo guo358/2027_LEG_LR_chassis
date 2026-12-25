@@ -45,14 +45,20 @@ void small_stool_update(void)
     }
     chassis_state_snapshot_t s;
     hold_output_t out = {0};
-    if (chassis_control_get_state(&s) && s.left_model_valid && s.right_model_valid &&
+    if (chassis_control_get_state(&s) &&
         ((s.mode == CHASSIS_FOOT_HOLD && chassis_input_current() == CHASSIS_INPUT_HOLD) ||
          (s.mode == CHASSIS_HEIGHT_TEST && chassis_input_current() == CHASSIS_INPUT_HEIGHT))) {
-        float l[2], r[2];
+        float l[2] = {0}, r[2] = {0};
         /* Snapshot order LF, LB, RF, RB. Model order left LB/LF, right RF/RB. */
         float lq[] = {s.q[1], s.q[0]}, ldq[] = {s.dq[1], s.dq[0]};
-        if (leg_hold(&right, s.height_command, -1.570796327f, &s.q[2], &s.dq[2], r) &&
-            leg_hold(&left, s.height_command, -1.570796327f, lq, ldq, l)) {
+        int right_ok = s.right_model_valid &&
+            leg_hold(&right, s.height_command, -1.570796327f, &s.q[2], &s.dq[2], r);
+        int left_ok = s.left_model_valid &&
+            leg_hold(&left, s.height_command, -1.570796327f, lq, ldq, l);
+        if (!right_ok) r[0] = r[1] = 0.0f;
+        if (!left_ok) l[0] = l[1] = 0.0f;
+        if ((s.mode == CHASSIS_FOOT_HOLD && (right_ok || left_ok)) ||
+            (s.mode == CHASSIS_HEIGHT_TEST && right_ok && left_ok)) {
             out = (hold_output_t){s.tick, {r[1], r[0], l[1], l[0]}, 1U, s.mode};
         }
     }
@@ -68,7 +74,8 @@ uint8_t small_stool_apply(chassis_move_t *move)
     hold_output_t out = latest;
     taskEXIT_CRITICAL();
     if (!out.valid || out.mode != move->chassis_mode ||
-        (uint32_t)(xTaskGetTickCount() - out.feedback_tick) > CHASSIS_OUTPUT_MAX_AGE_TICKS)
+        (move->chassis_mode != CHASSIS_FOOT_HOLD &&
+         (uint32_t)(xTaskGetTickCount() - out.feedback_tick) > CHASSIS_OUTPUT_MAX_AGE_TICKS))
         return 0U;
     move->Joint_Right_Back.set_Tp = out.joint[0];
     move->Joint_Right_Ahead.set_Tp = out.joint[1];
@@ -78,10 +85,9 @@ uint8_t small_stool_apply(chassis_move_t *move)
     return 1U;
 }
 
-/* Fixed-leg LR wheel controller. Only the chassis task changes this state.
- * Require a new switch selection after a fall or runaway wheel. */
+/* Fixed-leg LR wheel controller. Only the chassis task changes this state. */
 static volatile stool_phase_t phase;
-static uint32_t load_start, wheel_start, last_step;
+static uint32_t load_start, wheel_start;
 static pid_type_def left_pid, right_pid;
 #define SUPPORT_RAMP_MS 1000U
 #define WHEEL_RAMP_MS 200U
@@ -134,16 +140,14 @@ static int support_leg(const Leg_state_t *leg, pid_type_def *pid, float theta_re
     return 1;
 }
 
-/* The caller clears all six channels. Publish neither side on a failure. */
+/* The caller clears all six channels before each control cycle. */
 void small_stool_balance(chassis_move_t *m)
 {
     INS_data_t imu;
-    if (phase == STOOL_TRIP) return;
-    if (!m->Left_Leg.model_valid || !m->Right_Leg.model_valid || !chassis_motors_ready() ||
+    if (!chassis_motors_ready() ||
         !INS_balance_read(&imu) || !isfinite(imu.angle_pitch) || !isfinite(imu.angle_roll) ||
         !isfinite(imu.wx) || !isfinite(imu.wy) ||
         !isfinite(m->Leg_State.kf_x) || !isfinite(m->Leg_State.kf_dx)) {
-        if (phase != STOOL_WAIT) phase = STOOL_TRIP;
         return;
     }
 
@@ -151,22 +155,13 @@ void small_stool_balance(chassis_move_t *m)
     const float vr = m->Wheel_Right.chassis_motor_measure->speed_rads * WheelRadius;
     const float left_err = foot_error(&m->Left_Leg, -m->L_set);
     const float right_err = foot_error(&m->Right_Leg, -m->L_set);
-    const int near = left_err <= 0.06f*0.06f && right_err <= 0.06f*0.06f;
+    const int near = m->Left_Leg.model_valid && m->Right_Leg.model_valid &&
+                     left_err <= 0.06f*0.06f && right_err <= 0.06f*0.06f;
     const int upright = fabsf(imu.angle_pitch) <= 0.08f && fabsf(imu.angle_roll) <= 0.15f &&
                         fabsf(vl) <= 0.2f && fabsf(vr) <= 0.2f;
-    if (!isfinite(vl) || !isfinite(vr) || !isfinite(left_err) || !isfinite(right_err) ||
-        fabsf(imu.angle_pitch) > 0.45f || fabsf(imu.angle_roll) > 0.45f ||
-        fabsf(vl) > 1.5f || fabsf(vr) > 1.5f || (phase != STOOL_WAIT && !near)) {
-        phase = STOOL_TRIP;
-        return;
-    }
+    if (!isfinite(vl) || !isfinite(vr) || !isfinite(left_err) || !isfinite(right_err)) return;
 
     uint32_t now = xTaskGetTickCount();
-    if (phase != STOOL_WAIT && now - last_step > CHASSIS_OUTPUT_MAX_AGE_TICKS) {
-        phase = STOOL_TRIP;
-        return;
-    }
-    last_step = now;
     if (phase == STOOL_WAIT) {
         if (!upright || !near) {
             small_stool_apply(m); /* low-torque positioning only */
@@ -179,7 +174,7 @@ void small_stool_balance(chassis_move_t *m)
     }
     if (phase == STOOL_LOADING) {
         m->Leg_State.kf_x = 0.0;
-        if (now - load_start >= SUPPORT_RAMP_MS && upright &&
+        if (now - load_start >= SUPPORT_RAMP_MS && upright && near &&
             left_err <= 0.03f*0.03f && right_err <= 0.03f*0.03f) {
             wheel_start = now;
             phase = STOOL_BALANCE;
@@ -189,12 +184,11 @@ void small_stool_balance(chassis_move_t *m)
     float scale = elapsed < SUPPORT_RAMP_MS ? (float)elapsed / SUPPORT_RAMP_MS : 1.0f;
     float roll = -imu.angle_roll * StabRollForceKP - imu.wx * StabRollForceKD;
     roll = fmaxf(-StabRollForceMAX, fminf(roll, StabRollForceMAX));
-    float l[2], r[2];
-    if (!support_leg(&m->Left_Leg, &left_pid, -HALF_PI_RAD, STOOL_SUPPORT_N - roll, scale, l) ||
-        !support_leg(&m->Right_Leg, &right_pid, -HALF_PI_RAD, STOOL_SUPPORT_N + roll, scale, r)) {
-        phase = STOOL_TRIP;
-        return;
-    }
+    float l[2] = {0}, r[2] = {0};
+    if (m->Left_Leg.model_valid)
+        (void)support_leg(&m->Left_Leg, &left_pid, -HALF_PI_RAD, STOOL_SUPPORT_N - roll, scale, l);
+    if (m->Right_Leg.model_valid)
+        (void)support_leg(&m->Right_Leg, &right_pid, -HALF_PI_RAD, STOOL_SUPPORT_N + roll, scale, r);
 
     if (phase == STOOL_BALANCE) {
         /* Fixed-leg LR wheel law. x_ref, v_ref and steering torque are zero. */
@@ -203,7 +197,6 @@ void small_stool_balance(chassis_move_t *m)
         double torque = k[4] * m->Leg_State.kf_x + k[6] * m->Leg_State.kf_dx
                       + k[8] * imu.angle_pitch + k[10] * imu.wy;
         if (!isfinite(torque)) {
-            phase = STOOL_TRIP;
             return;
         }
         float cap = Maxout_3508 * fminf(1.0f, (float)(now - wheel_start) / WHEEL_RAMP_MS);

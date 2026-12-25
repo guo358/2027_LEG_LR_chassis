@@ -16,6 +16,7 @@ typedef struct {
     float foot_xy[4]; /* left x/y, right x/y, model coordinates in metres */
     float vx_command, wz_command, height_command;
     uint8_t left_model_valid, right_model_valid;
+    uint8_t local_drive;
 } chassis_state_snapshot_t;
 typedef struct {
     uint32_t sequence, tick;

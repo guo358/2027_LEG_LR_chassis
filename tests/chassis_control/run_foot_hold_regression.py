@@ -94,15 +94,19 @@ int main(void) {
     small_stool_update();
     expect(1, -1.2f, -0.070f, 0.105f, 1.2f);
     now += 11;
-    expect(0, 0, 0, 0, 0);
+    expect(1, -1.2f, -0.070f, 0.105f, 1.2f);
     state.tick = now;
     state.left_model_valid = 0;
     small_stool_update();
-    expect(0, 0, 0, 0, 0);
+    expect(1, 0, 0, 0.105f, 1.2f);
     state.left_model_valid = 1;
+    state.right_model_valid = 0;
+    small_stool_update();
+    expect(1, -1.2f, -0.070f, 0, 0);
+    state.right_model_valid = 1;
     state.dq[1] = NAN;
     small_stool_update();
-    expect(0, 0, 0, 0, 0);
+    expect(1, 0, 0, 0.105f, 1.2f);
     state.dq[1] = 0;
     state.mode = CHASSIS_HEIGHT_TEST;
     source = CHASSIS_INPUT_HEIGHT;
@@ -158,6 +162,9 @@ int main(void) {
     imu.angle_pitch = .25f;
     STEP(); assert(m.Wheel_Left.set_current == (int)(3.3f*LR_WHEEL_CURRENT_PER_NM));
     imu.angle_pitch = 0;
+    m.Left_Leg.model_pose.wheel_x = .08f;
+    STEP(); assert(small_stool_phase() == STOOL_BALANCE && owner == CHASSIS_OWNER_BALANCE);
+    m.Left_Leg.model_pose.wheel_x = 0;
     m.Leg_State.kf_dx = .1;
     STEP(); assert(m.Wheel_Left.set_current < 0 && m.Wheel_Right.set_current > 0);
     m.Leg_State.kf_dx = 0;
@@ -173,13 +180,13 @@ int main(void) {
     STEP(); assert(fabsf(m.Joint_Left_Ahead.set_Tp) < fabsf(m.Joint_Right_Ahead.set_Tp));
     imu.angle_roll = 0;
     l.speed_rads = 30;
-    STEP(); assert(!owner && !m.Wheel_Left.set_current);
+    STEP(); assert(owner == CHASSIS_OWNER_BALANCE);
     l.speed_rads = 0;
-    STEP(); assert(!owner); /* latched */
+    STEP(); assert(owner == CHASSIS_OWNER_BALANCE);
     small_stool_reset(); small_stool_update();
     STEP(); assert(small_stool_phase()==STOOL_LOADING);
     imu.angle_roll = .50f;
-    STEP(); assert(!owner);
+    STEP(); assert(owner == CHASSIS_OWNER_POSITION);
     imu.angle_roll = 0;
     small_stool_reset(); small_stool_update();
     STEP(); assert(small_stool_phase()==STOOL_LOADING);
@@ -189,7 +196,7 @@ int main(void) {
     small_stool_reset(); small_stool_update();
     STEP(); assert(small_stool_phase()==STOOL_LOADING);
     now += 11;
-    STEP(); assert(small_stool_phase()==STOOL_TRIP && !owner);
+    STEP(); assert(small_stool_phase()==STOOL_LOADING && owner == CHASSIS_OWNER_POSITION);
     small_stool_reset(); STEP();
     motors = 0;
     STEP(); assert(!owner && !m.Wheel_Right.set_current);
@@ -205,4 +212,4 @@ int main(void) {
                     d / "check.c", hold / "small_stool.c", models / "rm26_leg_model.c",
                     models / "rm26_leg_parameters.c", "-lm", "-o", exe], check=True)
     subprocess.run([exe], check=True)
-    print("PASS: 38.5N support ramp, fixed-height LQR, IMU/tilt/overspeed guards, foot coordinates, torque order/sign, saturation, stale/invalid and off")
+    print("PASS: support ramp, LQR, independent leg failure, hold snapshot age, disabled trip and retained motor/IMU checks")

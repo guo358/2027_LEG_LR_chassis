@@ -1,5 +1,7 @@
 #include "chassis_rl_shadow.h"
 #include "chassis_rl_controller.h"
+#include "chassis_zero_speed.h"
+#include "chassis_motor_output.h"
 #include "chassis_control.h"
 #include "rl_reference_vectors.h"
 #include "network.h"
@@ -44,7 +46,7 @@ void chassis_rl_jump_reset(void)
     g_rl_jump.peak_height_m = 0.0f;
 }
 
-/* Edge-trigger one C2_800 ballistic jump (standard 0.56 m, high 0.64 m) with pre-jump crouch. */
+/* Edge-trigger one R6_1850 ballistic jump (standard 0.56 m, high 0.64 m) with pre-jump crouch. */
 void chassis_rl_jump_trigger(float peak_height_m)
 {
     if (g_rl_jump.stage != RL_JUMP_STAGE_IDLE) {
@@ -101,6 +103,7 @@ static uint8_t rl_jump_fill_mode_obs(float o[35], float dt_s)
         g_rl_jump.elapsed_s += dt_s;
         if (g_rl_jump.elapsed_s >= g_rl_jump.duration_s) {
             chassis_rl_jump_reset();
+            o[3] = 5.0f * clamp(RL_DEFAULT_HEIGHT_M, 0.0f, 1.0f);
             o[28] = 1.0f;
             return 1U; /* finished this cycle */
         }
@@ -184,6 +187,8 @@ static void shadow_task(void *arg)
     }
     g_chassis_rl_shadow.reference_done=1;
     TickType_t wake=xTaskGetTickCount(), last=0;
+    zero_speed_t hold = {0};
+    uint32_t hold_epoch = 0;
     for (;;) {
         vTaskDelayUntil(&wake, pdMS_TO_TICKS(20));
         TickType_t now=xTaskGetTickCount();
@@ -201,7 +206,7 @@ static void shadow_task(void *arg)
             g_chassis_rl_shadow.rejected_count++; continue;
         }
         uint32_t jc = chassis_input_rl_jump_count();
-        if (s.mode != CHASSIS_RL_CONTROL) {
+        if (s.mode != CHASSIS_RL_CONTROL || chassis_rl_controller_phase() == RL_PHASE_RIGHTING) {
             chassis_rl_jump_reset();
             last_jump_count = jc;
         } else if (jc != last_jump_count) {
@@ -214,10 +219,28 @@ static void shadow_task(void *arg)
         }
         uint8_t jump_finished = 0U;
         if (!observe(&s, obs, &jump_finished)) {
+            hold = (zero_speed_t){0};
             g_chassis_rl_shadow.rejected_count++; continue;
         }
+        /* Only the inference task owns the integrator. A controller reset
+         * invalidates its history even if it occurs between two samples. */
+        if (hold_epoch != epoch_before) {
+            hold = (zero_speed_t){0};
+            hold_epoch = epoch_before;
+        }
+        int allow_trim = s.local_drive && s.mode == CHASSIS_RL_CONTROL &&
+            chassis_rl_controller_phase() == RL_PHASE_ACTIVE &&
+            g_rl_jump.stage == RL_JUMP_STAGE_IDLE && !jump_finished &&
+            s.wz_command == 0.f && (uint32_t)(now - s.tick) <= CHASSIS_OUTPUT_MAX_AGE_TICKS &&
+            s.gravity[2] < -0.975f && fabsf(s.imu.wx) < 1.0f &&
+            fabsf(s.imu.wy) < 1.0f && fabsf(s.imu.wz) < 0.50f;
+        float trim = chassis_zero_speed_step(&hold, s.tick, allow_trim,
+            s.vx_command, s.height_command, WheelRadius * g_rl_wheel_sign[0] * s.dq[4],
+            WheelRadius * g_rl_wheel_sign[1] * s.dq[5]);
+        obs[0] += trim;
         if (jump_finished) {
             jump_end_tick = (uint32_t)now;
+            chassis_input_rl_height_reset();
         }
         uint32_t start=DWT->CYCCNT;
         int ok=run(obs,out);
@@ -230,6 +253,7 @@ static void shadow_task(void *arg)
         if (reset_epoch == epoch_before) {
             for (unsigned i=0;i<6;i++) previous_action[i]=clamp(out[i],-100,100);
             memcpy((void*)g_chassis_rl_shadow.observation,obs,sizeof(obs));
+            g_chassis_rl_shadow.vx_trim = trim;
             memcpy((void*)g_chassis_rl_shadow.raw_action,out,sizeof(out));
             memcpy((void*)g_chassis_rl_shadow.raw_q,s.q,sizeof(s.q));
             memcpy((void*)g_chassis_rl_shadow.raw_dq,s.dq,sizeof(s.dq));
@@ -240,6 +264,7 @@ static void shadow_task(void *arg)
             latest_action.sequence=++action_sequence;
             latest_action.tick=(uint32_t)now;
             latest_action.obs_tick=s.tick;
+            latest_action.start_vx = s.vx_command != 0.f && trim != 0.f ? s.vx_command : 0.f;
             latest_action.init_ok=(uint8_t)g_chassis_rl_shadow.init_ok;
             latest_action.reference_ok=(uint8_t)(g_chassis_rl_shadow.reference_done &&
                                                  g_chassis_rl_shadow.reference_cases==RL_REFERENCE_COUNT &&

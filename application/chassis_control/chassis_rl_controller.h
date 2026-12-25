@@ -11,7 +11,8 @@
 #define CHASSIS_RL_CONTROL_ENABLE 1
 #endif
 
-/* Policy contract defaults (from modol/wheel_leg_ai_delivery/04_simulation/simulation_assets/sim2sim_core.py). */
+/* R6_1850 observation and action contracts in modol/wheel_leg_ai_delivery_R6_1850/02_interface. */
+#define RL_LOCAL_MAX_VX_M_S        3.5f
 #define RL_REST_ANGLE_RAD          (-0.32033f)
 #define RL_LEG_ACTION_SCALE        0.5f
 #define RL_JOINT_MIN_RAD           (-0.95f)
@@ -19,7 +20,7 @@
 #define RL_WHEEL_ACTION_SCALE      10.0f
 #define RL_WHEEL_MAX_VEL_RADS      150.0f
 
-/* C2_800 ballistic jump parameters: standard 0.56 m (~0.498 s), high 0.64 m (~0.551 s), range [0.42, 0.72] m. */
+/* R6_1850 ballistic jump parameters: standard 0.56 m (~0.498 s), high 0.64 m (~0.551 s), range [0.42, 0.72] m. */
 #define RL_JUMP_CROUCH_HEIGHT_M    0.20f
 #define RL_JUMP_CROUCH_DURATION_S  0.18f
 #define RL_JUMP_PEAK_M             0.56f
@@ -89,7 +90,8 @@ typedef enum {
     RL_PHASE_WAIT = 0,
     RL_PHASE_RECOVER,
     RL_PHASE_ACTIVE,
-    RL_PHASE_TRIP
+    RL_PHASE_TRIP,
+    RL_PHASE_RIGHTING
 } rl_phase_t;
 
 typedef struct {
@@ -100,12 +102,31 @@ typedef struct {
     float v_target[2];
     float joint_cmd[4];
     int16_t wheel_cmd[2];
+    uint32_t boost_ticks; /* nonzero breakaway cycles since controller reset */
+    float last_boost_nm;
 } chassis_rl_ctrl_telemetry_t;
 
 extern volatile chassis_rl_ctrl_telemetry_t g_chassis_rl_ctrl;
 
+typedef struct {
+    uint8_t stage;
+    uint8_t blending;
+    uint32_t stable_ms;
+    uint32_t stalled_ms;
+    uint32_t tuck_quiet_ms;
+    uint8_t assist_count, assist_active;
+    float wheel_mix, rollback_nm;
+    float max_travel;
+} chassis_righting_diag_t;
+
 rl_phase_t chassis_rl_controller_phase(void);
 void chassis_rl_controller_reset(void);
+void chassis_rl_request_righting(void);
+void chassis_rl_get_righting_diag(chassis_righting_diag_t *out);
+#define RL_FAULT_RIGHTING_TIMEOUT 8U
+#define RL_FAULT_RIGHTING_INVALID 9U
+#define RL_FAULT_RIGHTING_STALLED 10U
+#define RL_FAULT_RIGHTING_UNSTABLE 11U
 float chassis_rl_spin_command(const chassis_move_t *move, int8_t direction);
 void chassis_rl_controller_step(chassis_move_t *move);
 

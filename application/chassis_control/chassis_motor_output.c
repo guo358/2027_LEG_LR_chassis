@@ -39,11 +39,15 @@ void chassis_motor_output_send(void)
         ? CHASSIS_OUTPUT_OK : CHASSIS_OUTPUT_DISABLED;
 #else
     chassis_output_snapshot_t requested = {0};
+    chassis_input_status_t input;
     uint8_t offline = !chassis_motors_ready();
     (void)chassis_control_get_output(&requested);
-    /* Reject a previous owner's packet even between two chassis cycles. */
+    chassis_input_status(&input);
+    /* Explicit zero-force switch positions override even a previous hold snapshot. */
     uint8_t blocked = requested.source == CHASSIS_INPUT_OFF ||
-                      requested.source != chassis_input_current();
+                      (input.online && (input.left == RC_SW_DOWN ||
+                       (input.left == RC_SW_MID && input.right == RC_SW_MID))) ||
+                      requested.source != input.source;
     chassis_output_status_t status = chassis_output_gate(&requested, (uint32_t)xTaskGetTickCount(),
                                                  offline, blocked, &sent);
 #endif

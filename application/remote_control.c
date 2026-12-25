@@ -236,18 +236,6 @@ static int16_t RC_abs(int16_t value)
  * @retval         none
  */
 
-#define rc_deadband_limit(input, output, dealine)        \
-    {                                                    \
-        if ((input) > (dealine) || (input) < -(dealine)) \
-        {                                                \
-            (output) = (input);                          \
-        }                                                \
-        else                                             \
-        {                                                \
-            (output) = 0;                                \
-        }                                                \
-    }
-
 //这是后面双板通信后，不得不单板时插dr16用该函数使得不用双板
 static void sbus_to_rc(volatile const uint8_t *sbus_buf, RC_ctrl_t *rc_ctrl)
 {
@@ -277,19 +265,10 @@ static void sbus_to_rc(volatile const uint8_t *sbus_buf, RC_ctrl_t *rc_ctrl)
     rc_ctrl->rc.ch[2] -= RC_CH_VALUE_OFFSET;
     rc_ctrl->rc.ch[3] -= RC_CH_VALUE_OFFSET;
 
-		
-		int16_t vx_channel,yaw_channel,roll_channel;
-		rc_deadband_limit(rc_ctrl->rc.ch[3], vx_channel, RC_DEADBAND);		
-		local_dr16_input.vx_set=(float)vx_channel/660.0f*2.5f;
-
-		rc_deadband_limit(rc_ctrl->rc.ch[0], yaw_channel, RC_DEADBAND);
-		local_dr16_input.relative_angle_yaw=-yaw_channel/660.0f*5.0f*0.6f;
-		
-        /* Reserved bytes cannot command leg length; use the default mode. */
-        local_dr16_input.legL_mode = 1;
-
-		rc_deadband_limit(rc_ctrl->rc.ch[2], roll_channel, RC_DEADBAND);
-		local_dr16_input.roll_set=(float)roll_channel/660*0.3f;
+    local_dr16_input.vx_set = 4.15f * rc_stick_command(rc_ctrl->rc.ch[RC_LEFT_Y]);
+    local_dr16_input.relative_angle_yaw = -3.0f * rc_stick_command(rc_ctrl->rc.ch[RC_RIGHT_X]);
+    local_dr16_input.roll_set = 0.3f * rc_stick_command(rc_ctrl->rc.ch[RC_LEFT_X]);
+    local_dr16_input.legL_mode = 1;
 
         /* Manual example: S1 is the upper two bits, indexed LEFT_SWITCH.
          * Chassis modes use a different encoding from the DR16 switch. */

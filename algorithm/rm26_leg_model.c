@@ -394,7 +394,7 @@ rm26_leg_status_e rm26_leg_inverse(
             error = hypotf(pose.wheel_x
                            - g->cad_to_control_x_sign * target.x,
                            pose.wheel_y - g->cad_to_control_y_sign * target.y);
-            if (error > RM26_LEG_CLOSURE_TOL_M) continue;
+            if (!rm26_finite(error) || error > RM26_LEG_CLOSURE_TOL_M) continue;
             cost = (q1 - seed_motor_q1) * (q1 - seed_motor_q1)
                    + (q2 - seed_motor_q2) * (q2 - seed_motor_q2);
             if (!found || cost < best_cost) {
@@ -412,26 +412,15 @@ rm26_leg_status_e rm26_leg_vmc(
     float force_radial, float torque_about_hip, float motor_torque[2])
 {
     float fx, fy, t0, t1;
-    uint8_t i;
-    if (motor_torque == NULL) return RM26_LEG_ERR_INVALID_CONFIG;
-    motor_torque[0] = 0.0f; motor_torque[1] = 0.0f;
-    if (!rm26_leg_model_is_configured(model)) return RM26_LEG_ERR_UNCONFIGURED;
-    if (pose == NULL || !rm26_finite(pose->length)
-        || pose->length < RM26_LEG_LENGTH_EPS_M
-        || !rm26_finite(pose->wheel_x) || !rm26_finite(pose->wheel_y)
-        || !rm26_finite(force_radial) || !rm26_finite(torque_about_hip)) {
+    if (model == NULL || pose == NULL || motor_torque == NULL)
         return RM26_LEG_ERR_INVALID_CONFIG;
-    }
-    for (i = 0U; i < 4U; ++i) {
-        if (!rm26_finite(pose->jacobian[i])) return RM26_LEG_ERR_INVALID_CONFIG;
-    }
+    motor_torque[0] = 0.0f; motor_torque[1] = 0.0f;
     fx = force_radial * pose->wheel_x / pose->length
          - torque_about_hip * pose->wheel_y / (pose->length * pose->length);
     fy = force_radial * pose->wheel_y / pose->length
          + torque_about_hip * pose->wheel_x / (pose->length * pose->length);
     t0 = pose->jacobian[0] * fx + pose->jacobian[2] * fy;
     t1 = pose->jacobian[1] * fx + pose->jacobian[3] * fy;
-    if (!rm26_finite(t0) || !rm26_finite(t1)) return RM26_LEG_ERR_INVALID_CONFIG;
     motor_torque[0] = t0; motor_torque[1] = t1;
     return RM26_LEG_OK;
 }
@@ -439,7 +428,6 @@ rm26_leg_status_e rm26_leg_vmc(
 float rm26_leg_torque_command(
     const rm26_leg_model_t *model, uint8_t channel, float motor_torque)
 {
-    if (!rm26_leg_model_is_configured(model) || channel > 1U
-        || !rm26_finite(motor_torque)) return 0.0f;
+    if (model == NULL || channel > 1U) return 0.0f;
     return model->input[channel].torque_command_sign * motor_torque;
 }
