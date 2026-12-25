@@ -11,7 +11,7 @@
 #define CHASSIS_RL_CONTROL_ENABLE 1
 #endif
 
-/* R6_1850 observation and action contracts in modol/wheel_leg_ai_delivery_R6_1850/02_interface. */
+/* R8_2150 observation and action contracts in modol/wheel_leg_ai_delivery_R8_2150/02_interface. */
 #define RL_LOCAL_MAX_VX_M_S        3.5f
 #define RL_REST_ANGLE_RAD          (-0.32033f)
 #define RL_LEG_ACTION_SCALE        0.5f
@@ -20,7 +20,7 @@
 #define RL_WHEEL_ACTION_SCALE      10.0f
 #define RL_WHEEL_MAX_VEL_RADS      150.0f
 
-/* R6_1850 ballistic jump parameters: standard 0.56 m (~0.498 s), high 0.64 m (~0.551 s), range [0.42, 0.72] m. */
+/* R8_2150 ballistic jump parameters: standard 0.56 m (~0.498 s), high 0.64 m (~0.551 s), range [0.42, 0.72] m. */
 #define RL_JUMP_CROUCH_HEIGHT_M    0.20f
 #define RL_JUMP_CROUCH_DURATION_S  0.18f
 #define RL_JUMP_PEAK_M             0.56f
@@ -37,8 +37,8 @@
 #define RL_TILT_PROTECT_ENABLE     0
 #endif
 
-/* Simulation nominal PD gains (leg Kp=60, Kd=2, ref max=40 Nm; wheel Kv=0.2, stall=5.5 Nm). */
-#define RL_JOINT_KP                60.0f
+/* Deployed joint PD gains. R8_2150 simulation reference: Kp=60, Kd=2. */
+#define RL_JOINT_KP                50.0f
 #define RL_JOINT_KD                2.0f
 #define RL_JOINT_MAX_TORQUE_NM     40.0f
 #define RL_JOINT_SAFE_MIN_RAD      (-1.50f)
@@ -55,6 +55,22 @@
 #define RL_RECOVER_HOLD_MS             100U
 #define RL_WHEEL_KV                0.2f
 #define RL_WHEEL_MAX_TORQUE_NM     ((float)Maxout_3508)
+
+/* Wheel static friction feedforward compensation (applied along sign(w_des)).
+ * Measure minimum breakaway current I_static on the robot, then compensate
+ * 60%~75% of I_static (never >= 100% to avoid high-frequency limit cycles). */
+#ifndef RL_WHEEL_STATIC_FF_ENABLE
+#define RL_WHEEL_STATIC_FF_ENABLE       1
+#endif
+#ifndef RL_WHEEL_STATIC_CURRENT_A
+#define RL_WHEEL_STATIC_CURRENT_A       0.40f
+#endif
+#ifndef RL_WHEEL_STATIC_FF_RATIO
+#define RL_WHEEL_STATIC_FF_RATIO        0.65f
+#endif
+#ifndef RL_WHEEL_STATIC_DEADBAND_RADS
+#define RL_WHEEL_STATIC_DEADBAND_RADS   0.15f
+#endif
 #define RL_RAMP_MS                 500U
 #define RL_SPIN_REVERSE_RAD_S      1.0f
 #define RL_SPIN_YAW_RAD_S          8.0f  /* policy +Z, counterclockwise from above */

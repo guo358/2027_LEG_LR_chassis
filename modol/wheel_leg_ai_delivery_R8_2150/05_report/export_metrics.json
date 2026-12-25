@@ -1,0 +1,17 @@
+{
+  "model_id": "R8_2150",
+  "run_name": "2026-12-25_18-08-32_ag_jump_antiflutter_r8_1225",
+  "iteration": 2150,
+  "torch_version": "2.14.0",
+  "onnx_version": "1.24.0",
+  "onnxruntime_version": "1.32.0",
+  "opset_version": 17,
+  "dtype": "float32",
+  "input_name": "observation",
+  "output_name": "raw_action",
+  "num_reference_rows": 1081,
+  "max_abs_err_actor_vs_jit": 0.0,
+  "max_abs_err_jit_vs_onnx_1081": 2.384185791015625e-06,
+  "max_abs_err_jit_vs_onnx_6cases": 3.5762786865234375e-07,
+  "onnx_size_bytes": 203975
+}

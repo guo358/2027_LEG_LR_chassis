@@ -221,6 +221,20 @@ int main(void) {
         zt+=20;
         assert(chassis_zero_speed_step(&zs,zt,1,0.f,0.30f,0.f,0.f)==0.f && zs.integral==0.f);
     }
+
+    /* Wheel static friction feedforward: deadband, sign(w_des), and Amp->Nm conversion. */
+    {
+        float expected_nm = RL_WHEEL_STATIC_CURRENT_A * RL_WHEEL_STATIC_FF_RATIO *
+                            (16384.0f / 20.0f) * LR_WHEEL_NM_PER_COUNT;
+        assert(wheel_static_friction_ff_nm(0.0f) == 0.0f);
+        assert(wheel_static_friction_ff_nm(RL_WHEEL_STATIC_DEADBAND_RADS) == 0.0f);
+        assert(wheel_static_friction_ff_nm(-RL_WHEEL_STATIC_DEADBAND_RADS) == 0.0f);
+        assert(wheel_static_friction_ff_nm(NAN) == 0.0f);
+        assert(fabsf(wheel_static_friction_ff_nm(0.20f) - expected_nm) < 1e-6f);
+        assert(fabsf(wheel_static_friction_ff_nm(-0.20f) + expected_nm) < 1e-6f);
+        assert(fabsf(expected_nm * LR_WHEEL_CURRENT_PER_NM -
+                     (RL_WHEEL_STATIC_CURRENT_A * RL_WHEEL_STATIC_FF_RATIO * 16384.0f / 20.0f)) < 1e-3f);
+    }
 }
 """)
     exe = d/"check.exe"

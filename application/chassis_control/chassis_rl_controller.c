@@ -131,6 +131,26 @@ float chassis_rl_spin_command(const chassis_move_t *move, int8_t direction)
     return direction * RL_SPIN_YAW_RAD_S;
 }
 
+/* Static friction feedforward in policy axis (Nm) along sign(w_des).
+ * Compensates 60%~75% of measured breakaway current I_static when |w_des|
+ * exceeds a small deadband; ratio is capped strictly below 100% to avoid
+ * high-frequency self-oscillation. */
+static float wheel_static_friction_ff_nm(float w_des)
+{
+#if RL_WHEEL_STATIC_FF_ENABLE
+    if (!isfinite(w_des) || fabsf(w_des) <= RL_WHEEL_STATIC_DEADBAND_RADS) {
+        return 0.0f;
+    }
+    float ratio = clampf(RL_WHEEL_STATIC_FF_RATIO, 0.0f, 0.90f);
+    float i_ff_a = fmaxf(0.0f, RL_WHEEL_STATIC_CURRENT_A) * ratio;
+    float tau_ff = i_ff_a * (16384.0f / 20.0f) * LR_WHEEL_NM_PER_COUNT;
+    return (w_des > 0.0f) ? tau_ff : -tau_ff;
+#else
+    (void)w_des;
+    return 0.0f;
+#endif
+}
+
 /* Both torques are in policy axes. Add an equal increment only when both
  * wheels already push with the stick. Never amplify braking or yaw. */
 static float breakaway_nm(const chassis_move_t *move, const chassis_rl_action_t *act,
@@ -456,7 +476,7 @@ void chassis_rl_controller_step(chassis_move_t *move)
     }
     float assist = breakaway_nm(move, &act, now, w_raw, wheel_pd);
     for (unsigned j = 0; j < 2U; ++j) {
-        float tau_w = wheel_pd[j] + assist;
+        float tau_w = wheel_pd[j] + wheel_static_friction_ff_nm(v_target[j]) + assist;
 #if RL_TORQUE_LIMIT_ENABLE
         tau_w_cmd[j] = g_rl_wheel_sign[j] * clampf(ramp * tau_w, -wheel_lim, wheel_lim);
 #else

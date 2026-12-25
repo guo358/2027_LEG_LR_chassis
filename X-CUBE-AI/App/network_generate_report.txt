@@ -1,21 +1,21 @@
 ST Edge AI Core v2.2.0-20266 2adc00962
-Created date          : 2026-12-25 13:12:42
-Parameters            : generate --target stm32h7 --name network -m modol/wheel_leg_ai_delivery_R6_1850/01_model/policy.onnx --compression none --verbosity 1 --workspace build/cmake/r6_1850/work --output build/cmake/r6_1850/out
+Created date          : 2026-12-25 19:44:42
+Parameters            : generate --target stm32h7 --name network -m modol/wheel_leg_ai_delivery_R8_2150/01_model/policy.onnx --compression none --verbosity 1 --workspace build/cmake/r8_2150/work --output build/cmake/r8_2150/out
 
 Exec/report summary (generate)
 --------------------------------------------------------------------------------------------------------------------------------------------------
-model file         :   D:\bianceng_project\RM_project_H7\middle_chassis\LEG_chassis_LR\modol\wheel_leg_ai_delivery_R6_1850\01_model\policy.onnx   
+model file         :   D:\bianceng_project\RM_project_H7\middle_chassis\LEG_chassis_LR\modol\wheel_leg_ai_delivery_R8_2150\01_model\policy.onnx   
 type               :   onnx                                                                                                                       
 c_name             :   network                                                                                                                    
 compression        :   none                                                                                                                       
 options            :   allocate-inputs, allocate-outputs                                                                                          
 optimization       :   balanced                                                                                                                   
 target/series      :   stm32h7                                                                                                                    
-workspace dir      :   D:\bianceng_project\RM_project_H7\middle_chassis\LEG_chassis_LR\build\cmake\r6_1850\work                                   
-output dir         :   D:\bianceng_project\RM_project_H7\middle_chassis\LEG_chassis_LR\build\cmake\r6_1850\out                                    
+workspace dir      :   D:\bianceng_project\RM_project_H7\middle_chassis\LEG_chassis_LR\build\cmake\r8_2150\work                                   
+output dir         :   D:\bianceng_project\RM_project_H7\middle_chassis\LEG_chassis_LR\build\cmake\r8_2150\out                                    
 model_fmt          :   float                                                                                                                      
 model_name         :   policy                                                                                                                     
-model_hash         :   0x34b9beed55b20c6254d27933bd5482d0                                                                                         
+model_hash         :   0x1ad7222c697a49d42a60487074cad5ef                                                                                         
 params #           :   50,758 items (198.27 KiB)                                                                                                  
 --------------------------------------------------------------------------------------------------------------------------------------------------
 input 1/1          :   'observation', f32(1x35), 140 Bytes, activations                                                                           
@@ -178,10 +178,10 @@ macc=55,686 weights=203,032 act=1,536 ram_io=0
 
 Generated files (7)
 --------------------------------------------------------------------------------------------------------------- 
-D:\bianceng_project\RM_project_H7\middle_chassis\LEG_chassis_LR\build\cmake\r6_1850\out\network_data_params.h   
-D:\bianceng_project\RM_project_H7\middle_chassis\LEG_chassis_LR\build\cmake\r6_1850\out\network_data_params.c   
-D:\bianceng_project\RM_project_H7\middle_chassis\LEG_chassis_LR\build\cmake\r6_1850\out\network_data.h          
-D:\bianceng_project\RM_project_H7\middle_chassis\LEG_chassis_LR\build\cmake\r6_1850\out\network_data.c          
-D:\bianceng_project\RM_project_H7\middle_chassis\LEG_chassis_LR\build\cmake\r6_1850\out\network_config.h        
-D:\bianceng_project\RM_project_H7\middle_chassis\LEG_chassis_LR\build\cmake\r6_1850\out\network.h               
-D:\bianceng_project\RM_project_H7\middle_chassis\LEG_chassis_LR\build\cmake\r6_1850\out\network.c               
+D:\bianceng_project\RM_project_H7\middle_chassis\LEG_chassis_LR\build\cmake\r8_2150\out\network_data_params.h   
+D:\bianceng_project\RM_project_H7\middle_chassis\LEG_chassis_LR\build\cmake\r8_2150\out\network_data_params.c   
+D:\bianceng_project\RM_project_H7\middle_chassis\LEG_chassis_LR\build\cmake\r8_2150\out\network_data.h          
+D:\bianceng_project\RM_project_H7\middle_chassis\LEG_chassis_LR\build\cmake\r8_2150\out\network_data.c          
+D:\bianceng_project\RM_project_H7\middle_chassis\LEG_chassis_LR\build\cmake\r8_2150\out\network_config.h        
+D:\bianceng_project\RM_project_H7\middle_chassis\LEG_chassis_LR\build\cmake\r8_2150\out\network.h               
+D:\bianceng_project\RM_project_H7\middle_chassis\LEG_chassis_LR\build\cmake\r8_2150\out\network.c               

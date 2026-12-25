@@ -37,9 +37,6 @@
     <list default="true" id="0a29c237-9bcf-4a72-bee1-90ead9209112" name="更改" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Balanced-infantry.ioc" beforeDir="false" afterPath="$PROJECT_DIR$/Balanced-infantry.ioc" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/CMakeLists.txt" beforeDir="false" afterPath="$PROJECT_DIR$/CMakeLists.txt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Task/chassis_task.c" beforeDir="false" afterPath="$PROJECT_DIR$/Task/chassis_task.c" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Task/chassis_task.h" beforeDir="false" afterPath="$PROJECT_DIR$/Task/chassis_task.h" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/X-CUBE-AI/App/network.c" beforeDir="false" afterPath="$PROJECT_DIR$/X-CUBE-AI/App/network.c" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/X-CUBE-AI/App/network.h" beforeDir="false" afterPath="$PROJECT_DIR$/X-CUBE-AI/App/network.h" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/X-CUBE-AI/App/network_config.h" beforeDir="false" afterPath="$PROJECT_DIR$/X-CUBE-AI/App/network_config.h" afterDir="false" />
@@ -48,30 +45,12 @@
       <change beforePath="$PROJECT_DIR$/X-CUBE-AI/App/network_data_params.c" beforeDir="false" afterPath="$PROJECT_DIR$/X-CUBE-AI/App/network_data_params.c" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/X-CUBE-AI/App/network_data_params.h" beforeDir="false" afterPath="$PROJECT_DIR$/X-CUBE-AI/App/network_data_params.h" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/X-CUBE-AI/App/network_generate_report.txt" beforeDir="false" afterPath="$PROJECT_DIR$/X-CUBE-AI/App/network_generate_report.txt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/algorithm/rm26_leg_model.c" beforeDir="false" afterPath="$PROJECT_DIR$/algorithm/rm26_leg_model.c" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/application/chassis_behaviour.c" beforeDir="false" afterPath="$PROJECT_DIR$/application/chassis_behaviour.c" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/application/chassis_control/chassis_control.c" beforeDir="false" afterPath="$PROJECT_DIR$/application/chassis_control/chassis_control.c" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/application/chassis_control/chassis_control.h" beforeDir="false" afterPath="$PROJECT_DIR$/application/chassis_control/chassis_control.h" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/application/chassis_control/chassis_input.c" beforeDir="false" afterPath="$PROJECT_DIR$/application/chassis_control/chassis_input.c" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/application/chassis_control/chassis_input.h" beforeDir="false" afterPath="$PROJECT_DIR$/application/chassis_control/chassis_input.h" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/application/chassis_control/chassis_motor_output.c" beforeDir="false" afterPath="$PROJECT_DIR$/application/chassis_control/chassis_motor_output.c" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/application/chassis_control/chassis_output_gate.c" beforeDir="false" afterPath="$PROJECT_DIR$/application/chassis_control/chassis_output_gate.c" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/application/chassis_control/chassis_rl_controller.c" beforeDir="false" afterPath="$PROJECT_DIR$/application/chassis_control/chassis_rl_controller.c" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/application/chassis_control/chassis_rl_controller.h" beforeDir="false" afterPath="$PROJECT_DIR$/application/chassis_control/chassis_rl_controller.h" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/application/chassis_control/chassis_rl_shadow.c" beforeDir="false" afterPath="$PROJECT_DIR$/application/chassis_control/chassis_rl_shadow.c" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/application/chassis_control/chassis_rl_shadow.h" beforeDir="false" afterPath="$PROJECT_DIR$/application/chassis_control/chassis_rl_shadow.h" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/application/chassis_control/rl_reference_vectors.h" beforeDir="false" afterPath="$PROJECT_DIR$/application/chassis_control/rl_reference_vectors.h" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/application/remote_control.c" beforeDir="false" afterPath="$PROJECT_DIR$/application/remote_control.c" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/application/remote_control.h" beforeDir="false" afterPath="$PROJECT_DIR$/application/remote_control.h" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/tests/chassis_control/run_foot_hold_regression.py" beforeDir="false" afterPath="$PROJECT_DIR$/tests/chassis_control/run_foot_hold_regression.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/tests/chassis_control/run_output_gate_regression.py" beforeDir="false" afterPath="$PROJECT_DIR$/tests/chassis_control/run_output_gate_regression.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/tests/chassis_control/run_position_regression.py" beforeDir="false" afterPath="$PROJECT_DIR$/tests/chassis_control/run_position_regression.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tests/chassis_control/run_righting_sim.py" beforeDir="false" afterPath="$PROJECT_DIR$/tests/chassis_control/run_righting_sim.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/tests/chassis_control/run_rl_stance_regression.py" beforeDir="false" afterPath="$PROJECT_DIR$/tests/chassis_control/run_rl_stance_regression.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/tests/remote_control/run_authority_regression.py" beforeDir="false" afterPath="$PROJECT_DIR$/tests/remote_control/run_authority_regression.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/tests/remote_control/run_manual_regression.py" beforeDir="false" afterPath="$PROJECT_DIR$/tests/remote_control/run_manual_regression.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/user/Small_Stool_test/small_stool.c" beforeDir="false" afterPath="$PROJECT_DIR$/user/Small_Stool_test/small_stool.c" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/user/rtt/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/user/rtt/README.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/user/rtt/chassis_rtt.c" beforeDir="false" afterPath="$PROJECT_DIR$/user/rtt/chassis_rtt.c" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
