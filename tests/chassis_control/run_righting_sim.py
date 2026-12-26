@@ -12,7 +12,7 @@ import mujoco as mj, numpy as np, sys
 os.chdir(root)
 delivery = root/'modol/wheel_leg_ai_delivery'
 torch.set_num_threads(1)
-actor = torch.jit.load(str(root/'modol/wheel_leg_ai_delivery_R8_2150/01_model/reference_actor.torchscript.pt'), map_location='cpu').eval()
+actor = torch.jit.load(str(root/'modol/wheel_leg_ai_delivery_R14_3150/01_model/reference_actor.torchscript.pt'), map_location='cpu').eval()
 if os.getenv('LR_TEST_MJB'):
     m = mj.MjModel.from_binary_path(os.environ['LR_TEST_MJB'])
 else:

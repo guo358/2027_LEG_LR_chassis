@@ -46,7 +46,7 @@ void chassis_rl_jump_reset(void)
     g_rl_jump.peak_height_m = 0.0f;
 }
 
-/* Edge-trigger one R8_2150 ballistic jump (standard 0.56 m, high 0.64 m) with pre-jump crouch. */
+/* Edge-trigger one R14_3150 ballistic jump (standard 0.56 m, high 0.64 m) with pre-jump crouch. */
 void chassis_rl_jump_trigger(float peak_height_m)
 {
     if (g_rl_jump.stage != RL_JUMP_STAGE_IDLE) {

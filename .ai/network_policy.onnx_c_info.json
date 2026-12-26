@@ -443,52 +443,50 @@
   ],
   "environment": {
     "generated_model": {
-      "generated_time": "2026-12-20T10:23:35+0800",
+      "generated_time": "2026-12-26T15:53:10+0800",
       "model_files": [
         {
           "name": "network_data_params.h",
-          "signature": "0x58d7b4409ed663213cf13184705c2d25"
+          "signature": "0xcbecaca9b8bdada9ce964d2a745f0972"
         },
         {
           "name": "network_data_params.c",
-          "signature": "0x95debb3d17b06a93d6da312be450c4af"
+          "signature": "0x90c4344431d0291c4b0058215f4555ed"
         },
         {
           "name": "network_data.h",
-          "signature": "0x9340afaf10a067b5737b1bb41eccf1a2"
+          "signature": "0xe1bdf95c845940f922c88f67255710db"
         },
         {
           "name": "network_data.c",
-          "signature": "0x82e403e9637481a59d0a518c769b4691"
+          "signature": "0x7a408888d21fadda5081614c82e07f2c"
         },
         {
           "name": "network_config.h",
-          "signature": "0xa9c16759e3c4fbab9736b89534a3c199"
+          "signature": "0x97e0ef02f543d42008f79160affeb86a"
         },
         {
           "name": "network.h",
-          "signature": "0x18ff9175ab54bbc469c7e4d38aa5a39a"
+          "signature": "0x1e65f7c2fe37a63328506689914d561e"
         },
         {
           "name": "network.c",
-          "signature": "0x4d4c90fabfb967a242c492358a3a920d"
+          "signature": "0x3990aece6bbaee7750809298e9ee45e1"
         }
       ],
       "name": "network"
     },
-    "network_signature": "0x2b32c348313fbb81",
+    "network_signature": "0xba50d87ed6d5205f",
     "test_name": "",
     "tools": [
       {
-        "arguments": "generate --target stm32h7 --name network -m D:/bianceng_project/RM_project_H7/middle_chassis/LEG_chassis_LR/modol/wheel_leg_ai_delivery/01_model/policy.onnx --compression none --verbosity 1 --workspace C:/Users/GZX/AppData/Local/Temp/mxAI_workspace67053547101001580556469245533017 --output C:/Users/GZX/.stm32cubemx/network_output",
-        "environment": [
-          "STATS_TYPE=X-CUBE-AI"
-        ],
+        "arguments": "generate --target stm32h7 --name network -m modol/wheel_leg_ai_delivery_R14_3150/01_model/policy.onnx --compression none --verbosity 1 --workspace build/cmake/r14_3150/work --output build/cmake/r14_3150/out",
+        "environment": [],
         "input_model": {
           "model_files": [
             {
               "name": "policy.onnx",
-              "signature": "0x1f013fd62ed3aacbca7edbc89bc0d51c"
+              "signature": "0xf2f233d87b40b16be40f3f576dc9d402"
             }
           ],
           "n_params": 50758,
@@ -833,11 +831,11 @@
       0,
       0
     ],
-    "kernel_flash": 10512,
+    "kernel_flash": 10510,
     "kernel_ram": 2308,
     "series": "stm32h7",
-    "toolchain": "arm-none-eabi-gcc (GNU Tools for STM32 14.3.rel1.20251027-0700) 14.3.1 20250623",
-    "toolchain_flash": 652,
+    "toolchain": "arm-none-eabi-gcc (GNU Tools for STM32 13.3.rel1.20240926-1715) 13.3.1 20240614",
+    "toolchain_flash": 646,
     "toolchain_ram": 0,
     "weights": 203032
   },

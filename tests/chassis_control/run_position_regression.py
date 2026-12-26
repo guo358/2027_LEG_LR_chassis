@@ -3,7 +3,7 @@ import re,subprocess,tempfile
 root=Path(__file__).resolve().parents[2]
 old=(root/'tests/reference/chassis_position_legacy.inc').read_text(encoding='utf8')
 src=(root/'Task/chassis_task.c').read_text(encoding='utf8')
-names=['chassis_clear_leg_outputs','chassis_leg_inverse_to_joint','chassis_prepare_leg_position_control','chassis_recovery_joint_control','chassis_stay_FAILING','chassis_stay_CLIMB_THE_STAIRS']
+names=['chassis_clear_leg_outputs','chassis_leg_inverse_to_joint','chassis_prepare_leg_position_control','chassis_recovery_joint_control','chassis_stay_FAILING']
 def function(src,name):
  m=re.search(r'static\s+(?:void|uint8_t)\s+'+re.escape(name)+r'\([^;]*?\)\s*\{',src,re.S)
  if not m:raise ValueError(name)
@@ -82,7 +82,7 @@ int main(void){int inverse_success=0;feedback_t f[4]={{.Speed=0.1f},{.Speed=-0.2
   new_move.Left_Leg.hip_d_q2=chassis_move.Left_Leg.hip_d_q1;
   new_move.Joint_Left_Ahead=chassis_move.Joint_Left_Back;
   new_move.Joint_Left_Back=chassis_move.Joint_Left_Ahead;
-  if(i%2){chassis_stay_FAILING();new_chassis_stay_FAILING();}else{chassis_stay_CLIMB_THE_STAIRS();new_chassis_stay_CLIMB_THE_STAIRS();}
+  chassis_stay_FAILING();new_chassis_stay_FAILING();
   EQ(chassis_move.Wheel_Left.set_current,new_move.Wheel_Left.set_current);EQ(chassis_move.Wheel_Right.set_current,new_move.Wheel_Right.set_current);
   EQ(chassis_move.Joint_Left_Ahead.set_Tp,new_move.Joint_Left_Back.set_Tp);EQ(chassis_move.Joint_Left_Back.set_Tp,new_move.Joint_Left_Ahead.set_Tp);EQ(chassis_move.Joint_Right_Ahead.set_Tp,new_move.Joint_Right_Ahead.set_Tp);EQ(chassis_move.Joint_Right_Back.set_Tp,new_move.Joint_Right_Back.set_Tp);
   EQ(chassis_move.chassis_state,new_move.chassis_state);EQ(chassis_move.chassis_climb_stage,new_move.chassis_climb_stage);EQ(chassis_move.ChassisClimbFallDownTime,new_move.ChassisClimbFallDownTime);
@@ -90,7 +90,7 @@ int main(void){int inverse_success=0;feedback_t f[4]={{.Speed=0.1f},{.Speed=-0.2
   EQ(chassis_move.Left_Leg.inverse_valid,new_move.Left_Leg.inverse_valid);EQ(chassis_move.Right_Leg.inverse_valid,new_move.Right_Leg.inverse_valid);
  }
  if(!inverse_success){fprintf(stderr,"No successful inverse cases exercised\n");return 1;}
- printf("PASS: 600 recovery/stand-preparation/stair comparisons with real inverse/PID; %d inverse successes\n",inverse_success);return 0;}
+ printf("PASS: 600 recovery/stand-preparation comparisons with real inverse/PID; %d inverse successes\n",inverse_success);return 0;}
 '''
 with tempfile.TemporaryDirectory(prefix='position_regression_') as td:
  p=Path(td)/'position.c';exe=Path(td)/'position.exe';userlib=(root/'algorithm/user_lib.c').read_text(encoding='utf8',errors='replace')

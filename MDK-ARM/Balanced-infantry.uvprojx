@@ -339,7 +339,7 @@
               <MiscControls></MiscControls>
               <Define>USE_PWR_LDO_SUPPLY,USE_HAL_DRIVER,STM32H723xx,ARM_MATH_CM7,__FPU_PRESENT=1U,ARM_MATH_CHECK</Define>
               <Undefine></Undefine>
-              <IncludePath>../Core/Inc;../Drivers/STM32H7xx_HAL_Driver/Inc;../Drivers/STM32H7xx_HAL_Driver/Inc/Legacy;../Middlewares/Third_Party/FreeRTOS/Source/include;../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS;../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM4F;../Drivers/CMSIS/Device/ST/STM32H7xx/Include;../algorithm;../application;../boards;../Task;../user;../Middlewares/ST/ARM/DSP/Inc;../Drivers/CMSIS/Core/Include;../Drivers/CMSIS/DSP/Include;../system_view;..\Drivers\CMSIS\DSP\Lib\ARM</IncludePath>
+              <IncludePath>../Core/Inc;../Drivers/STM32H7xx_HAL_Driver/Inc;../Drivers/STM32H7xx_HAL_Driver/Inc/Legacy;../Middlewares/Third_Party/FreeRTOS/Source/include;../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS;../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM4F;../Drivers/CMSIS/Device/ST/STM32H7xx/Include;../algorithm;../application;../application/chassis_control;../boards;../Task;../user;../Middlewares/ST/ARM/DSP/Inc;../Drivers/CMSIS/Core/Include;../Drivers/CMSIS/DSP/Include;../system_view;..\Drivers\CMSIS\DSP\Lib\ARM</IncludePath>
             </VariousControls>
           </Cads>
           <Aads>
@@ -427,6 +427,11 @@
               <FileName>chassis_behaviour.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\application\chassis_behaviour.c</FilePath>
+            </File>
+            <File>
+              <FileName>chassis_stair.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\application\chassis_control\chassis_stair.c</FilePath>
             </File>
             <File>
               <FileName>remote_control.c</FileName>

@@ -20,7 +20,9 @@
 #include "kalman_filter.h"
 
 #include "KNN.h"
-#include "ClimbKNN.h"
+#include "chassis_stair.h"
+
+static stair_output_t stair_output;
 
 chassis_move_t chassis_move;//底盘运动数据
 static uint8_t recovery_rl_handoff;
@@ -73,7 +75,6 @@ static void chassis_stay_FAILING(void);
 static void chassis_stay_ZERO_FORCE(void);
 static void chassis_jump_set(void);
 static void chassis_get_F(void);
-static void chassis_stay_CLIMB_THE_STAIRS(void);
 static uint8_t chassis_leg_inverse_to_joint(Leg_state_t *leg);
 static uint8_t chassis_prepare_leg_position_control(void);
 static void chassis_clear_leg_outputs(void);
@@ -131,6 +132,7 @@ void chassis_task(void *pvParameters)
     chassis_feedback_update();
     //底盘控制量设置
     chassis_set_contorl();
+    stair_output=chassis_stair_prepare(&chassis_move,&TwoBoardControlGimbal,HAL_GetTick());
     //底盘控制
         chassis_control_capture(&chassis_move);
         chassis_control_run(chassis_control_loop);
@@ -217,7 +219,6 @@ static void chassis_init(void)
 	chassis_move.TopSwitchTime=0;
 	
 	chassis_move.ClimbFlag=0;
-	impact_detector_init();
 	chassis_move.AutoSave=0;
    //强行保证复位后时电机使能
    while (chassis_move.Joint_Left_Ahead.chassis_motor_measure->Status!=1||
@@ -509,6 +510,11 @@ static uint8_t chassis_prepare_leg_position_control(void)
 
 static void chassis_control_loop(void)
 {
+    if (stair_output!=STAIR_PASS) {
+        chassis_clear_leg_outputs();
+        if (stair_output==STAIR_POSITION) chassis_stair_apply(&chassis_move);
+        return;
+    }
     /* Clear all six channels before returning or applying a hold command. */
     if (chassis_move.chassis_mode == CHASSIS_FOOT_HOLD) {
         chassis_clear_leg_outputs();
@@ -594,40 +600,6 @@ static void chassis_control_loop(void)
 					chassis_move.chassis_state=ZERO_FORCE;
 				}		
 				
-				// 冲击/打滑检测：用滤波速度与轮速之差判断是否撞台阶，输出碰撞置信度
-				// 冲击/打滑检测：用滤波速度与轮速之差判断是否撞台阶，输出碰撞置信度
-				impact_detector_update(chassis_move.Leg_State.kf_dx,chassis_move.Leg_State.wheel_dx,(chassis_move.Leg_State.kf_dx-chassis_move.Leg_State.wheel_dx),chassis_move.Leg_State.wheel_dx_Gap);
-				chassis_move.ClimbFlag=impact_get_confidence();
-
-///////////////////KNN检测上台阶///////////////////////////////////////////////////////
-//自己调的参数不好，轮毂的R给太大，轮腿退化成小板凳（theta和pitch的K大小近似）				
-//导致自己不适用腿倾角过大的方案
-//但是速度差检测方案面对小弹丸打滑又由点无力，而且150mm和200mm的阈值不能共用
-//所以自己用上了KNN检测，但是实际效果也并非特别好，也容易误判，自己连夜打补丁勉强实现效果（真是绕了好大一圈）
-//我这个KNN判断适用于进距离伸腿进入该模式然后上台阶，远一点就容易误判（也是受限于时间，也许多采集远距离上台阶的数据就好）
-//但是我近距离是考虑到远距离可能中间有小弹丸，但是新规则小弹丸少了，而且官方场地会自己清理小弹丸了，也许直接速度差就够用了QAQ
-				// 腿长足够(已伸腿)时累计计数，作为进入上台阶状态的延时门槛
-				// 腿长足够(已伸腿)时累计计数，作为进入上台阶状态的延时门槛
-				if(Leg_L>=0.29f)
-				{
-				chassis_move.ClimbTime++;
-					if(chassis_move.ClimbTime>=400)
-					{
-					chassis_move.ClimbTime=400;
-					}
-				}
-				else
-				{
-				chassis_move.ClimbTime=0;
-				}
-					
-				//蹭台阶时转换阈值
-				if(chassis_move.ClimbTheStairsFlag==1&&impact_is_detected()&&chassis_move.ClimbTime==400&&chassis_move.vx_set>=0.2f)//&&(chassis_move.Leg_State.kf_dx-chassis_move.Leg_State.wheel_dx)<=-1.5f&&(chassis_move.Leg_State.kf_dx)>1.3f&&TwoBoardControlGimbal.legL_mode==3)//&&(chassis_move.Left_Leg.leg_phi0>2.0f&&chassis_move.Right_Leg.leg_phi0>2.0))
-				{
-					//chassis_move.ClimbFlag=1;
-					chassis_move.chassis_state=CLIMB_THE_STAIRS;
-				}
-/////////////////////////////////////////////////////////////////////////////////////
 				break;
 			}
 			case ZERO_FORCE:
@@ -753,12 +725,11 @@ static void chassis_control_loop(void)
                 chassis_stay_PID_CONTROL_LEG_AND_WHEEL();
 				break;
 			}
-			case CLIMB_THE_STAIRS://上台阶的状态
-			{
-				chassis_control_set_owner(CHASSIS_OWNER_POSITION);
-                chassis_stay_CLIMB_THE_STAIRS();
+			case CLIMB_THE_STAIRS:
+				/* Only the independent stair controller may drive this state. */
+				chassis_clear_leg_outputs();
+				chassis_move.chassis_state=ZERO_FORCE;
 				break;
-			}
 			default:
 				chassis_stay_ZERO_FORCE();
 				break;
@@ -1059,94 +1030,4 @@ static void chassis_get_F(void)
 		//暂时通过设定腿长然后KP设定F,-是上提，正是下拉
 	chassis_move.Right_Leg.F=-LeftGasSpringForceForV-Forward_F_Right-PID_calc(&chassis_move.Right_Leg.L_PID,chassis_move.Right_Leg.leg_L,chassis_move.Right_Leg.leg_L_set)-chassis_move.JumpF-RightFnForFa-stab_roll_F;
 	chassis_move.Left_Leg.F=-RightGasSpringForceForV-Forward_F_Left-PID_calc(&chassis_move.Left_Leg.L_PID,chassis_move.Left_Leg.leg_L,chassis_move.Left_Leg.leg_L_set)-chassis_move.JumpF-LeftFnForFa+stab_roll_F;
-			
-}
-
-static void chassis_stay_CLIMB_THE_STAIRS(void)
-{
-				//蹭台阶状态机
-				switch(chassis_move.chassis_climb_stage)
-				{
-					case FALL_DOWN://身体刚倒下，腿定死
-					{
-						//这个状态应该是进入之后立马切换，是之前腿长时可直接通过倾角上台阶的方式
-						chassis_move.ChassisClimbFallDownTime++;
-						//腿身长摆正的控制量
-						chassis_move.Left_Leg.leg_phi0_set=1.57;
-						chassis_move.Right_Leg.leg_phi0_set=1.57;
-						chassis_move.Right_Leg.leg_L_set=0.35f;
-						chassis_move.Left_Leg.leg_L_set=0.35f;
-										if(TwoBoardControlGimbal.legL_mode==3)//只要是伸着腿就可以进下一阶段，因为这个状态的逻辑判断已经放在STANDING
-										{
-											chassis_move.chassis_climb_stage=LEGS_TURN;
-										}
-									if(((chassis_move.ChassisClimbFallDownTime)>=20))//键鼠控制时的一个小bug的补充
-									{
-										chassis_move.ChassisClimbFallDownTime=0;
-										chassis_move.chassis_state=STANDING;
-									}
-							break;
-					}
-					case LEGS_TURN://旋转腿
-					{
-						chassis_move.ChassisClimbFallDownTime++;
-						chassis_move.Right_Leg.leg_L_set=0.35f;
-						chassis_move.Left_Leg.leg_L_set=0.35f;
-						chassis_move.Left_Leg.leg_phi0_set=chassis_move.Left_Leg.leg_phi0+0.5f;//改大小控制旋转速度
-						chassis_move.Right_Leg.leg_phi0_set=chassis_move.Right_Leg.leg_phi0+0.5f;
-						if((fabs(1.4f-chassis_move.Leg_State.left_theta)<0.1f))//旋转到大概的角度就停下
-						{
-							chassis_move.Left_Leg.leg_phi0_set=chassis_move.Left_Leg.leg_phi0;
-						}
-						if(fabs(1.4f-chassis_move.Leg_State.right_theta)<0.1f)
-						{
-							chassis_move.Right_Leg.leg_phi0_set=chassis_move.Right_Leg.leg_phi0;
-						}
-										//两条腿都转到目标位置然后准备收腿
-										if((fabs(1.4f-chassis_move.Leg_State.left_theta)<0.1f)&&(fabs(1.4f-chassis_move.Leg_State.right_theta)<0.1f))
-										{
-											chassis_move.chassis_climb_stage=LEGS_SHORT;
-										}
-							break;
-					}
-					case LEGS_SHORT://收腿
-					{
-						//腿长变短，腿倾角不变
-						chassis_move.Right_Leg.leg_L_set=0.11f;
-						chassis_move.Left_Leg.leg_L_set=0.11f;
-						chassis_move.Left_Leg.leg_phi0_set=chassis_move.Left_Leg.leg_phi0;
-						chassis_move.Right_Leg.leg_phi0_set=chassis_move.Right_Leg.leg_phi0;
-										if(chassis_move.Right_Leg.leg_L<0.2&&chassis_move.Left_Leg.leg_L<0.2)//收完腿就可以起立了
-										{
-											chassis_move.chassis_state=FALLING_TO_STANDING;
-										}
-							break;
-					}
-			default:
-				chassis_move.chassis_state=ZERO_FORCE;
-				break;
-				}
-
-			chassis_move.Wheel_Left.set_current=0;
-			chassis_move.Wheel_Right.set_current=0;
-			//逆解腿部，用于起立
-			if (!chassis_prepare_leg_position_control()) {
-				chassis_clear_leg_outputs();
-				return;
-			}
-			gimbal_PID_calc(&chassis_move.Joint_Right_Ahead.JointAngle,chassis_move.Right_Leg.hip_q2,chassis_move.Right_Leg.hip_q2_set);
-			PID_calc(&chassis_move.Joint_Right_Ahead.JointSpeed,chassis_move.Right_Leg.hip_d_q2,chassis_move.Joint_Right_Ahead.JointAngle.out);
-			chassis_move.Joint_Right_Ahead.set_Tp=rm26_leg_torque_command(&chassis_move.Right_Leg.model, 0U, chassis_move.Joint_Right_Ahead.JointSpeed.out);
-			
-			gimbal_PID_calc(&chassis_move.Joint_Right_Back.JointAngle,chassis_move.Right_Leg.hip_q1,chassis_move.Right_Leg.hip_q1_set);
-			PID_calc(&chassis_move.Joint_Right_Back.JointSpeed,chassis_move.Right_Leg.hip_d_q1,chassis_move.Joint_Right_Back.JointAngle.out);
-			chassis_move.Joint_Right_Back.set_Tp=rm26_leg_torque_command(&chassis_move.Right_Leg.model, 1U, chassis_move.Joint_Right_Back.JointSpeed.out);
-
-			gimbal_PID_calc(&chassis_move.Joint_Left_Ahead.JointAngle,chassis_move.Left_Leg.hip_q2,chassis_move.Left_Leg.hip_q2_set);
-			PID_calc(&chassis_move.Joint_Left_Ahead.JointSpeed,chassis_move.Joint_Left_Ahead.chassis_motor_measure->Speed,chassis_move.Joint_Left_Ahead.JointAngle.out);
-			chassis_move.Joint_Left_Ahead.set_Tp=rm26_leg_torque_command(&chassis_move.Left_Leg.model, 1U, chassis_move.Joint_Left_Ahead.JointSpeed.out);
-			
-			gimbal_PID_calc(&chassis_move.Joint_Left_Back.JointAngle,chassis_move.Left_Leg.hip_q1,chassis_move.Left_Leg.hip_q1_set);
-			PID_calc(&chassis_move.Joint_Left_Back.JointSpeed,chassis_move.Joint_Left_Back.chassis_motor_measure->Speed,chassis_move.Joint_Left_Back.JointAngle.out);
-			chassis_move.Joint_Left_Back.set_Tp=rm26_leg_torque_command(&chassis_move.Left_Leg.model, 0U, chassis_move.Joint_Left_Back.JointSpeed.out);
 }

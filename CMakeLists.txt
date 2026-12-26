@@ -61,6 +61,7 @@ target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     application/chassis_control/chassis_control.c
     application/chassis_control/chassis_rl_controller.c
     application/chassis_control/chassis_righting.c
+    application/chassis_control/chassis_stair.c
     application/chassis_control/chassis_rl_shadow.c
     application/chassis_control/chassis_zero_speed.c
     Task/send_task.c

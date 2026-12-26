@@ -50,7 +50,8 @@ void chassis_behaviour_mode_set(chassis_move_t *chassis_move)
              chassis_selected_source == CHASSIS_INPUT_LOCAL ||
              (chassis_selected_source == CHASSIS_INPUT_CAN &&
               (TwoBoardControlGimbal.mode == 1 || TwoBoardControlGimbal.mode == 2 ||
-               TwoBoardControlGimbal.mode == 5 || TwoBoardControlGimbal.mode == 8))) {
+               TwoBoardControlGimbal.mode == 5 || TwoBoardControlGimbal.mode == 7 ||
+               TwoBoardControlGimbal.mode == 8))) {
         chassis_move->chassis_mode = CHASSIS_RL_CONTROL;
     }
 #endif
@@ -59,11 +60,6 @@ void chassis_behaviour_mode_set(chassis_move_t *chassis_move)
 		chassis_move->chassis_mode = CHASSIS_FOLLOW_GIMBAL;
 		//跳跃flag
 //						chassis_move->JumpFlag=1;//通过flag控制控制跳跃、mode==9也只是间接控制flag
-		//爬台阶flag
-//						if(chassis_move->skip_ClimbTheStairsFlag==1)
-//						{
-//						chassis_move->ClimbTheStairsFlag=1;
-//						}
 	}
 	else if ((TwoBoardControlGimbal.mode)==1) // 左中
 	{
@@ -72,7 +68,6 @@ void chassis_behaviour_mode_set(chassis_move_t *chassis_move)
 					chassis_move->JumpFlag=0;
 
 						chassis_move->ClimbTheStairsFlag=0;
-						chassis_move->skip_ClimbTheStairsFlag=1;
 						chassis_move->chassis_climb_stage=FALL_DOWN;
 	}
 	else if ((TwoBoardControlGimbal.mode)==0) // 左下
@@ -92,10 +87,7 @@ void chassis_behaviour_mode_set(chassis_move_t *chassis_move)
 	else if((TwoBoardControlGimbal.mode)==7)
 	{
 		chassis_move->chassis_mode = CHASSIS_FOLLOW_GIMBAL;
-		if(chassis_move->skip_ClimbTheStairsFlag==1)
-		{
-		chassis_move->ClimbTheStairsFlag=1;
-		}
+		/* No automatic stair takeover in the legacy LQR build. */
 	}
 	else if((TwoBoardControlGimbal.mode)==6)
 	{

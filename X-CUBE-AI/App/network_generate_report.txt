@@ -1,30 +1,30 @@
 ST Edge AI Core v2.2.0-20266 2adc00962
-Created date          : 2026-12-25 19:44:42
-Parameters            : generate --target stm32h7 --name network -m modol/wheel_leg_ai_delivery_R8_2150/01_model/policy.onnx --compression none --verbosity 1 --workspace build/cmake/r8_2150/work --output build/cmake/r8_2150/out
+Created date          : 2026-12-26 15:53:11
+Parameters            : generate --target stm32h7 --name network -m modol/wheel_leg_ai_delivery_R14_3150/01_model/policy.onnx --compression none --verbosity 1 --workspace build/cmake/r14_3150/work --output build/cmake/r14_3150/out
 
 Exec/report summary (generate)
---------------------------------------------------------------------------------------------------------------------------------------------------
-model file         :   D:\bianceng_project\RM_project_H7\middle_chassis\LEG_chassis_LR\modol\wheel_leg_ai_delivery_R8_2150\01_model\policy.onnx   
-type               :   onnx                                                                                                                       
-c_name             :   network                                                                                                                    
-compression        :   none                                                                                                                       
-options            :   allocate-inputs, allocate-outputs                                                                                          
-optimization       :   balanced                                                                                                                   
-target/series      :   stm32h7                                                                                                                    
-workspace dir      :   D:\bianceng_project\RM_project_H7\middle_chassis\LEG_chassis_LR\build\cmake\r8_2150\work                                   
-output dir         :   D:\bianceng_project\RM_project_H7\middle_chassis\LEG_chassis_LR\build\cmake\r8_2150\out                                    
-model_fmt          :   float                                                                                                                      
-model_name         :   policy                                                                                                                     
-model_hash         :   0x1ad7222c697a49d42a60487074cad5ef                                                                                         
-params #           :   50,758 items (198.27 KiB)                                                                                                  
---------------------------------------------------------------------------------------------------------------------------------------------------
-input 1/1          :   'observation', f32(1x35), 140 Bytes, activations                                                                           
-output 1/1         :   'raw_action', f32(1x6), 24 Bytes, activations                                                                              
-macc               :   55,686                                                                                                                     
-weights (ro)       :   203,032 B (198.27 KiB) (1 segment)                                                                                         
-activations (rw)   :   1,536 B (1.50 KiB) (1 segment) *                                                                                           
-ram (total)        :   1,536 B (1.50 KiB) = 1,536 + 0 + 0                                                                                         
---------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------
+model file         :   D:\bianceng_project\RM_project_H7\middle_chassis\LEG_chassis_LR\modol\wheel_leg_ai_delivery_R14_3150\01_model\policy.onnx   
+type               :   onnx                                                                                                                        
+c_name             :   network                                                                                                                     
+compression        :   none                                                                                                                        
+options            :   allocate-inputs, allocate-outputs                                                                                           
+optimization       :   balanced                                                                                                                    
+target/series      :   stm32h7                                                                                                                     
+workspace dir      :   D:\bianceng_project\RM_project_H7\middle_chassis\LEG_chassis_LR\build\cmake\r14_3150\work                                   
+output dir         :   D:\bianceng_project\RM_project_H7\middle_chassis\LEG_chassis_LR\build\cmake\r14_3150\out                                    
+model_fmt          :   float                                                                                                                       
+model_name         :   policy                                                                                                                      
+model_hash         :   0xf2f233d87b40b16be40f3f576dc9d402                                                                                          
+params #           :   50,758 items (198.27 KiB)                                                                                                   
+---------------------------------------------------------------------------------------------------------------------------------------------------
+input 1/1          :   'observation', f32(1x35), 140 Bytes, activations                                                                            
+output 1/1         :   'raw_action', f32(1x6), 24 Bytes, activations                                                                               
+macc               :   55,686                                                                                                                      
+weights (ro)       :   203,032 B (198.27 KiB) (1 segment)                                                                                          
+activations (rw)   :   1,536 B (1.50 KiB) (1 segment) *                                                                                            
+ram (total)        :   1,536 B (1.50 KiB) = 1,536 + 0 + 0                                                                                          
+---------------------------------------------------------------------------------------------------------------------------------------------------
 (*) 'input'/'output' buffers are allocated in the activations buffer
 
 Model name - policy
@@ -175,13 +175,44 @@ m_id   name              c_macc                    c_rom                     c_i
 6      _5_Elu_output_0   |                  1.3%   |                  0.0%   [5]    
 ------ ----------------- ------------------------- ------------------------- ------ 
 macc=55,686 weights=203,032 act=1,536 ram_io=0
+ 
+ Requested memory size by section - "stm32h7" target
+ ------------------------------ ------- --------- ------- ------- 
+ module                            text    rodata    data     bss 
+ ------------------------------ ------- --------- ------- ------- 
+ NetworkRuntime1020_CM7_GCC.a     6,924         0       0       0 
+ network.o                          604       116   2,068     152 
+ network_data.o                      48        16      88       0 
+ lib (toolchain)*                   318       328       0       0 
+ ------------------------------ ------- --------- ------- ------- 
+ RT total**                       7,894       460   2,156     152 
+ ------------------------------ ------- --------- ------- ------- 
+ weights                              0   203,032       0       0 
+ activations                          0         0       0   1,536 
+ io                                   0         0       0       0 
+ ------------------------------ ------- --------- ------- ------- 
+ TOTAL                            7,894   203,492   2,156   1,688 
+ ------------------------------ ------- --------- ------- ------- 
+ *  toolchain objects (libm/libgcc*)
+ ** RT AI runtime objects (kernels+infrastructure)
+  
+  Summary - "stm32h7" target
+  --------------------------------------------------
+               FLASH (ro)     %*   RAM (rw)       % 
+  --------------------------------------------------
+  RT total         10,510   4.9%      2,308   60.0% 
+  --------------------------------------------------
+  TOTAL           213,542             3,844         
+  --------------------------------------------------
+  *  rt/total
+
 
 Generated files (7)
---------------------------------------------------------------------------------------------------------------- 
-D:\bianceng_project\RM_project_H7\middle_chassis\LEG_chassis_LR\build\cmake\r8_2150\out\network_data_params.h   
-D:\bianceng_project\RM_project_H7\middle_chassis\LEG_chassis_LR\build\cmake\r8_2150\out\network_data_params.c   
-D:\bianceng_project\RM_project_H7\middle_chassis\LEG_chassis_LR\build\cmake\r8_2150\out\network_data.h          
-D:\bianceng_project\RM_project_H7\middle_chassis\LEG_chassis_LR\build\cmake\r8_2150\out\network_data.c          
-D:\bianceng_project\RM_project_H7\middle_chassis\LEG_chassis_LR\build\cmake\r8_2150\out\network_config.h        
-D:\bianceng_project\RM_project_H7\middle_chassis\LEG_chassis_LR\build\cmake\r8_2150\out\network.h               
-D:\bianceng_project\RM_project_H7\middle_chassis\LEG_chassis_LR\build\cmake\r8_2150\out\network.c               
+---------------------------------------------------------------------------------------------------------------- 
+D:\bianceng_project\RM_project_H7\middle_chassis\LEG_chassis_LR\build\cmake\r14_3150\out\network_data_params.h   
+D:\bianceng_project\RM_project_H7\middle_chassis\LEG_chassis_LR\build\cmake\r14_3150\out\network_data_params.c   
+D:\bianceng_project\RM_project_H7\middle_chassis\LEG_chassis_LR\build\cmake\r14_3150\out\network_data.h          
+D:\bianceng_project\RM_project_H7\middle_chassis\LEG_chassis_LR\build\cmake\r14_3150\out\network_data.c          
+D:\bianceng_project\RM_project_H7\middle_chassis\LEG_chassis_LR\build\cmake\r14_3150\out\network_config.h        
+D:\bianceng_project\RM_project_H7\middle_chassis\LEG_chassis_LR\build\cmake\r14_3150\out\network.h               
+D:\bianceng_project\RM_project_H7\middle_chassis\LEG_chassis_LR\build\cmake\r14_3150\out\network.c               

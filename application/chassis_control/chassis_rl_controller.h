@@ -11,7 +11,7 @@
 #define CHASSIS_RL_CONTROL_ENABLE 1
 #endif
 
-/* R8_2150 observation and action contracts in modol/wheel_leg_ai_delivery_R8_2150/02_interface. */
+/* R14_3150 observation and action contracts in modol/wheel_leg_ai_delivery_R14_3150/02_interface. */
 #define RL_LOCAL_MAX_VX_M_S        3.5f
 #define RL_REST_ANGLE_RAD          (-0.32033f)
 #define RL_LEG_ACTION_SCALE        0.5f
@@ -20,7 +20,7 @@
 #define RL_WHEEL_ACTION_SCALE      10.0f
 #define RL_WHEEL_MAX_VEL_RADS      150.0f
 
-/* R8_2150 ballistic jump parameters: standard 0.56 m (~0.498 s), high 0.64 m (~0.551 s), range [0.42, 0.72] m. */
+/* R14_3150 ballistic jump parameters: standard 0.56 m (~0.498 s), high 0.64 m (~0.551 s), range [0.42, 0.72] m. */
 #define RL_JUMP_CROUCH_HEIGHT_M    0.20f
 #define RL_JUMP_CROUCH_DURATION_S  0.18f
 #define RL_JUMP_PEAK_M             0.56f
@@ -37,7 +37,7 @@
 #define RL_TILT_PROTECT_ENABLE     0
 #endif
 
-/* Deployed joint PD gains. R8_2150 simulation reference: Kp=60, Kd=2. */
+/* Deployed joint PD gains. R14_3150 simulation reference: Kp=60, Kd=2. */
 #define RL_JOINT_KP                50.0f
 #define RL_JOINT_KD                2.0f
 #define RL_JOINT_MAX_TORQUE_NM     40.0f

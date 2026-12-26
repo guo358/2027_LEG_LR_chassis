@@ -1,0 +1,162 @@
+{
+  "model": "C2_800",
+  "dtype": "float32",
+  "input": "observation",
+  "input_shape": [
+    "batch",
+    35
+  ],
+  "output": "raw_action",
+  "output_shape": [
+    "batch",
+    6
+  ],
+  "no_additional_normalization": true,
+  "joint_order": [
+    "left_front1",
+    "left_rear1",
+    "right_front1",
+    "right_rear1",
+    "left_wheel",
+    "right_wheel"
+  ],
+  "height_command_range_m": [
+    0.2,
+    0.37
+  ],
+  "default_height_command_m": 0.265,
+  "slices_stop_exclusive": {
+    "command_vx_vy_wz": {
+      "slice": [
+        0,
+        3
+      ],
+      "clip": [
+        -100,
+        100
+      ],
+      "scale": 1,
+      "vy_constant": 0
+    },
+    "height_command": {
+      "slice": [
+        3,
+        4
+      ],
+      "clip": [
+        0,
+        1
+      ],
+      "scale": 5
+    },
+    "body_angular_velocity": {
+      "slice": [
+        4,
+        7
+      ],
+      "clip": [
+        -100,
+        100
+      ],
+      "scale": 0.5
+    },
+    "body_projected_gravity": {
+      "slice": [
+        7,
+        10
+      ],
+      "clip": [
+        -100,
+        100
+      ],
+      "scale": 1,
+      "world_direction": [
+        0,
+        0,
+        -1
+      ]
+    },
+    "relative_joint_position": {
+      "slice": [
+        10,
+        16
+      ],
+      "clip": [
+        -100,
+        100
+      ],
+      "scale": 1,
+      "subtract": [
+        -0.32033,
+        -0.32033,
+        -0.32033,
+        -0.32033,
+        0,
+        0
+      ],
+      "force_zero_last_two": true
+    },
+    "joint_velocity": {
+      "slice": [
+        16,
+        22
+      ],
+      "clip": [
+        -200,
+        200
+      ],
+      "scale": 0.1
+    },
+    "previous_raw_action": {
+      "slice": [
+        22,
+        28
+      ],
+      "clip": [
+        -100,
+        100
+      ],
+      "scale": 1,
+      "reset": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "control_mode": {
+      "slice": [
+        28,
+        35
+      ],
+      "normal": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "jump": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        "peak_height_m * 5.0",
+        "phase_0_to_1"
+      ],
+      "jump_peak_height_range_m": [
+        0.42,
+        0.72
+      ],
+      "jump_recommended_peak_m": {
+        "standard": 0.56,
+        "high": 0.64
+      }
+    }
+  }
+}
